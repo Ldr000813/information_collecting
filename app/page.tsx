@@ -24,6 +24,35 @@ const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めて�
 const PI_KEYS = ["nickname", "gender", "prefecture", "university", "grade", "field_type", "faculty", "is_international"];
 const PI_TOTAL = PI_KEYS.reduce((a, k) => a + (REWARDS[k] || 0), 0);
 
+// このアンケートの目的と、今後の流れ（登録前・登録後の両方で表示）
+function About({ compact }: { compact?: boolean }) {
+  return (
+    <div className="card about">
+      {!compact && (
+        <>
+          <h2>このアンケートについて</h2>
+          <p className="about-lead">回答をもとに、<b>あなたの声を必要としている企業</b>をご紹介します。企業との<b>30分のオンラインインタビュー</b>に参加すると、<b>謝礼2,000円以上</b>をお支払いします。</p>
+          <div className="about-ex">
+            <div className="ex-h">たとえば、こんな案件</div>
+            <ul>
+              <li><span>スポーツ好き</span>スポーツメーカーから「練習で困っていること」のインタビュー／新しく開発した商品のモニター</li>
+              <li><span>コスメ好き</span>化粧品ブランドの新商品を試して感想を話す</li>
+              <li><span>就活中</span>就活サービスの使いにくいところを聞かせてほしい</li>
+            </ul>
+          </div>
+        </>
+      )}
+      <div className="ex-h" style={{ marginTop: compact ? 0 : 14 }}>今後の流れ</div>
+      <ol className="flow">
+        <li><b>このアンケートに回答</b><small>約5分・謝礼 最大{REWARD_MAX.toLocaleString()}円</small></li>
+        <li><b>あなたに合う案件をLINEでご案内</b><small>回答内容に合う企業の案件だけをお送りします</small></li>
+        <li><b>30分のオンラインインタビュー</b><small>謝礼 2,000円以上／案件ごとに金額をお知らせします</small></li>
+      </ol>
+      <p className="note" style={{ marginTop: 8 }}>案件への参加は毎回自由です。興味のあるものだけ参加してください。</p>
+    </div>
+  );
+}
+
 function Chips({ list, value, multi, max, onChange }: { list: string[]; value: any; multi?: boolean; max?: number; onChange: (v: any) => void }) {
   return (
     <div className="chips">
@@ -97,6 +126,11 @@ export default function Register() {
             <a className="btn full" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener" style={{ background: "#06C755" }}>LINEを追加して謝礼を受け取る</a>
             <p className="note" style={{ marginTop: 10 }}>LINE ID：ldr987654321　／　登録内容の変更・削除も、いつでもLINE または liderun26@gmail.com までご連絡ください。</p>
           </div>
+          <div className="card next-step">
+            <h2>次は、30分のオンラインインタビュー（謝礼2,000円以上）</h2>
+            <p className="note">あなたの回答に合う企業の案件が出たら、LINEでご案内します。友だち追加をお忘れなく。</p>
+          </div>
+          <About compact />
         </div>
       </>
     );
@@ -105,17 +139,24 @@ export default function Register() {
   return (
     <>
       <div className="top"><div className="wrap">
+        <div className="eyebrow">STUDENT VOICE RESEARCH</div>
         <h1>学生の声リサーチ<br />協力メンバー登録</h1>
-        <p>企業が学生向けのサービスを作る前に、大学生の本音を聞くリサーチをしています。条件に合う調査があるときだけ、お声がけします（参加は毎回自由・謝礼あり）。所要3〜4分。</p>
+        <p>企業が学生向けのサービスや商品を作る前に、大学生の本音を聞くリサーチを行っています。</p>
+        <div className="catch">
+          <div><small>回答時間</small><b>5分</b></div>
+          <i />
+          <div><small>謝礼</small><b>{REWARD_MAX.toLocaleString()}円</b><em>ゲット</em></div>
+        </div>
         <div className="reward-hero">回答した分だけ謝礼をお支払いします：<b>必須だけで{REQUIRED_REWARD}円</b>、すべて答えると<b>最大{REWARD_MAX.toLocaleString()}円</b></div>
       </div></div>
 
       <form className="wrap" onSubmit={submit} style={{ paddingBottom: 48 }}>
         <input className="hp" tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => set("website", e.target.value)} aria-hidden="true" />
+        <About />
 
         <section className="pi-area">
           <div className="pi-head">
-            <div className="pi-title"><span className="pi-lock">🔒</span>個人情報エリア<b className="pi-sum">このエリア合計 {piNow}円 ／ {PI_TOTAL}円</b></div>
+            <div className="pi-title"><svg className="pi-lock" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>個人情報エリア<b className="pi-sum">このエリア合計 {piNow}円 ／ {PI_TOTAL}円</b></div>
             <p>ここはあなた個人に関わる情報です。企業に渡すことはなく、「〇〇大学の3年生が何人」といった集計にだけ使います。任意の項目は答えられる範囲でOKです。</p>
           </div>
         <div className="card">

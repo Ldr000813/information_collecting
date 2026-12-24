@@ -4,7 +4,7 @@ import {
   AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
-  missingRequired, REWARDS, REWARD_MAX, OPEN_ANSWER_MIN, calcReward, isAnswered,
+  missingRequired, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, OPEN_ANSWER_MIN, calcReward, isAnswered,
 } from "@/lib/fields";
 
 type F = Record<string, any>;
@@ -13,7 +13,7 @@ const INIT: F = {
   nationality: "", languages: [], is_international: null,
   grad_year: "", career_plan: "", target_industries: [], intern_count: "", job_info_sources: [], recent_actions: [],
   housing: "", monthly_budget: "", part_time_freq: "", payment_methods: [], subscriptions: [],
-  phone_os: "", main_sns: "", participation: [], time_slots: [], open_answer: "",
+  phone_os: "", main_sns: "", participation: [], time_slots: [], open_answer: "", tags: [],
   referral: "", website: "",
 };
 
@@ -32,7 +32,7 @@ function Chips({ list, value, multi, max, onChange }: { list: string[]; value: a
               if (on) return onChange(value.filter((v: string) => v !== x));
               if (EXCLUSIVE.includes(x)) return onChange([x]);
               const next = [...value.filter((v: string) => !EXCLUSIVE.includes(v)), x];
-              if (max && next.length > max) return; // 上限を超えたら追加しない
+              if (max != null && next.length > max) return; // 上限を超えたら追加しない
               onChange(next);
             }}>
             {x}
@@ -175,8 +175,23 @@ export default function Register() {
             <small className="note">{OPEN_ANSWER_MIN}文字以上で謝礼の対象になります（いま {f.open_answer.trim().length} 文字）</small></label>
         </div>
 
+        <div className="card opt">
+          <h2>6. あなたを表すタグ<span className="optbadge">任意</span><Y k="tags" /></h2>
+          <p className="note" style={{ marginBottom: 12 }}>当てはまるものを<b>{TAGS_MIN}つ以上</b>選んでください（{TAGS_MAX}個まで）。好きなことが近い調査をご案内しやすくなります。</p>
+          {TAG_GROUPS.map((g) => (
+            <div className="fld" key={g.name}><span>{g.name}</span>
+              <Chips list={g.tags} multi max={TAGS_MAX - f.tags.filter((t: string) => !g.tags.includes(t)).length}
+                value={f.tags.filter((t: string) => g.tags.includes(t))}
+                onChange={(v) => set("tags", [...f.tags.filter((t: string) => !g.tags.includes(t)), ...v])} />
+            </div>
+          ))}
+          <p className={"tagcount" + (f.tags.length >= TAGS_MIN ? " ok" : "")}>
+            {f.tags.length}個 選択中{f.tags.length < TAGS_MIN ? `　あと${TAGS_MIN - f.tags.length}個で +${REWARDS.tags}円` : f.tags.length >= TAGS_MAX ? "（上限です）" : ""}
+          </p>
+        </div>
+
         <div className="card">
-          <h2>6. 李の連絡先</h2>
+          <h2>7. 李の連絡先</h2>
           <p className="note">調査のご案内は、李（運営者）のLINEからお送りします。よければ友だち追加してください。質問・登録内容の変更や削除もこちらへ。</p>
           <div className="contact-list">
             <a className="contact-item" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener">

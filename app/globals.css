@@ -102,3 +102,6 @@ form.wrap{padding-bottom:110px!important}
 .rd-n{font-size:48px;font-weight:800;color:#0B7A55;line-height:1.2}
 .rd-n small{font-size:20px;margin-left:2px}
 .rd-steps{text-align:left;margin:16px 0 16px 20px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.tagcount{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--slate)}
+.tagcount.ok{color:#0B7A55}
+.card h2 .yen{font-size:12px}

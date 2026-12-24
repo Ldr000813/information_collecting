@@ -43,6 +43,18 @@ export const SUBSCRIPTIONS = ["Spotify", "Apple Music", "Netflix", "Amazonプラ
 
 // ── C. スマホとSNS（任意） ──
 export const PHONES = ["iPhone", "Android"];
+// あなたを表すタグ（5つ以上で謝礼の対象、10個まで）
+export const TAG_GROUPS: { name: string; tags: string[] }[] = [
+  { name: "食べもの", tags: ["ラーメンファン", "カフェ巡り", "自炊派", "甘党", "お酒好き", "辛いもの好き", "焼肉好き", "食べ歩き", "コンビニ新作チェック", "健康志向"] },
+  { name: "体・おでかけ", tags: ["筋肉まん", "ランナー", "サウナー", "アウトドア・キャンプ", "旅行好き", "一人旅派", "球技好き", "ダンス", "体育会", "朝型"] },
+  { name: "趣味・エンタメ", tags: ["アニメ好き", "ゲーマー", "漫画好き", "推し活中", "音楽フェス好き", "カラオケ好き", "映画・ドラマ好き", "読書家", "K-POP・韓国好き", "写真好き"] },
+  { name: "おしゃれ・暮らし", tags: ["古着好き", "コスメ好き", "ファッション好き", "ガジェット好き", "インテリア好き", "ペット好き", "夜型", "節約上手", "ポイ活", "ネットショッピング派"] },
+  { name: "学び・キャリア", tags: ["英語学習者", "留学経験あり", "海外で働きたい", "資格勉強中", "プログラミング", "AI活用派", "起業に興味", "投資・NISA", "副業・フリーランス", "SNSで発信している"] },
+];
+export const TAGS = TAG_GROUPS.flatMap((g) => g.tags);
+export const TAGS_MIN = 5;
+export const TAGS_MAX = 10;
+
 export const SNS_LIST = ["Instagram", "TikTok", "X", "YouTube", "LINE", "BeReal", "その他"];
 
 // ── E. 参加のしかた（任意） ──
@@ -79,6 +91,7 @@ export type Member = {
   main_sns: string | null;
   participation: string[];
   time_slots: string[];
+  tags: string[] | null;
   open_answer: string | null;
   interests: string[];       // 旧項目（以前の登録のために残す）
   part_time: string | null;  // 旧項目
@@ -100,7 +113,7 @@ export const MEMBER_FIELDS = [
   "nationality", "languages", "is_international",
   "grad_year", "career_plan", "target_industries", "intern_count", "job_info_sources", "recent_actions",
   "housing", "monthly_budget", "part_time_freq", "payment_methods", "subscriptions",
-  "phone_os", "main_sns", "participation", "time_slots", "open_answer",
+  "phone_os", "main_sns", "participation", "time_slots", "open_answer", "tags",
   "interests", "part_time", "job_hunting", "apps",
   "contact_line", "contact_email", "referral", "note",
 ] as const;
@@ -108,7 +121,7 @@ export type MemberField = (typeof MEMBER_FIELDS)[number];
 
 const ARRAY_FIELDS = new Set<string>([
   "languages", "target_industries", "job_info_sources", "recent_actions", "payment_methods",
-  "subscriptions", "participation", "time_slots", "interests",
+  "subscriptions", "participation", "time_slots", "tags", "interests",
 ]);
 
 export const LABELS: Record<MemberField, string> = {
@@ -120,7 +133,7 @@ export const LABELS: Record<MemberField, string> = {
   housing: "住まい", monthly_budget: "自由に使えるお金（月）", part_time_freq: "バイトの頻度",
   payment_methods: "よく使う支払い", subscriptions: "払っているサブスク",
   phone_os: "スマホ", main_sns: "一番使うSNS", participation: "参加方法", time_slots: "参加しやすい時間",
-  open_answer: "最近払ってよかったもの",
+  open_answer: "最近払ってよかったもの", tags: "あなたを表すタグ",
   interests: "興味（旧）", part_time: "アルバイト（旧）", job_hunting: "就活状況（旧）", apps: "よく使うアプリ（旧）",
   contact_line: "LINE", contact_email: "メール", referral: "紹介者", note: "メモ",
 };
@@ -141,6 +154,7 @@ export function cleanMember(input: any): Partial<Member> {
   }
   if (out.prefecture && !PREFECTURES.includes(out.prefecture)) out.prefecture = null; // 都道府県より細かい住所は受け取らない
   if (out.target_industries) out.target_industries = out.target_industries.slice(0, 3);
+  if (out.tags) out.tags = out.tags.filter((t: string) => TAGS.includes(t)).slice(0, TAGS_MAX);
   return out;
 }
 
@@ -172,14 +186,16 @@ export const REWARDS: Record<string, number> = {
   // 任意（合計700円）
   gender: 10, faculty: 20, nationality: 10, languages: 20,
   housing: 40, monthly_budget: 60, part_time_freq: 40, payment_methods: 50, subscriptions: 50,
-  phone_os: 30, main_sns: 40,
-  participation: 40, time_slots: 40,
-  open_answer: 250,
+  phone_os: 20, main_sns: 20,
+  participation: 20, time_slots: 20,
+  open_answer: 50,
+  tags: 270, // あなたを表すタグを5つ以上
 };
 export const OPEN_ANSWER_MIN = 20; // 自由記述はこの文字数以上で謝礼の対象
 
 export function isAnswered(key: string, v: any): boolean {
   if (key === "open_answer") return typeof v === "string" && v.trim().length >= OPEN_ANSWER_MIN;
+  if (key === "tags") return Array.isArray(v) && v.length >= TAGS_MIN;
   if (key === "is_international") return typeof v === "boolean";
   if (Array.isArray(v)) return v.length > 0;
   return typeof v === "string" ? v.trim().length > 0 : v != null;

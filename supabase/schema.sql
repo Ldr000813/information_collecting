@@ -87,3 +87,6 @@ alter table members
   add column if not exists reward integer,
   add column if not exists reward_paid boolean not null default false,
   add column if not exists reward_paid_at timestamptz;
+
+-- あなたを表すタグ
+alter table members add column if not exists tags text[] not null default '{}';

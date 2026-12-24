@@ -4,7 +4,7 @@ import { useAdmin } from "@/lib/admin-client";
 import { AdminNav, Login } from "./AdminShell";
 import {
   Member, MEMBER_FIELDS, LABELS, GRADES, FIELD_TYPES, GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS,
-  JOB_SOURCES, RECENT_ACTIONS, HOUSING, BUDGETS, PHONES, SNS_LIST,
+  JOB_SOURCES, RECENT_ACTIONS, HOUSING, BUDGETS, PHONES, SNS_LIST, TAGS,
 } from "@/lib/fields";
 
 function count(list: (string | null | undefined)[]) {
@@ -42,6 +42,7 @@ const FILTERS: FDef[] = [
   { key: "monthly_budget", label: "使えるお金", options: BUDGETS },
   { key: "phone_os", label: "スマホ", options: PHONES },
   { key: "main_sns", label: "一番使うSNS", options: SNS_LIST },
+  { key: "tags", label: "タグ", options: TAGS, multi: true },
 ];
 
 export default function AdminList() {

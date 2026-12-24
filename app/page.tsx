@@ -4,7 +4,7 @@ import {
   GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
-  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, REQUIRED_REWARD, calcReward, isAnswered,
+  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, REQUIRED_REWARD, HIGHLIGHTS_MIN, HIGHLIGHTS_MAX, splitKeywords, calcReward, isAnswered,
 } from "@/lib/fields";
 
 type F = Record<string, any>;
@@ -13,7 +13,7 @@ const INIT: F = {
   nationality: "", languages: [], is_international: null,
   grad_year: "", career_plan: "", target_industries: [], intern_count: "", job_info_sources: [], recent_actions: [],
   housing: "", monthly_budget: "", part_time_freq: "", payment_methods: [], subscriptions: [],
-  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [],
+  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [], highlights: [],
   referral: "", website: "",
 };
 
@@ -57,6 +57,7 @@ export default function Register() {
   const [done, setDone] = useState(false);
   const set = (k: string, v: any) => setF((p) => ({ ...p, [k]: v }));
   const [reward, setReward] = useState(0);
+  const [hlText, setHlText] = useState("");
   const now = calcReward(f);
   const piNow = PI_KEYS.reduce((a, k) => a + (isAnswered(k, f[k]) ? REWARDS[k] : 0), 0);
   const Y = ({ k }: { k: string }) => <b className={"yen" + (isAnswered(k, f[k]) ? " got" : "")}>+{REWARDS[k]}円</b>;
@@ -200,8 +201,22 @@ export default function Register() {
 
         </div>
 
+        <div className="card opt">
+          <h2>8. 特に注目してほしいあなたの特徴<span className="optbadge">任意</span><Y k="highlights" /></h2>
+          <p className="note" style={{ marginBottom: 10 }}>今後の調査で優先してお声がけできるよう、あなたならではの特徴をキーワードで<b>{HIGHLIGHTS_MIN}つ以上</b>書いてください（「、」で区切る・{HIGHLIGHTS_MAX}個まで）。</p>
+          <label className="fld"><span>キーワード</span>
+            <textarea className="in" rows={2} value={hlText} maxLength={300}
+              onChange={(e) => { setHlText(e.target.value); set("highlights", splitKeywords(e.target.value)); }}
+              placeholder="例：オーストラリア留学1年、ラグビー全国優勝、車いすユーザー、学生起業、YouTube登録者1万人" /></label>
+          {f.highlights.length > 0 && <div className="chips" style={{ marginTop: 6 }}>{f.highlights.map((t: string) => <span key={t} className="chip on" style={{ cursor: "default" }}>{t}</span>)}</div>}
+          <p className={"tagcount" + (f.highlights.length >= HIGHLIGHTS_MIN ? " ok" : "")}>
+            {f.highlights.length}個{f.highlights.length < HIGHLIGHTS_MIN ? `　あと${HIGHLIGHTS_MIN - f.highlights.length}個で +${REWARDS.highlights}円` : ""}
+          </p>
+          <p className="note">健康や障害など、書きたくないことは書かなくて大丈夫です。書いた内容は調査のご案内のためだけに使い、あなたの同意なく企業に伝えることはありません。</p>
+        </div>
+
         <div className="card">
-          <h2>8. 運営の連絡先</h2>
+          <h2>9. 運営の連絡先</h2>
           <p className="note">調査のご案内は、運営のLINEからお送りします。よければ友だち追加してください。質問・登録内容の変更や削除もこちらへ。</p>
           <div className="contact-list">
             <a className="contact-item" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener">
@@ -222,6 +237,7 @@ export default function Register() {
             <ul>
               <li>条件に合う調査があるときに、あなたに合うかを判断するため</li>
               <li>「この属性の学生が何人いるか」といった人数の集計（個人が分からない形）</li>
+              <li>「特に注目してほしい特徴」に書いた内容（健康・障害などを含む場合も）を、調査のご案内に使うこと</li>
             </ul>
             <div style={{ marginTop: 8 }}>
               このフォームでは連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE または liderun26@gmail.com）にご連絡ください。

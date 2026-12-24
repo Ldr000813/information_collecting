@@ -52,6 +52,18 @@ export const TAG_GROUPS: { name: string; tags: string[] }[] = [
   { name: "学び・キャリア", tags: ["英語学習者", "留学経験あり", "海外で働きたい", "資格勉強中", "プログラミング", "AI活用派", "起業に興味", "投資・NISA", "副業・フリーランス", "SNSで発信している"] },
 ];
 export const TAGS = TAG_GROUPS.flatMap((g) => g.tags);
+
+// 特に注目してほしい特徴（自由入力のキーワード。3つ以上で謝礼の対象）
+export const HIGHLIGHTS_MIN = 3;
+export const HIGHLIGHTS_MAX = 10;
+export function splitKeywords(text: string): string[] {
+  const out: string[] = [];
+  for (const w of (text || "").split(/[、,，;；\n\r\s　]+/)) {
+    const t = w.trim().slice(0, 30);
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out.slice(0, HIGHLIGHTS_MAX);
+}
 export const TAGS_MIN = 5;
 export const TAGS_MAX = 10;
 
@@ -92,6 +104,7 @@ export type Member = {
   participation: string[];
   time_slots: string[];
   tags: string[] | null;
+  highlights: string[] | null;
   open_answer: string | null;
   interests: string[];       // 旧項目（以前の登録のために残す）
   part_time: string | null;  // 旧項目
@@ -113,7 +126,7 @@ export const MEMBER_FIELDS = [
   "nationality", "languages", "is_international",
   "grad_year", "career_plan", "target_industries", "intern_count", "job_info_sources", "recent_actions",
   "housing", "monthly_budget", "part_time_freq", "payment_methods", "subscriptions",
-  "phone_os", "main_sns", "participation", "time_slots", "open_answer", "tags",
+  "phone_os", "main_sns", "participation", "time_slots", "open_answer", "tags", "highlights",
   "interests", "part_time", "job_hunting", "apps",
   "contact_line", "contact_email", "referral", "note",
 ] as const;
@@ -121,7 +134,7 @@ export type MemberField = (typeof MEMBER_FIELDS)[number];
 
 const ARRAY_FIELDS = new Set<string>([
   "languages", "target_industries", "job_info_sources", "recent_actions", "payment_methods",
-  "subscriptions", "participation", "time_slots", "tags", "interests",
+  "subscriptions", "participation", "time_slots", "tags", "highlights", "interests",
 ]);
 
 export const LABELS: Record<MemberField, string> = {
@@ -133,7 +146,7 @@ export const LABELS: Record<MemberField, string> = {
   housing: "住まい", monthly_budget: "自由に使えるお金（月）", part_time_freq: "バイトの頻度",
   payment_methods: "よく使う支払い", subscriptions: "払っているサブスク",
   phone_os: "スマホ", main_sns: "一番使うSNS", participation: "参加方法", time_slots: "参加しやすい時間",
-  open_answer: "最近払ってよかったもの", tags: "あなたを表すタグ",
+  open_answer: "最近払ってよかったもの", tags: "あなたを表すタグ", highlights: "注目してほしい特徴",
   interests: "興味（旧）", part_time: "アルバイト（旧）", job_hunting: "就活状況（旧）", apps: "よく使うアプリ（旧）",
   contact_line: "LINE", contact_email: "メール", referral: "紹介者", note: "メモ",
 };
@@ -154,6 +167,7 @@ export function cleanMember(input: any): Partial<Member> {
   }
   if (out.prefecture && !PREFECTURES.includes(out.prefecture)) out.prefecture = null; // 都道府県より細かい住所は受け取らない
   if (out.target_industries) out.target_industries = out.target_industries.slice(0, 3);
+  if (out.highlights) out.highlights = out.highlights.map((t: string) => t.slice(0, 30)).slice(0, HIGHLIGHTS_MAX);
   if (out.tags) out.tags = out.tags.filter((t: string) => TAGS.includes(t)).slice(0, TAGS_MAX);
   return out;
 }
@@ -205,8 +219,9 @@ export const REWARDS: Record<string, number> = {
   participation: 20, time_slots: 20,
   // 任意（合計200円）
   gender: 10, faculty: 10,
-  housing: 30, monthly_budget: 30, part_time_freq: 20, payment_methods: 30, subscriptions: 30,
-  phone_os: 20, main_sns: 20,
+  housing: 10, monthly_budget: 20, part_time_freq: 10, payment_methods: 10, subscriptions: 10,
+  phone_os: 10, main_sns: 10,
+  highlights: 100, // 注目してほしい特徴をキーワード3つ以上
 };
 // 必須だけ答えたときの金額（表示用。REWARDS から自動で計算）
 export const REQUIRED_REWARD = REQUIRED_KEYS.reduce((a, k) => a + (REWARDS[k] || 0), 0);
@@ -214,6 +229,7 @@ export const OPEN_ANSWER_MIN = 20; // 自由記述はこの文字数以上で謝
 
 export function isAnswered(key: string, v: any): boolean {
   if (key === "open_answer") return typeof v === "string" && v.trim().length >= OPEN_ANSWER_MIN;
+  if (key === "highlights") return Array.isArray(v) && v.length >= HIGHLIGHTS_MIN;
   if (key === "tags") return Array.isArray(v) && v.length >= TAGS_MIN;
   if (key === "is_international") return typeof v === "boolean";
   if (Array.isArray(v)) return v.length > 0;

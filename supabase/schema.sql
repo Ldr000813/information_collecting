@@ -90,3 +90,6 @@ alter table members
 
 -- あなたを表すタグ
 alter table members add column if not exists tags text[] not null default '{}';
+
+-- 特に注目してほしい特徴（キーワード）
+alter table members add column if not exists highlights text[] not null default '{}';

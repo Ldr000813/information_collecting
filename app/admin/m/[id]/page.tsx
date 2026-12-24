@@ -78,6 +78,7 @@ function Editor({ m, onCancel, onSave }: { m: Member; onCancel: () => void; onSa
       <div className="fld"><span>一番使うSNS</span><Chips list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
       <div className="fld"><span>参加方法</span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
       <div className="fld"><span>参加しやすい時間</span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
+      <label className="fld"><span>注目してほしい特徴（「、」区切り）</span><input className="in" defaultValue={(f.highlights || []).join("、")} onChange={(e) => set("highlights", e.target.value.split(/[、,，]+/).map((x) => x.trim()).filter(Boolean))} /></label>
       <div className="fld"><span>あなたを表すタグ</span><Chips list={TAGS} multi value={f.tags || []} onChange={(v) => set("tags", v)} /></div>
       <label className="fld"><span>最近払ってよかったもの</span><textarea className="in" rows={3} value={f.open_answer || ""} onChange={(e) => set("open_answer", e.target.value)} /></label>
       <h3 className="sub">連絡・その他</h3>

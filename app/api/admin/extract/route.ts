@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const r = await extractFromTranscript(transcript);
     const attributes = cleanMember(r.attributes); // 許可した項目だけに絞る
     delete (attributes as any).contact_line; delete (attributes as any).contact_email; delete (attributes as any).note; delete (attributes as any).referral;
-    return NextResponse.json({ attributes, report: r.report, sensitive_flags: r.sensitive_flags });
+    return NextResponse.json({ attributes, report: r.report, sensitive_flags: r.sensitive_flags, model: r.model });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || "分析に失敗しました" }, { status: 502 });
   }

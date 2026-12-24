@@ -14,7 +14,8 @@
    - Project Settings > API から `Project URL` と `service_role` キーを控える
 2. **Gemini API キー**（ポートフォリオで使っているものと同じでOK）
 3. **Vercel** にこのフォルダをデプロイし、環境変数を設定（`.env.example` 参照）
-   - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `GEMINI_API_KEY` / `GEMINI_MODEL` / `ADMIN_PASSWORD`
+   - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `GEMINI_API_KEY` / `GEMINI_MODELS` / `ADMIN_PASSWORD`
+   - `GEMINI_MODELS` は「上から順に試して、失敗したら次のモデルへ」の順番（カンマ区切り）
 4. ローカルで試すとき：`.env.local` に同じ内容を書いて `npm install` → `npm run dev`
 
 ## 個人情報まわりの設計

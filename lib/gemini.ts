@@ -1,6 +1,12 @@
 import { AGE_GROUPS, GENDERS, GRADES, FIELD_TYPES, LANGUAGES, INTERESTS, PART_TIMES, JOB_HUNTING } from "./fields";
 
+// 有料プラン想定。上から順に使い、失敗したら下のモデルに切り替える
+const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const PER_MODEL_MS = 18000; // 1モデルあたりの待ち時間（全体で60秒以内に収める）
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 export type Extraction = {
+  model: string;
   attributes: Record<string, any>;
   report: {
     summary: string;
@@ -17,7 +23,10 @@ export type Extraction = {
 export async function extractFromTranscript(transcript: string): Promise<Extraction> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY が未設定です");
-  const model = (process.env.GEMINI_MODEL || "gemini-2.5-flash").replace(/["'\s]/g, "");
+  // 先頭から順に試す（失敗したら次のモデルへ＝バージョンダウン）。GEMINI_MODELS で上書き可。
+  const clean = (m: string) => m.replace(/["'\s]/g, "");
+  const envList = (process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || "").split(",").map(clean).filter(Boolean);
+  const chain = (envList.length ? envList : DEFAULT_MODELS).filter((m, i, a) => a.indexOf(m) === i);
 
   const prompt = `あなたは大学生インタビューの記録係です。以下は、調査者（李）と大学生の会話を音声入力で書き起こしたものです（誤変換を含むことがあります）。
 会話から、相手（大学生）の属性を抜き出し、短いレポートを作ってください。
@@ -66,31 +75,45 @@ ${transcript.slice(0, 30000)}`;
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
   };
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 55000);
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal,
-    });
-    if (!r.ok) throw new Error(`Gemini HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
-    const data = await r.json();
-    const text: string = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") || "";
-    const parsed = safeJson(text);
-    if (!parsed || !parsed.attributes || !parsed.report) throw new Error("AIの出力を読み取れませんでした");
-    const rep = parsed.report;
-    const arr = (v: any) => (Array.isArray(v) ? v.map(String).slice(0, 10) : []);
-    return {
-      attributes: parsed.attributes,
-      report: {
-        summary: String(rep.summary || ""),
-        values: arr(rep.values), pain_points: arr(rep.pain_points), needs: arr(rep.needs),
-        quotes: arr(rep.quotes), research_fit: arr(rep.research_fit), followups: arr(rep.followups),
-      },
-      sensitive_flags: arr(parsed.sensitive_flags),
-    };
-  } finally {
-    clearTimeout(timer);
+  const errors: string[] = [];
+  for (const model of chain) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), PER_MODEL_MS);
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal,
+        });
+        if (!r.ok) {
+          errors.push(`${model}: HTTP ${r.status}`);
+          if (r.status === 429 && attempt === 0) { await sleep(3000); continue; } // レート制限 → 少し待って同じモデルでもう一度
+          break; // 次のモデルへ
+        }
+        const data = await r.json();
+        const text: string = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") || "";
+        const parsed = safeJson(text);
+        if (!parsed || !parsed.attributes || !parsed.report) { errors.push(`${model}: 出力を読み取れず`); break; }
+        const rep = parsed.report;
+        const arr = (v: any) => (Array.isArray(v) ? v.map(String).slice(0, 10) : []);
+        return {
+          model,
+          attributes: parsed.attributes,
+          report: {
+            summary: String(rep.summary || ""),
+            values: arr(rep.values), pain_points: arr(rep.pain_points), needs: arr(rep.needs),
+            quotes: arr(rep.quotes), research_fit: arr(rep.research_fit), followups: arr(rep.followups),
+          },
+          sensitive_flags: arr(parsed.sensitive_flags),
+        };
+      } catch (e: any) {
+        errors.push(`${model}: ${e?.name === "AbortError" ? "タイムアウト" : "通信エラー"}`);
+        break;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
   }
+  throw new Error("すべてのモデルで失敗しました（" + errors.join(" ／ ") + "）");
 }
 
 function safeJson(t: string): any {

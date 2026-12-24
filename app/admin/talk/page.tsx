@@ -23,6 +23,7 @@ export default function Talk() {
   const [attrs, setAttrs] = useState<Record<string, any> | null>(null);
   const [report, setReport] = useState<Rep | null>(null);
   const [flags, setFlags] = useState<string[]>([]);
+  const [usedModel, setUsedModel] = useState("");
   const [newConsent, setNewConsent] = useState(false);
   const [fillEmpty, setFillEmpty] = useState(true);
   const recRef = useRef<any>(null);
@@ -63,7 +64,7 @@ export default function Talk() {
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) return setErr(d.error || "分析に失敗しました");
-    setAttrs(d.attributes); setReport(d.report); setFlags(d.sensitive_flags || []);
+    setAttrs(d.attributes); setReport(d.report); setFlags(d.sensitive_flags || []); setUsedModel(d.model || "");
   }
 
   async function save() {
@@ -130,7 +131,7 @@ export default function Talk() {
 
         {attrs && report && (
           <div className="card">
-            <h2>AIの分析結果</h2>
+            <h2>AIの分析結果 {usedModel && <span className="tag">{usedModel}</span>}</h2>
             {flags.length > 0 && <div className="warn">センシティブな話題が含まれていました（{flags.join("、")}）。属性・レポートには入れていません。書き起こしに残したくなければ、保存前に上の欄から消してください。</div>}
             <h3 style={{ fontSize: 13, color: "var(--accent)", margin: "12px 0 6px" }}>抜き出した属性</h3>
             <AttrList a={attrs} />

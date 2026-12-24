@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, isRecruiting } from "@/lib/server";
+import { notifyNewMember } from "@/lib/notify";
 import { cleanMember, missingRequired, calcReward, refCode, looksLikeRealName, REAL_NAME_MSG } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export async function POST(req: NextRequest) {
     const reward = calcReward(m); // 金額はサーバー側で計算（画面の表示は信用しない）
     const { data, error } = await db().from("members").insert({ ...m, source: "form", consent_at: new Date().toISOString(), reward }).select("id").single();
     if (error) throw error;
+    await notifyNewMember(m.nickname || "（ニックネームなし）"); // 運営にメールで通知（ニックネームのみ）
     return NextResponse.json({ ok: true, reward, ref: refCode(data.id) });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || "登録に失敗しました" }, { status: 500 });

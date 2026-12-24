@@ -6,7 +6,7 @@ import { AttrList, ReportView } from "../../Report";
 import {
   Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
-  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, REWARD_METHODS, REFERRAL_BONUS, refCode,
+  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, REWARD_METHODS, REFERRAL_BONUS, refCode, fmtDuration,
 } from "@/lib/fields";
 
 // 削除の前に、ランダムな文字列を打ってもらう（押し間違い防止）
@@ -85,7 +85,7 @@ function Editor({ m, onCancel, onSave }: { m: Member; onCancel: () => void; onSa
       <h3 className="sub">連絡・その他</h3>
       {T("contact_line", "LINE（表示名やID）", "LINEで友だちになったら控えておく")}
       {T("contact_email", "メール")}
-      {T("referral", "紹介者")}
+      {T("referral", "招待者（ニックネームか紹介コード）")}
       <div className="row" style={{ marginTop: 6 }}>
         <button className="btn" disabled={busy} onClick={async () => {
           setBusy(true);
@@ -203,7 +203,8 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
             {/* 友達紹介 */}
             <div className="card">
               <h2>友達紹介 {referred.length}人（紹介謝礼 {(referred.length * REFERRAL_BONUS).toLocaleString()}円）</h2>
-              <p className="note">紹介コード：<b>{refCode(m.id)}</b>{m.referral ? `　／　この人を紹介した人のコード：${m.referral}` : ""}</p>
+              <p className="note">紹介コード：<b>{refCode(m.id)}</b>{m.referral ? `　／　この人を招待した人：${m.referral}` : ""}</p>
+              <p className="note">回答時間：<b>{fmtDuration(m.answer_seconds)}</b></p>
               {referred.length > 0 && (
                 <ul style={{ margin: "8px 0 0 18px", fontSize: 14 }}>
                   {referred.map((r) => <li key={r.id}><a href={`/admin/m/${r.id}`}>{r.nickname || "（無名）"}</a>　{r.created_at.slice(0, 10)}</li>)}

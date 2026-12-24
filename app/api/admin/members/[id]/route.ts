@@ -12,7 +12,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const [{ data: sessions }, { data: notes }, { data: referred }] = await Promise.all([
     s.from("sessions").select("*").eq("member_id", params.id).order("created_at", { ascending: false }),
     s.from("notes").select("*").eq("member_id", params.id).order("created_at", { ascending: false }),
-    s.from("members").select("id, nickname, created_at").eq("referral", refCode(member.id)).order("created_at", { ascending: true }), // この人が紹介した人
+    s.from("members").select("id, nickname, created_at, referral").in("referral", [refCode(member.id), member.nickname].filter(Boolean)).neq("id", member.id).order("created_at", { ascending: true }), // この人が招待した人（コードかニックネームで入力された人）
   ]);
   return NextResponse.json({ member, sessions: sessions || [], notes: notes || [], referred: referred || [] });
 }

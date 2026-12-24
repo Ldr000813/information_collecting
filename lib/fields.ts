@@ -70,6 +70,8 @@ export const TAGS_MAX = 10;
 // 友達紹介：紹介者に1人につき支払う金額と、紹介コード（会員IDの先頭8文字）
 export const REFERRAL_BONUS = 100;
 export const refCode = (id: string) => (id || "").replace(/-/g, "").slice(0, 8);
+// 回答時間の表示（秒 → 「4分12秒」）
+export const fmtDuration = (s: number | null | undefined) => (s == null ? "—" : s < 60 ? `${s}秒` : `${Math.floor(s / 60)}分${String(s % 60).padStart(2, "0")}秒`);
 export const REWARD_METHODS = ["PayPay", "現金（手渡し）"];
 export const SNS_LIST = ["Instagram", "TikTok", "X", "YouTube", "LINE", "BeReal", "その他"];
 
@@ -118,6 +120,7 @@ export type Member = {
   contact_line: string | null;
   contact_email: string | null;
   referral: string | null;
+  answer_seconds: number | null;
   note: string | null;
   consent_at: string | null;
   reward: number | null;
@@ -133,7 +136,7 @@ export const MEMBER_FIELDS = [
   "housing", "monthly_budget", "part_time_freq", "payment_methods", "subscriptions",
   "phone_os", "main_sns", "participation", "time_slots", "open_answer", "tags", "highlights", "reward_method",
   "interests", "part_time", "job_hunting", "apps",
-  "contact_line", "contact_email", "referral", "note",
+  "contact_line", "contact_email", "referral", "note", "answer_seconds",
 ] as const;
 export type MemberField = (typeof MEMBER_FIELDS)[number];
 
@@ -153,7 +156,7 @@ export const LABELS: Record<MemberField, string> = {
   phone_os: "スマホ", main_sns: "一番使うSNS", participation: "参加方法", time_slots: "参加しやすい時間",
   open_answer: "最近払ってよかったもの", tags: "あなたを表すタグ", highlights: "注目してほしい特徴", reward_method: "謝礼の受け取り方法",
   interests: "興味（旧）", part_time: "アルバイト（旧）", job_hunting: "就活状況（旧）", apps: "よく使うアプリ（旧）",
-  contact_line: "LINE", contact_email: "メール", referral: "紹介者", note: "メモ",
+  contact_line: "LINE", contact_email: "メール", referral: "招待者", note: "メモ", answer_seconds: "回答時間（秒）",
 };
 
 // 受け取った値を、許可した項目だけ・正しい型に整える
@@ -168,6 +171,7 @@ export function cleanMember(input: any): Partial<Member> {
     else if (k === "is_international") out[k] = typeof v === "boolean" ? v : null;
     else if (k === "note") out[k] = str(v, 2000);
     else if (k === "open_answer") out[k] = str(v, 1000);
+    else if (k === "answer_seconds") { const n = Math.round(Number(v)); out[k] = Number.isFinite(n) && n > 0 ? Math.min(n, 86400) : null; }
     else out[k] = str(v);
   }
   if (out.prefecture && !PREFECTURES.includes(out.prefecture)) out.prefecture = null; // 都道府県より細かい住所は受け取らない

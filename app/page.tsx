@@ -74,6 +74,10 @@ const T = {
     s9: "9. 謝礼の受け取り方法", s9Note: "このアンケートの謝礼と、今後のインタビュー謝礼の受け取り方法です。",
     paypayNote: "登録後、LINEかInstagramのDMで受け取り用のPayPay IDを教えてください。",
     cashNote: "登録後、LINEかInstagramのDMで受け渡しの日時・場所を相談します（京都府内が中心です）。",
+    invH: "招待してくれた人（任意）",
+    invNote: "友達から招待されて回答した人は、招待してくれた人のニックネームか紹介コードを入力してください。ここは謝礼の対象外です。",
+    invPh: "例：たろう／a1b2c3d4",
+    invShare: (b: string) => `登録後に、あなた専用の招待リンクが表示されます。リンクをシェアして、友達が回答してくれたら1人につき+${b}をお支払いします。`,
     privacy: "情報の取り扱い", useOnly: "いただいた情報は、次のことにだけ使います。",
     uses: ["条件に合う調査があるときに、あなたに合うかを判断するため", "「この属性の学生が何人いるか」といった人数の集計（個人が分からない形）", "「特に注目してほしい特徴」に書いた内容（健康・障害などを含む場合も）を、調査のご案内に使うこと"],
     privacyMore: `このフォームでは連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE・Instagram または ${MAIL}）にご連絡ください。`,
@@ -142,6 +146,10 @@ const T = {
     s9: "9. How to receive your reward", s9Note: "For this survey and for future interviews.",
     paypayNote: "After signing up, send us your PayPay ID via LINE or Instagram DM.",
     cashNote: "After signing up, we'll arrange a time and place via LINE or Instagram DM (mainly in Kyoto).",
+    invH: "Who invited you? (optional)",
+    invNote: "If a friend invited you, enter their nickname or invite code. This item has no reward.",
+    invPh: "e.g. Taro / a1b2c3d4",
+    invShare: (b: string) => `After signing up you'll get your own invite link. Share it, and you get +${b} for each friend who answers.`,
     privacy: "How we use your information", useOnly: "We only use your information to:",
     uses: ["decide whether a project fits you", "count how many students have certain attributes (never identifying you)", "invite you to projects based on what you wrote in \"What makes you stand out\" (including health or disability if you wrote it)"],
     privacyMore: `This form doesn't ask for your contact details. We never give companies anything that identifies you, such as your nickname. Joining a project is always optional. To change or delete your data at any time, contact us via LINE, Instagram or ${MAIL}.`,
@@ -230,11 +238,12 @@ export default function Register() {
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
   const [closed, setClosed] = useState(false); // 募集終了ならサーバーの確認後に true
-  const set = (k: string, v: any) => setF((p) => ({ ...p, [k]: v }));
+  const set = (k: string, v: any) => { setStartedAt((s) => s ?? Date.now()); setF((p) => ({ ...p, [k]: v })); };
   const [reward, setReward] = useState(0);
   const [myRef, setMyRef] = useState("");
   const [copied, setCopied] = useState(false);
   const [hlText, setHlText] = useState("");
+  const [startedAt, setStartedAt] = useState<number | null>(null); // 最初に入力した時刻（回答時間の計測用）
   const now = calcReward(f);
   const piNow = PI_KEYS.reduce((a, k) => a + (isAnswered(k, f[k]) ? REWARDS[k] : 0), 0);
   const Y = ({ k }: { k: string }) => <b className={"yen" + (isAnswered(k, f[k]) ? " got" : "")}>+{yen(lang, REWARDS[k])}</b>;
@@ -257,7 +266,7 @@ export default function Register() {
     if (l !== "ja") setLang(l as Lang);
     fetch("/api/status", { cache: "no-store" }).then((r) => r.json()).then((d) => setClosed(d?.open === false)).catch(() => setClosed(false));
     const ref = new URLSearchParams(location.search).get("ref");
-    if (ref) set("referral", ref.slice(0, 60));
+    if (ref) setF((p) => ({ ...p, referral: ref.slice(0, 60) }));
   }, []); // eslint-disable-line
 
   async function submit(e: React.FormEvent) {
@@ -268,7 +277,7 @@ export default function Register() {
     if (looksLikeRealName(f.nickname)) return setErr(t.realName);
     if (!consent) return setErr(t.errConsent);
     setBusy(true);
-    const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true }) });
+    const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true, answer_seconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null }) });
     setBusy(false);
     if (r.status === 409) { setClosed(true); scrollTo(0, 0); return; }
     if (r.ok) { const d = await r.json().catch(() => ({})); setReward(typeof d.reward === "number" ? d.reward : now); if (typeof d.ref === "string") setMyRef(d.ref); setDone(true); scrollTo(0, 0); }
@@ -467,6 +476,13 @@ export default function Register() {
           <p className="note" style={{ marginTop: 8 }}>
             {f.reward_method === "PayPay" ? t.paypayNote : f.reward_method === "現金（手渡し）" ? t.cashNote : ""}
           </p>
+        </div>
+
+        <div className="card opt">
+          <h2>{t.invH}</h2>
+          <p className="note" style={{ marginBottom: 8 }}>{t.invNote}</p>
+          <input className="in" value={f.referral} onChange={(e) => set("referral", e.target.value)} placeholder={t.invPh} maxLength={40} />
+          <p className="note" style={{ marginTop: 8 }}>{t.invShare(yen(lang, REFERRAL_BONUS))}</p>
         </div>
 
         <div className="card">

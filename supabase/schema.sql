@@ -96,3 +96,6 @@ alter table members add column if not exists highlights text[] not null default 
 
 -- 謝礼の受け取り方法（PayPay / 現金（手渡し））
 alter table members add column if not exists reward_method text;
+
+-- アンケートの回答時間（秒。最初の入力から送信まで）
+alter table members add column if not exists answer_seconds integer;

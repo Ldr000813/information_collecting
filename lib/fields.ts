@@ -184,23 +184,32 @@ export function missingRequired(m: any): string | null {
   if (!m.job_info_sources?.length) return "就活の情報源";
   if (!m.recent_actions?.length) return "直近3か月にしたこと";
   if (!Array.isArray(m.tags) || m.tags.length < TAGS_MIN) return `あなたを表すタグ（${TAGS_MIN}つ以上）`;
+  if (!m.participation?.length) return "参加できる方法";
+  if (!m.time_slots?.length) return "参加しやすい時間帯";
   return null;
 }
 
 // ───────── 謝礼（回答した項目ごとに加算。必須だけで300円、全部で500円が上限） ─────────
 export const REWARD_MAX = 500;
+export const REQUIRED_KEYS = [
+  "nickname", "prefecture", "university", "grade", "field_type", "is_international",
+  "grad_year", "career_plan", "target_industries", "intern_count", "job_info_sources", "recent_actions",
+  "tags", "participation", "time_slots",
+];
 export const REWARDS: Record<string, number> = {
   // 必須（合計300円）
   nickname: 10, prefecture: 10, university: 10, grade: 10, field_type: 10, is_international: 10,
   grad_year: 10, career_plan: 10, target_industries: 30, intern_count: 20, job_info_sources: 30,
-  recent_actions: 60,
-  tags: 80, // あなたを表すタグを5つ以上
+  recent_actions: 40,
+  tags: 60, // あなたを表すタグを5つ以上
+  participation: 20, time_slots: 20,
   // 任意（合計200円）
   gender: 10, faculty: 10,
-  housing: 20, monthly_budget: 20, part_time_freq: 20, payment_methods: 20, subscriptions: 20,
+  housing: 30, monthly_budget: 30, part_time_freq: 20, payment_methods: 30, subscriptions: 30,
   phone_os: 20, main_sns: 20,
-  participation: 20, time_slots: 20,
 };
+// 必須だけ答えたときの金額（表示用。REWARDS から自動で計算）
+export const REQUIRED_REWARD = REQUIRED_KEYS.reduce((a, k) => a + (REWARDS[k] || 0), 0);
 export const OPEN_ANSWER_MIN = 20; // 自由記述はこの文字数以上で謝礼の対象
 
 export function isAnswered(key: string, v: any): boolean {

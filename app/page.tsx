@@ -4,7 +4,7 @@ import {
   GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
-  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, calcReward, isAnswered,
+  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, REQUIRED_REWARD, calcReward, isAnswered,
 } from "@/lib/fields";
 
 type F = Record<string, any>;
@@ -106,7 +106,7 @@ export default function Register() {
       <div className="top"><div className="wrap">
         <h1>学生の声リサーチ<br />協力メンバー登録</h1>
         <p>企業が学生向けのサービスを作る前に、大学生の本音を聞くリサーチをしています。条件に合う調査があるときだけ、お声がけします（参加は毎回自由・謝礼あり）。所要3〜4分。</p>
-        <div className="reward-hero">回答した分だけ謝礼をお支払いします：<b>必須だけで300円</b>、すべて答えると<b>最大{REWARD_MAX.toLocaleString()}円</b></div>
+        <div className="reward-hero">回答した分だけ謝礼をお支払いします：<b>必須だけで{REQUIRED_REWARD}円</b>、すべて答えると<b>最大{REWARD_MAX.toLocaleString()}円</b></div>
       </div></div>
 
       <form className="wrap" onSubmit={submit} style={{ paddingBottom: 48 }}>
@@ -177,8 +177,14 @@ export default function Register() {
           </p>
         </div>
 
+        <div className="card">
+          <h2>6. 参加のしかた</h2>
+          <div className="fld"><span>参加できる方法<Req /><i>複数OK</i><Y k="participation" /></span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
+          <div className="fld"><span>参加しやすい時間帯<Req /><i>複数OK</i><Y k="time_slots" /></span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
+        </div>
+
         <div className="card opt">
-          <h2>6. 答えられる人だけ<span className="optbadge">任意</span></h2>
+          <h2>7. 答えられる人だけ<span className="optbadge">任意</span></h2>
           <p className="note" style={{ marginBottom: 12 }}>答えてもらえると、あなたに合う調査をお声がけしやすくなります。金額は範囲だけで、細かくは聞きません。</p>
 
           <h3 className="sub">暮らしとお金</h3>
@@ -192,13 +198,10 @@ export default function Register() {
           <div className="fld"><span>スマホ<Y k="phone_os" /></span><Chips list={PHONES} value={f.phone_os} onChange={(v) => set("phone_os", v)} /></div>
           <div className="fld"><span>一番長く使うSNS<Y k="main_sns" /></span><Chips list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
 
-          <h3 className="sub">参加のしかた</h3>
-          <div className="fld"><span>参加できる方法<i>複数OK</i><Y k="participation" /></span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
-          <div className="fld"><span>参加しやすい時間帯<i>複数OK</i><Y k="time_slots" /></span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
         </div>
 
         <div className="card">
-          <h2>7. 運営の連絡先</h2>
+          <h2>8. 運営の連絡先</h2>
           <p className="note">調査のご案内は、運営のLINEからお送りします。よければ友だち追加してください。質問・登録内容の変更や削除もこちらへ。</p>
           <div className="contact-list">
             <a className="contact-item" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener">

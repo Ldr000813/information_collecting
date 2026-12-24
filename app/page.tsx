@@ -199,6 +199,7 @@ export default function Register() {
           <button className="btn full" style={{ marginTop: 14 }} disabled={busy}>{busy ? "送信中…" : "登録する"}</button>
         </div>
       </form>
+      <footer className="foot"><a href="/admin">管理者</a></footer>
     </>
   );
 }

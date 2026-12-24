@@ -45,7 +45,7 @@ function About({ compact }: { compact?: boolean }) {
       <div className="ex-h" style={{ marginTop: compact ? 0 : 14 }}>今後の流れ</div>
       <ol className="flow">
         <li><b>このアンケートに回答</b><small>約5分・謝礼 最大{REWARD_MAX.toLocaleString()}円</small></li>
-        <li><b>あなたに合う案件をLINEでご案内</b><small>回答内容に合う企業の案件だけをお送りします</small></li>
+        <li><b>あなたに合う案件をLINE・Instagramでご案内</b><small>回答内容に合う企業の案件だけをお送りします</small></li>
         <li><b>30分のオンラインインタビュー</b><small>謝礼 2,000円以上／案件ごとに金額をお知らせします</small></li>
       </ol>
       <p className="note" style={{ marginTop: 8 }}>案件への参加は毎回自由です。興味のあるものだけ参加してください。</p>
@@ -113,22 +113,23 @@ export default function Register() {
   if (done) {
     return (
       <>
-        <div className="top"><div className="wrap"><h1>登録ありがとうございます！</h1><p>条件に合う調査があったときに、運営のLINEからご案内します。</p></div></div>
+        <div className="top"><div className="wrap"><h1>登録ありがとうございます！</h1><p>条件に合う調査があったときに、運営のLINEまたはInstagramからご案内します。</p></div></div>
         <div className="wrap" style={{ paddingBottom: 40 }}>
           <div className="card reward-done">
             <div className="rd-l">今回の謝礼</div>
             <div className="rd-n">{reward.toLocaleString()}<small>円</small></div>
             <ol className="rd-steps">
-              <li>下のボタンから、運営のLINEを友だち追加</li>
-              <li>LINEで「登録しました。ニックネーム：<b>{f.nickname || "（ニックネーム）"}</b>」と送る</li>
+              <li>下のボタンから、運営のLINEを友だち追加、またはInstagramをフォロー（どちらか一方でOK）</li>
+              <li>LINEまたはInstagramのDMで「登録しました。ニックネーム：<b>{f.nickname || "（ニックネーム）"}</b>」と送る</li>
               <li>運営から謝礼の受け取り方法をご案内します</li>
             </ol>
             <a className="btn full" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener" style={{ background: "#06C755" }}>LINEを追加して謝礼を受け取る</a>
-            <p className="note" style={{ marginTop: 10 }}>LINE ID：ldr987654321　／　登録内容の変更・削除も、いつでもLINE または liderun26@gmail.com までご連絡ください。</p>
+            <a className="btn full ig" href="https://www.instagram.com/li1024billion/" target="_blank" rel="noopener" style={{ marginTop: 8 }}>Instagramで受け取る（@li1024billion）</a>
+            <p className="note" style={{ marginTop: 10 }}>LINE ID：ldr987654321　／　Instagram：@li1024billion<br />登録内容の変更・削除も、いつでもLINE・Instagram または liderun26@gmail.com までご連絡ください。</p>
           </div>
           <div className="card next-step">
             <h2>次は、30分のオンラインインタビュー（謝礼2,000円以上）</h2>
-            <p className="note">あなたの回答に合う企業の案件が出たら、LINEでご案内します。友だち追加をお忘れなく。</p>
+            <p className="note">あなたの回答に合う企業の案件が出たら、LINEまたはInstagramのDMでご案内します。友だち追加・フォローをお忘れなく。</p>
           </div>
           <About compact />
         </div>
@@ -165,7 +166,7 @@ export default function Register() {
             <input className="in" value={f.nickname} onChange={(e) => set("nickname", e.target.value)} maxLength={20} placeholder="例：たろう、Taro、ラーメン好き" />
             {looksLikeRealName(f.nickname)
               ? <small className="note" style={{ color: "#D33" }}>{REAL_NAME_MSG}</small>
-              : <small className="note">LINEで謝礼を受け取るときに使います。本名・フルネームはNGです。</small>}</label>
+              : <small className="note">LINE・Instagramで謝礼を受け取るときに使います。本名・フルネームはNGです。</small>}</label>
           <div className="fld"><span>性別<i>任意</i><Y k="gender" /></span><Chips list={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} /></div>
           <label className="fld"><span>住んでいる都道府県<Req /><i>市区町村より細かい住所は聞きません</i><Y k="prefecture" /></span>
             <select className="in" value={f.prefecture} onChange={(e) => set("prefecture", e.target.value)}>
@@ -220,9 +221,10 @@ export default function Register() {
         </div>
 
         <div className="card">
-          <h2>6. 参加のしかた</h2>
-          <div className="fld"><span>参加できる方法<Req /><i>複数OK</i><Y k="participation" /></span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
-          <div className="fld"><span>参加しやすい時間帯<Req /><i>複数OK</i><Y k="time_slots" /></span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
+          <h2>6. インタビューへの参加のしかた</h2>
+          <p className="note" style={{ marginBottom: 12 }}>企業との<b>30分インタビュー（謝礼2,000円以上）</b>をご案内するときに、あなたが参加しやすい方法と時間帯の案件を選ぶために使います。ここで選んでも、参加が決まるわけではありません。</p>
+          <div className="fld"><span>インタビューに参加できる方法<Req /><i>複数OK</i><Y k="participation" /></span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
+          <div className="fld"><span>インタビューに参加しやすい時間帯<Req /><i>複数OK</i><Y k="time_slots" /></span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
         </div>
 
         <div className="card opt">
@@ -258,11 +260,15 @@ export default function Register() {
 
         <div className="card">
           <h2>9. 運営の連絡先</h2>
-          <p className="note">調査のご案内は、運営のLINEからお送りします。よければ友だち追加してください。質問・登録内容の変更や削除もこちらへ。</p>
+          <p className="note">調査のご案内は、運営のLINEまたはInstagramのDMからお送りします。使いやすい方で友だち追加・フォローしてください。質問・登録内容の変更や削除もこちらへ。</p>
           <div className="contact-list">
             <a className="contact-item" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener">
               <span className="ci-ic" style={{ background: "#06C755" }}>LINE</span>
               <span><b>LINEで友だち追加</b><small>ID：ldr987654321</small></span>
+            </a>
+            <a className="contact-item" href="https://www.instagram.com/li1024billion/" target="_blank" rel="noopener">
+              <span className="ci-ic ig">IG</span>
+              <span><b>Instagramをフォロー・DM</b><small>@li1024billion</small></span>
             </a>
             <a className="contact-item" href="mailto:liderun26@gmail.com">
               <span className="ci-ic" style={{ background: "#EA4335" }}>✉</span>
@@ -281,7 +287,7 @@ export default function Register() {
               <li>「特に注目してほしい特徴」に書いた内容（健康・障害などを含む場合も）を、調査のご案内に使うこと</li>
             </ul>
             <div style={{ marginTop: 8 }}>
-              このフォームでは連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE または liderun26@gmail.com）にご連絡ください。
+              このフォームでは連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE・Instagram または liderun26@gmail.com）にご連絡ください。
             </div>
           </div>
           <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />上の内容を確認し、同意して登録します</label>

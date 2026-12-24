@@ -164,3 +164,5 @@ h3.sub{color:var(--accent)}
 .flow li:last-child b{color:var(--emerald)}
 .next-step{border-left:4px solid var(--emerald)}
 .next-step h2{border-left:none;padding-left:0;color:var(--emerald);font-size:15px}
+.btn.ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}
+.ci-ic.ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}

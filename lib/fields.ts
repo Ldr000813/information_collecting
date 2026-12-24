@@ -198,8 +198,8 @@ export function missingRequired(m: any): string | null {
   if (!m.job_info_sources?.length) return "就活の情報源";
   if (!m.recent_actions?.length) return "直近3か月にしたこと";
   if (!Array.isArray(m.tags) || m.tags.length < TAGS_MIN) return `あなたを表すタグ（${TAGS_MIN}つ以上）`;
-  if (!m.participation?.length) return "参加できる方法";
-  if (!m.time_slots?.length) return "参加しやすい時間帯";
+  if (!m.participation?.length) return "インタビューに参加できる方法";
+  if (!m.time_slots?.length) return "インタビューに参加しやすい時間帯";
   return null;
 }
 

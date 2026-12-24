@@ -259,25 +259,6 @@ export default function Register() {
         </div>
 
         <div className="card">
-          <h2>9. 運営の連絡先</h2>
-          <p className="note">調査のご案内は、運営のLINEまたはInstagramのDMからお送りします。使いやすい方で友だち追加・フォローしてください。質問・登録内容の変更や削除もこちらへ。</p>
-          <div className="contact-list">
-            <a className="contact-item" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener">
-              <span className="ci-ic" style={{ background: "#06C755" }}>LINE</span>
-              <span><b>LINEで友だち追加</b><small>ID：ldr987654321</small></span>
-            </a>
-            <a className="contact-item" href="https://www.instagram.com/li1024billion/" target="_blank" rel="noopener">
-              <span className="ci-ic ig">IG</span>
-              <span><b>Instagramをフォロー・DM</b><small>@li1024billion</small></span>
-            </a>
-            <a className="contact-item" href="mailto:liderun26@gmail.com">
-              <span className="ci-ic" style={{ background: "#EA4335" }}>✉</span>
-              <span><b>メール</b><small>liderun26@gmail.com</small></span>
-            </a>
-          </div>
-        </div>
-
-        <div className="card">
           <h2>情報の取り扱い</h2>
           <div className="consent">
             いただいた情報は、次のことにだけ使います。

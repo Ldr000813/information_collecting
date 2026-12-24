@@ -19,7 +19,12 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 // 情報の修正
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   if (!isAdmin(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const m = cleanMember(await req.json());
+  const body = await req.json();
+  const m: any = cleanMember(body);
+  if (typeof body?.reward_paid === "boolean") { // 謝礼の支払い済みチェック
+    m.reward_paid = body.reward_paid;
+    m.reward_paid_at = body.reward_paid ? new Date().toISOString() : null;
+  }
   const { data, error } = await db().from("members").update(m).eq("id", params.id).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json(data);

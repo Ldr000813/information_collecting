@@ -94,6 +94,7 @@ export default function AdminList() {
         <div className="stats">
           <div className="stat"><div className="n">{view.length}<small style={{ fontSize: 13, color: "var(--mute)" }}> / {rows.length}</small></div><div className="l">登録メンバー（絞り込み後 / 全体）</div></div>
           <div className="stat"><div className="n">{view.filter((m) => m.is_international).length}</div><div className="l">うち留学生</div></div>
+          <div className="stat"><div className="n">{view.filter((m) => !m.reward_paid).reduce((a, m) => a + (m.reward || 0), 0).toLocaleString()}<small style={{ fontSize: 13 }}>円</small></div><div className="l">未払いの謝礼（{view.filter((m) => !m.reward_paid && (m.reward || 0) > 0).length}人）</div></div>
           <Bars title="卒業予定" data={count(view.map((m) => m.grad_year))} />
           <Bars title="志望業界" data={count(view.flatMap((m) => m.target_industries || []))} />
           <Bars title="直近3か月にしたこと" data={count(view.flatMap((m) => m.recent_actions || []))} />
@@ -121,7 +122,7 @@ export default function AdminList() {
           </div>
           <div className="scroll">
             <table className="tbl">
-              <thead><tr><th>登録日</th><th>ニックネーム</th><th>大学・学年</th><th>卒業予定</th><th>志望業界</th><th>インターン</th><th>直近3か月</th><th>経路</th></tr></thead>
+              <thead><tr><th>登録日</th><th>ニックネーム</th><th>大学・学年</th><th>卒業予定</th><th>志望業界</th><th>インターン</th><th>直近3か月</th><th>謝礼</th><th>経路</th></tr></thead>
               <tbody>
                 {view.map((m) => (
                   <tr key={m.id} style={{ cursor: "pointer" }} onClick={() => (location.href = `/admin/m/${m.id}`)}>
@@ -132,10 +133,11 @@ export default function AdminList() {
                     <td>{(m.target_industries || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
                     <td>{m.intern_count}</td>
                     <td>{(m.recent_actions || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{m.reward != null ? <>{m.reward}円 <span className={"tag" + (m.reward_paid ? " talk" : "")}>{m.reward_paid ? "支払済" : "未払い"}</span></> : "—"}</td>
                     <td><span className={"tag" + (m.source === "talk" ? " talk" : "")}>{m.source === "talk" ? "会話" : "フォーム"}</span></td>
                   </tr>
                 ))}
-                {view.length === 0 && <tr><td colSpan={8} style={{ color: "var(--mute)" }}>該当するメンバーがいません</td></tr>}
+                {view.length === 0 && <tr><td colSpan={9} style={{ color: "var(--mute)" }}>該当するメンバーがいません</td></tr>}
               </tbody>
             </table>
           </div>

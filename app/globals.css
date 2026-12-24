@@ -85,3 +85,20 @@ h3.sub{font-size:13px;font-weight:800;color:var(--accent);margin:18px 0 10px;pad
 h3.sub:first-of-type{border-top:none;padding-top:0;margin-top:4px}
 .pitch{margin-top:12px;background:#EEF3FF;border-radius:10px;padding:10px 14px;font-size:13.5px;color:var(--ink)}
 .pitch b{color:var(--navy)}
+/* 謝礼 */
+.yen{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;color:#0B7A55;background:#E8F7F1;border:1px solid #BFE9D8;border-radius:999px;padding:0 7px;vertical-align:1px}
+.yen.got{background:#0FB07A;border-color:#0FB07A;color:#fff}
+.reward-hero{margin-top:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 12px;font-size:13px;color:#E6EEFB}
+.reward-hero b{color:#7CF0C2}
+.reward-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.rb-t{max-width:640px;margin:0 auto;display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--slate);font-weight:700}
+.rb-t b{font-size:20px;color:#0B7A55}
+.rb-t small{color:var(--mute)}
+.rb-track{max-width:640px;margin:6px auto 0;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.rb-track i{display:block;height:100%;background:#0FB07A;border-radius:3px;transition:width .3s}
+form.wrap{padding-bottom:110px!important}
+.reward-done{text-align:center}
+.rd-l{font-size:13px;font-weight:700;color:var(--slate)}
+.rd-n{font-size:48px;font-weight:800;color:#0B7A55;line-height:1.2}
+.rd-n small{font-size:20px;margin-left:2px}
+.rd-steps{text-align:left;margin:16px 0 16px 20px;font-size:14px;display:flex;flex-direction:column;gap:6px}

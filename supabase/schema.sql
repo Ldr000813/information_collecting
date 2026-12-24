@@ -81,3 +81,9 @@ alter table members
   add column if not exists participation text[] not null default '{}',
   add column if not exists time_slots text[] not null default '{}',
   add column if not exists open_answer text;
+
+-- ===== 追加：謝礼（2026-12-24） =====
+alter table members
+  add column if not exists reward integer,
+  add column if not exists reward_paid boolean not null default false,
+  add column if not exists reward_paid_at timestamptz;

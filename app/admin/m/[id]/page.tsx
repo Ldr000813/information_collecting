@@ -112,6 +112,12 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
     if (!r.ok) return setErr("保存に失敗しました");
     setM(await r.json()); setEdit(false); flash("情報を更新しました");
   }
+  async function togglePaid(v: boolean) {
+    if (v && !confirm(`${m?.nickname || "この人"} さんに謝礼 ${m?.reward ?? 0}円 を支払い済みにします。よろしいですか？`)) return;
+    const r = await api(`/api/admin/members/${params.id}`, { method: "PATCH", body: JSON.stringify({ reward_paid: v }) });
+    if (!r.ok) return setErr("更新に失敗しました");
+    setM(await r.json()); flash(v ? "支払い済みにしました" : "未払いに戻しました");
+  }
   async function addNote() {
     if (!memo.trim() && !file) return setErr("メモかPDFを入れてください");
     setBusy(true); setErr("");
@@ -164,6 +170,21 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
               {edit ? <Editor m={m} onCancel={() => setEdit(false)} onSave={saveEdit} /> : <AttrList a={attrs} />}
               <p className="note" style={{ marginTop: 10 }}>登録日：{m.created_at.slice(0, 10)}　同意：{m.consent_at ? m.consent_at.slice(0, 10) : "未確認"}</p>
             </div>
+
+            {/* 謝礼 */}
+            {m.reward != null && (
+              <div className="card">
+                <div className="row">
+                  <div style={{ flex: "1 1 auto" }}>
+                    <h2 style={{ margin: 0 }}>謝礼 {m.reward.toLocaleString()}円</h2>
+                    <p className="note">{m.reward_paid ? `支払い済み（${(m.reward_paid_at || "").slice(0, 10)}）` : "未払い"}</p>
+                  </div>
+                  {m.reward_paid
+                    ? <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => togglePaid(false)}>未払いに戻す</button>
+                    : <button className="btn sm" style={{ flex: "0 0 auto", background: "#0FB07A" }} onClick={() => togglePaid(true)}>支払い済みにする</button>}
+                </div>
+              </div>
+            )}
 
             {/* 2. メモ・資料（PDF） */}
             <div className="card">

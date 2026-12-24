@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/server";
-import { cleanMember, missingRequired } from "@/lib/fields";
+import { cleanMember, missingRequired, calcReward } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +16,10 @@ export async function POST(req: NextRequest) {
     if (miss) return NextResponse.json({ error: `「${miss}」を入力してください` }, { status: 400 });
     delete (m as any).contact_line; delete (m as any).contact_email; // フォームでは連絡先を受け取らない
     delete (m as any).interests; delete (m as any).part_time; delete (m as any).job_hunting; delete (m as any).apps; // 旧項目
-    const { error } = await db().from("members").insert({ ...m, source: "form", consent_at: new Date().toISOString() });
+    const reward = calcReward(m); // 金額はサーバー側で計算（画面の表示は信用しない）
+    const { error } = await db().from("members").insert({ ...m, source: "form", consent_at: new Date().toISOString(), reward });
     if (error) throw error;
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, reward });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || "登録に失敗しました" }, { status: 500 });
   }

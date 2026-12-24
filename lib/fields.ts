@@ -89,6 +89,9 @@ export type Member = {
   referral: string | null;
   note: string | null;
   consent_at: string | null;
+  reward: number | null;
+  reward_paid: boolean;
+  reward_paid_at: string | null;
 };
 
 // フォーム／AIから受け取ってよい項目（これ以外は保存しない）
@@ -157,4 +160,33 @@ export function missingRequired(m: any): string | null {
   if (!m.job_info_sources?.length) return "就活の情報源";
   if (!m.recent_actions?.length) return "直近3か月にしたこと";
   return null;
+}
+
+// ───────── 謝礼（回答した項目ごとに加算。必須だけで300円、全部で1,000円が上限） ─────────
+export const REWARD_MAX = 1000;
+export const REWARDS: Record<string, number> = {
+  // 必須（合計300円）
+  nickname: 10, age_group: 10, prefecture: 10, university: 10, grade: 10, field_type: 10, is_international: 10,
+  grad_year: 20, career_plan: 20, target_industries: 40, intern_count: 30, job_info_sources: 50,
+  recent_actions: 70,
+  // 任意（合計700円）
+  gender: 10, faculty: 20, nationality: 10, languages: 20,
+  housing: 40, monthly_budget: 60, part_time_freq: 40, payment_methods: 50, subscriptions: 50,
+  phone_os: 30, main_sns: 40,
+  participation: 40, time_slots: 40,
+  open_answer: 250,
+};
+export const OPEN_ANSWER_MIN = 20; // 自由記述はこの文字数以上で謝礼の対象
+
+export function isAnswered(key: string, v: any): boolean {
+  if (key === "open_answer") return typeof v === "string" && v.trim().length >= OPEN_ANSWER_MIN;
+  if (key === "is_international") return typeof v === "boolean";
+  if (Array.isArray(v)) return v.length > 0;
+  return typeof v === "string" ? v.trim().length > 0 : v != null;
+}
+
+export function calcReward(m: any): number {
+  let sum = 0;
+  for (const [k, yen] of Object.entries(REWARDS)) if (isAnswered(k, m?.[k])) sum += yen;
+  return Math.min(sum, REWARD_MAX); // どんな場合も上限を超えない
 }

@@ -172,7 +172,6 @@ export const REAL_NAME_MSG = "ニックネームに本名は使えません（�
 // 必須チェック（フォームとサーバーで共通）
 export function missingRequired(m: any): string | null {
   if (!m.nickname) return "ニックネーム";
-  if (!m.age_group) return "年代";
   if (!m.prefecture) return "都道府県";
   if (!m.university) return "大学名";
   if (!m.grade) return "学年";
@@ -191,16 +190,15 @@ export function missingRequired(m: any): string | null {
 export const REWARD_MAX = 500;
 export const REWARDS: Record<string, number> = {
   // 必須（合計300円）
-  nickname: 10, age_group: 10, prefecture: 10, university: 10, grade: 10, field_type: 10, is_international: 10,
+  nickname: 10, prefecture: 10, university: 10, grade: 10, field_type: 10, is_international: 10,
   grad_year: 20, career_plan: 20, target_industries: 40, intern_count: 30, job_info_sources: 50,
-  recent_actions: 70,
+  recent_actions: 80,
   // 任意（合計200円）
   gender: 10, faculty: 10,
   housing: 10, monthly_budget: 20, part_time_freq: 10, payment_methods: 10, subscriptions: 10,
   phone_os: 10, main_sns: 10,
   participation: 10, time_slots: 10,
-  open_answer: 20,
-  tags: 60, // あなたを表すタグを5つ以上
+  tags: 80, // あなたを表すタグを5つ以上
 };
 export const OPEN_ANSWER_MIN = 20; // 自由記述はこの文字数以上で謝礼の対象
 

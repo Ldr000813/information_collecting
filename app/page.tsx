@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
+  GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
-  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, OPEN_ANSWER_MIN, calcReward, isAnswered,
+  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, calcReward, isAnswered,
 } from "@/lib/fields";
 
 type F = Record<string, any>;
@@ -13,7 +13,7 @@ const INIT: F = {
   nationality: "", languages: [], is_international: null,
   grad_year: "", career_plan: "", target_industries: [], intern_count: "", job_info_sources: [], recent_actions: [],
   housing: "", monthly_budget: "", part_time_freq: "", payment_methods: [], subscriptions: [],
-  phone_os: "", main_sns: "", participation: [], time_slots: [], open_answer: "", tags: [],
+  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [],
   referral: "", website: "",
 };
 
@@ -21,7 +21,7 @@ const INIT: F = {
 const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
 
 // 個人情報エリア（1. 基本・2. 学校）の項目
-const PI_KEYS = ["nickname", "age_group", "gender", "prefecture", "university", "grade", "field_type", "faculty", "is_international"];
+const PI_KEYS = ["nickname", "gender", "prefecture", "university", "grade", "field_type", "faculty", "is_international"];
 const PI_TOTAL = PI_KEYS.reduce((a, k) => a + (REWARDS[k] || 0), 0);
 
 function Chips({ list, value, multi, max, onChange }: { list: string[]; value: any; multi?: boolean; max?: number; onChange: (v: any) => void }) {
@@ -124,7 +124,6 @@ export default function Register() {
             {looksLikeRealName(f.nickname)
               ? <small className="note" style={{ color: "#D33" }}>{REAL_NAME_MSG}</small>
               : <small className="note">LINEで謝礼を受け取るときに使います。本名・フルネームはNGです。</small>}</label>
-          <div className="fld"><span>年代<Req /><Y k="age_group" /></span><Chips list={AGE_GROUPS} value={f.age_group} onChange={(v) => set("age_group", v)} /></div>
           <div className="fld"><span>性別<i>任意</i><Y k="gender" /></span><Chips list={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} /></div>
           <label className="fld"><span>住んでいる都道府県<Req /><i>市区町村より細かい住所は聞きません</i><Y k="prefecture" /></span>
             <select className="in" value={f.prefecture} onChange={(e) => set("prefecture", e.target.value)}>
@@ -181,11 +180,6 @@ export default function Register() {
           <h3 className="sub">参加のしかた</h3>
           <div className="fld"><span>参加できる方法<i>複数OK</i><Y k="participation" /></span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
           <div className="fld"><span>参加しやすい時間帯<i>複数OK</i><Y k="time_slots" /></span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
-
-          <h3 className="sub">ひとこと</h3>
-          <label className="fld"><span>最近お金を払って「よかった」と思ったものと、その理由を2〜3行で<Y k="open_answer" /></span>
-            <textarea className="in" rows={3} value={f.open_answer} onChange={(e) => set("open_answer", e.target.value)} maxLength={1000} placeholder="例：古着屋で買ったジャケット。安いのに一点ものなので、友達とかぶらないのがうれしい。" />
-            <small className="note">{OPEN_ANSWER_MIN}文字以上で謝礼の対象になります（いま {f.open_answer.trim().length} 文字）</small></label>
         </div>
 
         <div className="card opt">

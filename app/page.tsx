@@ -4,7 +4,7 @@ import {
   AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
-  missingRequired, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, OPEN_ANSWER_MIN, calcReward, isAnswered,
+  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, OPEN_ANSWER_MIN, calcReward, isAnswered,
 } from "@/lib/fields";
 
 type F = Record<string, any>;
@@ -19,6 +19,10 @@ const INIT: F = {
 
 // 選ぶと他の選択が外れる「なし」系の選択肢
 const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
+
+// 個人情報エリア（1. 基本・2. 学校）の項目
+const PI_KEYS = ["nickname", "age_group", "gender", "prefecture", "university", "grade", "field_type", "faculty", "is_international"];
+const PI_TOTAL = PI_KEYS.reduce((a, k) => a + (REWARDS[k] || 0), 0);
 
 function Chips({ list, value, multi, max, onChange }: { list: string[]; value: any; multi?: boolean; max?: number; onChange: (v: any) => void }) {
   return (
@@ -54,6 +58,7 @@ export default function Register() {
   const set = (k: string, v: any) => setF((p) => ({ ...p, [k]: v }));
   const [reward, setReward] = useState(0);
   const now = calcReward(f);
+  const piNow = PI_KEYS.reduce((a, k) => a + (isAnswered(k, f[k]) ? REWARDS[k] : 0), 0);
   const Y = ({ k }: { k: string }) => <b className={"yen" + (isAnswered(k, f[k]) ? " got" : "")}>+{REWARDS[k]}円</b>;
 
   useEffect(() => {
@@ -66,6 +71,7 @@ export default function Register() {
     setErr("");
     const miss = missingRequired({ ...f, nickname: f.nickname.trim(), university: f.university.trim() });
     if (miss) return setErr(`「${miss}」を入力してください`);
+    if (looksLikeRealName(f.nickname)) return setErr(REAL_NAME_MSG);
     if (!consent) return setErr("内容を確認して、同意にチェックしてください");
     setBusy(true);
     const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true }) });
@@ -106,10 +112,18 @@ export default function Register() {
       <form className="wrap" onSubmit={submit} style={{ paddingBottom: 48 }}>
         <input className="hp" tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => set("website", e.target.value)} aria-hidden="true" />
 
+        <section className="pi-area">
+          <div className="pi-head">
+            <div className="pi-title"><span className="pi-lock">🔒</span>個人情報エリア<b className="pi-sum">このエリア合計 {piNow}円 ／ {PI_TOTAL}円</b></div>
+            <p>ここはあなた個人に関わる情報です。企業に渡すことはなく、「〇〇大学の3年生が何人」といった集計にだけ使います。任意の項目は答えられる範囲でOKです。</p>
+          </div>
         <div className="card">
           <h2>1. 基本</h2>
-          <label className="fld"><span>ニックネーム<Req /><i>本名でなくてOK</i><Y k="nickname" /></span>
-            <input className="in" value={f.nickname} onChange={(e) => set("nickname", e.target.value)} maxLength={40} /></label>
+          <label className="fld"><span>ニックネーム<Req /><i>本名は入力しないでください</i><Y k="nickname" /></span>
+            <input className="in" value={f.nickname} onChange={(e) => set("nickname", e.target.value)} maxLength={20} placeholder="例：たろう、Taro、ラーメン好き" />
+            {looksLikeRealName(f.nickname)
+              ? <small className="note" style={{ color: "#D33" }}>{REAL_NAME_MSG}</small>
+              : <small className="note">LINEで謝礼を受け取るときに使います。本名・フルネームはNGです。</small>}</label>
           <div className="fld"><span>年代<Req /><Y k="age_group" /></span><Chips list={AGE_GROUPS} value={f.age_group} onChange={(v) => set("age_group", v)} /></div>
           <div className="fld"><span>性別<i>任意</i><Y k="gender" /></span><Chips list={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} /></div>
           <label className="fld"><span>住んでいる都道府県<Req /><i>市区町村より細かい住所は聞きません</i><Y k="prefecture" /></span>
@@ -133,6 +147,7 @@ export default function Register() {
               ))}
             </div></div>
         </div>
+        </section>
 
         <div className="card">
           <h2>3. 就活・進路</h2>

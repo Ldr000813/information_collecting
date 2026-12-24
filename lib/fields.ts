@@ -158,6 +158,17 @@ export function cleanMember(input: any): Partial<Member> {
   return out;
 }
 
+// 本名っぽいニックネームを弾く（例：山田 太郎／山田太郎／Taro Yamada）
+export function looksLikeRealName(name: string): boolean {
+  const n = (name || "").trim();
+  const jp = "[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー]";
+  if (new RegExp(`^${jp}{1,5}[\\s　・]+${jp}{1,6}$`, "u").test(n)) return true; // 姓 名（スペース区切り）
+  if (/^\p{Script=Han}{3,5}$/u.test(n)) return true;                                 // 漢字3〜5文字のフルネーム
+  if (/^[A-Z][a-z]+[\s.]+[A-Z][a-z]+$/.test(n)) return true;                        // Taro Yamada
+  return false;
+}
+export const REAL_NAME_MSG = "ニックネームに本名は使えません（例：たろう、Taro、ラーメン好き）";
+
 // 必須チェック（フォームとサーバーで共通）
 export function missingRequired(m: any): string | null {
   if (!m.nickname) return "ニックネーム";

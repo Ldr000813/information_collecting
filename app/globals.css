@@ -105,3 +105,12 @@ form.wrap{padding-bottom:110px!important}
 .tagcount{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--slate)}
 .tagcount.ok{color:#0B7A55}
 .card h2 .yen{font-size:12px}
+
+/* 個人情報エリア */
+.pi-area{border:2px solid #0F2744;border-radius:18px;padding:12px 10px 2px;margin:0 0 16px;background:#F3F6FB;position:relative}
+.pi-head{padding:4px 6px 12px}
+.pi-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:16px;font-weight:800;color:#0F2744}
+.pi-lock{font-size:15px}
+.pi-sum{margin-left:auto;font-size:12px;font-weight:800;color:#0B7A55;background:#E8F7F1;border:1px solid #BFE9D8;border-radius:999px;padding:2px 9px}
+.pi-head p{margin:6px 0 0;font-size:12.5px;color:var(--slate);line-height:1.6}
+.pi-area .card{margin-bottom:10px}

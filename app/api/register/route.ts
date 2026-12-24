@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/server";
-import { cleanMember, missingRequired, calcReward } from "@/lib/fields";
+import { cleanMember, missingRequired, calcReward, looksLikeRealName, REAL_NAME_MSG } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,7 @@ export async function POST(req: NextRequest) {
     delete (m as any).note; // メモは管理者だけが書く
     const miss = missingRequired(m);
     if (miss) return NextResponse.json({ error: `「${miss}」を入力してください` }, { status: 400 });
+    if (looksLikeRealName(m.nickname || "")) return NextResponse.json({ error: REAL_NAME_MSG }, { status: 400 });
     delete (m as any).contact_line; delete (m as any).contact_email; // フォームでは連絡先を受け取らない
     delete (m as any).interests; delete (m as any).part_time; delete (m as any).job_hunting; delete (m as any).apps; // 旧項目
     const reward = calcReward(m); // 金額はサーバー側で計算（画面の表示は信用しない）

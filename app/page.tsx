@@ -84,12 +84,17 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
+  const [closed, setClosed] = useState<boolean | null>(null); // null = 確認中
   const set = (k: string, v: any) => setF((p) => ({ ...p, [k]: v }));
   const [reward, setReward] = useState(0);
   const [hlText, setHlText] = useState("");
   const now = calcReward(f);
   const piNow = PI_KEYS.reduce((a, k) => a + (isAnswered(k, f[k]) ? REWARDS[k] : 0), 0);
   const Y = ({ k }: { k: string }) => <b className={"yen" + (isAnswered(k, f[k]) ? " got" : "")}>+{REWARDS[k]}円</b>;
+
+  useEffect(() => {
+    fetch("/api/status", { cache: "no-store" }).then((r) => r.json()).then((d) => setClosed(d?.open === false)).catch(() => setClosed(false));
+  }, []);
 
   useEffect(() => {
     const ref = new URLSearchParams(location.search).get("ref");
@@ -106,8 +111,27 @@ export default function Register() {
     setBusy(true);
     const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true }) });
     setBusy(false);
+    if (r.status === 409) { setClosed(true); scrollTo(0, 0); return; }
     if (r.ok) { const d = await r.json().catch(() => ({})); setReward(typeof d.reward === "number" ? d.reward : now); setDone(true); scrollTo(0, 0); }
     else setErr((await r.json().catch(() => ({}))).error || "登録に失敗しました。時間をおいてもう一度お試しください。");
+  }
+
+  if (closed === null) {
+    return <div className="top" style={{ minHeight: "100vh" }}><div className="wrap"><div className="eyebrow">STUDENT VOICE RESEARCH</div><h1>学生の声リサーチ</h1><p>読み込み中…</p></div></div>;
+  }
+  if (closed) {
+    return (
+      <>
+        <div className="top"><div className="wrap"><div className="eyebrow">STUDENT VOICE RESEARCH</div><h1>学生の声リサーチ<br />協力メンバー登録</h1></div></div>
+        <div className="wrap" style={{ paddingBottom: 40 }}>
+          <div className="card closed-card">
+            <h2>現在、募集を締め切っています</h2>
+            <p>申し訳ありません。協力メンバーの登録が予定の人数に達したため、ただいま募集を締め切っています。</p>
+            <p className="note" style={{ marginTop: 10 }}>募集を再開するときは、あらためてお知らせします。ご関心をお寄せいただき、ありがとうございました。</p>
+          </div>
+        </div>
+      </>
+    );
   }
 
   if (done) {

@@ -16,3 +16,14 @@ export function isAdmin(req: NextRequest): boolean {
 }
 
 export const BUCKET = "member-files";
+
+// 募集の上限（フォームからの登録がこの人数に達したら募集を締め切る）。Vercel の環境変数 PANEL_LIMIT で変更可
+export function panelLimit(): number {
+  const n = parseInt(process.env.PANEL_LIMIT || "", 10);
+  return Number.isFinite(n) && n > 0 ? n : 100;
+}
+export async function isRecruiting(): Promise<boolean> {
+  const { count, error } = await db().from("members").select("id", { count: "exact", head: true }).eq("source", "form");
+  if (error) throw error;
+  return (count ?? 0) < panelLimit();
+}

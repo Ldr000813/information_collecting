@@ -172,3 +172,8 @@ h3.sub{color:var(--accent)}
 .referral h2{border-left-color:var(--gold)}
 .referral h2 span{color:var(--emerald)}
 .ref-link{margin-top:8px;font-size:13px;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;word-break:break-all;color:var(--slate)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.top-row .eyebrow{margin-bottom:0}
+.lang-switch{display:flex;border:1px solid rgba(255,255,255,.3);border-radius:6px;overflow:hidden;flex:none}
+.lang-switch button{background:transparent;border:none;color:#B9C4D6;font-size:12px;font-weight:700;padding:4px 10px;cursor:pointer;font-family:inherit}
+.lang-switch button.on{background:#fff;color:var(--navy)}

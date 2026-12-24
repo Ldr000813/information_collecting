@@ -225,8 +225,8 @@ export const REWARDS: Record<string, number> = {
   tags: 60, // あなたを表すタグを5つ以上
   participation: 20, time_slots: 20,
   // 任意（合計200円）
-  gender: 10, faculty: 10,
-  housing: 10, monthly_budget: 20, part_time_freq: 10, payment_methods: 10, subscriptions: 10,
+  gender: 10, faculty: 10, nationality: 10,
+  housing: 10, monthly_budget: 10, part_time_freq: 10, payment_methods: 10, subscriptions: 10,
   phone_os: 10, main_sns: 10,
   highlights: 100, // 注目してほしい特徴をキーワード3つ以上
 };

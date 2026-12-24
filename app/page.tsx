@@ -22,7 +22,7 @@ const INIT: F = {
 const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
 
 // 個人情報エリア（1. 基本・2. 学校）の項目
-const PI_KEYS = ["nickname", "gender", "prefecture", "university", "grade", "field_type", "faculty", "is_international"];
+const PI_KEYS = ["nickname", "gender", "prefecture", "university", "grade", "field_type", "faculty", "is_international", "nationality"];
 const PI_TOTAL = PI_KEYS.reduce((a, k) => a + (REWARDS[k] || 0), 0);
 
 const LINE_URL = "https://line.me/ti/p/~ldr987654321";
@@ -54,7 +54,7 @@ const T = {
     nickNote: "LINE・Instagramで謝礼を受け取るときに使います。本名・フルネームはNGです。", realName: REAL_NAME_MSG,
     gender: "性別", pref: "住んでいる都道府県", prefHint: "市区町村より細かい住所は聞きません", select: "選択してください",
     s2: "2. 学校", univ: "大学名", univPh: "例：同志社大学", grade: "学年", field: "文系／理系", faculty: "学部・専攻", facultyPh: "例：理工学部 情報系",
-    intl: "留学生ですか？", yes: "はい", no: "いいえ",
+    intl: "留学生ですか？", yes: "はい", no: "いいえ", nat: "国籍・出身", natPh: "例：日本、中国、ベトナム",
     s3: "3. 就活・進路", gradYear: "卒業予定", plan: "卒業後の予定", industries: "志望業界", upTo3: "3つまで",
     intern: "これまでにインターンに参加した社数", sources: "就活の情報をどこで集めていますか",
     s4: "4. この3か月でしたこと", allThat: "当てはまるものをすべて",
@@ -122,7 +122,7 @@ const T = {
     realName: "You can't use your real name as a nickname (e.g. Taro, Mimi, RamenLover)",
     gender: "Gender", pref: "Prefecture you live in", prefHint: "We don't ask for anything more detailed", select: "Please choose",
     s2: "2. School", univ: "University", univPh: "e.g. Doshisha University", grade: "Year", field: "Field of study", faculty: "Faculty / major", facultyPh: "e.g. Science & Engineering, CS",
-    intl: "Are you an international student?", yes: "Yes", no: "No",
+    intl: "Are you an international student?", yes: "Yes", no: "No", nat: "Nationality / home country", natPh: "e.g. Japan, China, Vietnam",
     s3: "3. Career", gradYear: "Graduation year", plan: "Plan after graduation", industries: "Industries you're interested in", upTo3: "up to 3",
     intern: "Internships you've done so far", sources: "Where do you get job-hunting information?",
     s4: "4. In the last 3 months", allThat: "Choose everything that applies",
@@ -392,6 +392,7 @@ export default function Register() {
                   onClick={() => set("is_international", f.is_international === v ? null : v)}>{l}</button>
               ))}
             </div></div>
+          <label className="fld"><span>{t.nat}<Opt /><Y k="nationality" /></span><input className="in" value={f.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder={t.natPh} maxLength={40} /></label>
         </div>
         </section>
 

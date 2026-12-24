@@ -4,7 +4,7 @@ import {
   GENDERS, REWARD_METHODS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
-  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, REQUIRED_REWARD, HIGHLIGHTS_MIN, HIGHLIGHTS_MAX, splitKeywords, calcReward, isAnswered,
+  missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REFERRAL_BONUS, REWARD_MAX, REQUIRED_REWARD, HIGHLIGHTS_MIN, HIGHLIGHTS_MAX, splitKeywords, calcReward, isAnswered,
 } from "@/lib/fields";
 
 type F = Record<string, any>;
@@ -87,6 +87,8 @@ export default function Register() {
   const [closed, setClosed] = useState<boolean | null>(null); // null = 確認中
   const set = (k: string, v: any) => setF((p) => ({ ...p, [k]: v }));
   const [reward, setReward] = useState(0);
+  const [myRef, setMyRef] = useState("");
+  const [copied, setCopied] = useState(false);
   const [hlText, setHlText] = useState("");
   const now = calcReward(f);
   const piNow = PI_KEYS.reduce((a, k) => a + (isAnswered(k, f[k]) ? REWARDS[k] : 0), 0);
@@ -112,7 +114,7 @@ export default function Register() {
     const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true }) });
     setBusy(false);
     if (r.status === 409) { setClosed(true); scrollTo(0, 0); return; }
-    if (r.ok) { const d = await r.json().catch(() => ({})); setReward(typeof d.reward === "number" ? d.reward : now); setDone(true); scrollTo(0, 0); }
+    if (r.ok) { const d = await r.json().catch(() => ({})); setReward(typeof d.reward === "number" ? d.reward : now); if (typeof d.ref === "string") setMyRef(d.ref); setDone(true); scrollTo(0, 0); }
     else setErr((await r.json().catch(() => ({}))).error || "登録に失敗しました。時間をおいてもう一度お試しください。");
   }
 
@@ -151,6 +153,22 @@ export default function Register() {
             <a className="btn full ig" href="https://www.instagram.com/li1024billion/" target="_blank" rel="noopener" style={{ marginTop: 8 }}>Instagramで受け取る（@li1024billion）</a>
             <p className="note" style={{ marginTop: 10 }}>LINE ID：ldr987654321　／　Instagram：@li1024billion<br />登録内容の変更・削除も、いつでもLINE・Instagram または liderun26@gmail.com までご連絡ください。</p>
           </div>
+          {myRef && (() => {
+            const link = `${location.origin}/?ref=${myRef}`;
+            const msg = `大学生向けのアンケート（5分・謝礼最大${REWARD_MAX}円）に登録したよ。よかったらどうぞ！ ${link}`;
+            return (
+              <div className="card referral">
+                <h2>友達を紹介すると、1人につき <span>+{REFERRAL_BONUS}円</span></h2>
+                <p className="note">下のリンクから友達が登録すると、紹介したあなたに1人につき{REFERRAL_BONUS}円をお支払いします（受け取り方法は今回と同じです）。</p>
+                <div className="ref-link">{link}</div>
+                <div className="row" style={{ marginTop: 8 }}>
+                  <button type="button" className="btn sm" onClick={() => { navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}>{copied ? "コピーしました" : "リンクをコピー"}</button>
+                  <a className="btn sm" style={{ background: "#06C755" }} href={`https://line.me/R/msg/text/?${encodeURIComponent(msg)}`} target="_blank" rel="noopener">LINEで送る</a>
+                </div>
+                <p className="note" style={{ marginTop: 8 }}>※ 紹介された友達の登録が確認できたら、まとめてお支払いします。同じ人の重複登録は対象外です。</p>
+              </div>
+            );
+          })()}
           <div className="card next-step">
             <h2>次は、30分のオンラインインタビュー（謝礼2,000円以上）</h2>
             <p className="note">あなたの回答に合う企業の案件が出たら、LINEまたはInstagramのDMでご案内します。友だち追加・フォローをお忘れなく。</p>

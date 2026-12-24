@@ -6,7 +6,7 @@ import { AttrList, ReportView } from "../../Report";
 import {
   Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
-  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, REWARD_METHODS,
+  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, REWARD_METHODS, REFERRAL_BONUS, refCode,
 } from "@/lib/fields";
 
 // 削除の前に、ランダムな文字列を打ってもらう（押し間違い防止）
@@ -104,6 +104,7 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
   const [m, setM] = useState<Member | null>(null);
   const [sessions, setSessions] = useState<any[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
+  const [referred, setReferred] = useState<{ id: string; nickname: string | null; created_at: string }[]>([]);
   const [edit, setEdit] = useState(false);
   const [memo, setMemo] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -115,7 +116,7 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
   async function load() {
     const r = await api(`/api/admin/members/${params.id}`);
     if (!r.ok) return setErr("見つかりませんでした");
-    const d = await r.json(); setM(d.member); setSessions(d.sessions); setNotes(d.notes || []);
+    const d = await r.json(); setM(d.member); setSessions(d.sessions); setNotes(d.notes || []); setReferred(d.referred || []);
   }
   useEffect(() => { if (authed) load(); }, [authed]); // eslint-disable-line
   const flash = (t: string) => { setMsg(t); setErr(""); setTimeout(() => setMsg(""), 2500); };
@@ -198,6 +199,17 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
                 </div>
               </div>
             )}
+
+            {/* 友達紹介 */}
+            <div className="card">
+              <h2>友達紹介 {referred.length}人（紹介謝礼 {(referred.length * REFERRAL_BONUS).toLocaleString()}円）</h2>
+              <p className="note">紹介コード：<b>{refCode(m.id)}</b>{m.referral ? `　／　この人を紹介した人のコード：${m.referral}` : ""}</p>
+              {referred.length > 0 && (
+                <ul style={{ margin: "8px 0 0 18px", fontSize: 14 }}>
+                  {referred.map((r) => <li key={r.id}><a href={`/admin/m/${r.id}`}>{r.nickname || "（無名）"}</a>　{r.created_at.slice(0, 10)}</li>)}
+                </ul>
+              )}
+            </div>
 
             {/* 2. メモ・資料（PDF） */}
             <div className="card">

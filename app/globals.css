@@ -168,3 +168,7 @@ h3.sub{color:var(--accent)}
 .ci-ic.ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}
 .closed-card{border-left:4px solid var(--navy)}
 .closed-card p{font-size:14px;line-height:1.8}
+.referral{border:1.5px solid var(--gold);background:#FFFDF7}
+.referral h2{border-left-color:var(--gold)}
+.referral h2 span{color:var(--emerald)}
+.ref-link{margin-top:8px;font-size:13px;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;word-break:break-all;color:var(--slate)}

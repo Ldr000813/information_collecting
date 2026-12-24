@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, isAdmin, BUCKET } from "@/lib/server";
-import { cleanMember } from "@/lib/fields";
+import { cleanMember, refCode } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
@@ -9,11 +9,12 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const s = db();
   const { data: member, error } = await s.from("members").select("*").eq("id", params.id).single();
   if (error) return NextResponse.json({ error: error.message }, { status: 404 });
-  const [{ data: sessions }, { data: notes }] = await Promise.all([
+  const [{ data: sessions }, { data: notes }, { data: referred }] = await Promise.all([
     s.from("sessions").select("*").eq("member_id", params.id).order("created_at", { ascending: false }),
     s.from("notes").select("*").eq("member_id", params.id).order("created_at", { ascending: false }),
+    s.from("members").select("id, nickname, created_at").eq("referral", refCode(member.id)).order("created_at", { ascending: true }), // この人が紹介した人
   ]);
-  return NextResponse.json({ member, sessions: sessions || [], notes: notes || [] });
+  return NextResponse.json({ member, sessions: sessions || [], notes: notes || [], referred: referred || [] });
 }
 
 // 情報の修正

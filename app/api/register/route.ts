@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, isRecruiting } from "@/lib/server";
-import { cleanMember, missingRequired, calcReward, looksLikeRealName, REAL_NAME_MSG } from "@/lib/fields";
+import { cleanMember, missingRequired, calcReward, refCode, looksLikeRealName, REAL_NAME_MSG } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 const CLOSED_MSG = "申し訳ありません。現在、協力メンバーの募集を締め切っています。";
@@ -20,9 +20,9 @@ export async function POST(req: NextRequest) {
     delete (m as any).contact_line; delete (m as any).contact_email; // フォームでは連絡先を受け取らない
     delete (m as any).interests; delete (m as any).part_time; delete (m as any).job_hunting; delete (m as any).apps; // 旧項目
     const reward = calcReward(m); // 金額はサーバー側で計算（画面の表示は信用しない）
-    const { error } = await db().from("members").insert({ ...m, source: "form", consent_at: new Date().toISOString(), reward });
+    const { data, error } = await db().from("members").insert({ ...m, source: "form", consent_at: new Date().toISOString(), reward }).select("id").single();
     if (error) throw error;
-    return NextResponse.json({ ok: true, reward });
+    return NextResponse.json({ ok: true, reward, ref: refCode(data.id) });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || "登録に失敗しました" }, { status: 500 });
   }

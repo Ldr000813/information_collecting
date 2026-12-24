@@ -67,6 +67,9 @@ export function splitKeywords(text: string): string[] {
 export const TAGS_MIN = 5;
 export const TAGS_MAX = 10;
 
+// 友達紹介：紹介者に1人につき支払う金額と、紹介コード（会員IDの先頭8文字）
+export const REFERRAL_BONUS = 100;
+export const refCode = (id: string) => (id || "").replace(/-/g, "").slice(0, 8);
 export const REWARD_METHODS = ["PayPay", "現金（手渡し）"];
 export const SNS_LIST = ["Instagram", "TikTok", "X", "YouTube", "LINE", "BeReal", "その他"];
 

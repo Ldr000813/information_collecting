@@ -183,6 +183,7 @@ export function missingRequired(m: any): string | null {
   if (!m.intern_count) return "インターン参加社数";
   if (!m.job_info_sources?.length) return "就活の情報源";
   if (!m.recent_actions?.length) return "直近3か月にしたこと";
+  if (!Array.isArray(m.tags) || m.tags.length < TAGS_MIN) return `あなたを表すタグ（${TAGS_MIN}つ以上）`;
   return null;
 }
 
@@ -191,14 +192,14 @@ export const REWARD_MAX = 500;
 export const REWARDS: Record<string, number> = {
   // 必須（合計300円）
   nickname: 10, prefecture: 10, university: 10, grade: 10, field_type: 10, is_international: 10,
-  grad_year: 20, career_plan: 20, target_industries: 40, intern_count: 30, job_info_sources: 50,
-  recent_actions: 80,
+  grad_year: 10, career_plan: 10, target_industries: 30, intern_count: 20, job_info_sources: 30,
+  recent_actions: 60,
+  tags: 80, // あなたを表すタグを5つ以上
   // 任意（合計200円）
   gender: 10, faculty: 10,
-  housing: 10, monthly_budget: 20, part_time_freq: 10, payment_methods: 10, subscriptions: 10,
-  phone_os: 10, main_sns: 10,
-  participation: 10, time_slots: 10,
-  tags: 80, // あなたを表すタグを5つ以上
+  housing: 20, monthly_budget: 20, part_time_freq: 20, payment_methods: 20, subscriptions: 20,
+  phone_os: 20, main_sns: 20,
+  participation: 20, time_slots: 20,
 };
 export const OPEN_ANSWER_MIN = 20; // 自由記述はこの文字数以上で謝礼の対象
 

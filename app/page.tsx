@@ -162,8 +162,23 @@ export default function Register() {
           <div className="fld"><span>当てはまるものをすべて<Req /><Y k="recent_actions" /></span><Chips list={RECENT_ACTIONS} multi value={f.recent_actions} onChange={(v) => set("recent_actions", v)} /></div>
         </div>
 
+        <div className="card">
+          <h2>5. あなたを表すタグ<Req /><Y k="tags" /></h2>
+          <p className="note" style={{ marginBottom: 12 }}>当てはまるものを<b>{TAGS_MIN}つ以上</b>選んでください（{TAGS_MAX}個まで）。好きなことが近い調査をご案内しやすくなります。</p>
+          {TAG_GROUPS.map((g) => (
+            <div className="fld" key={g.name}><span>{g.name}</span>
+              <Chips list={g.tags} multi max={TAGS_MAX - f.tags.filter((t: string) => !g.tags.includes(t)).length}
+                value={f.tags.filter((t: string) => g.tags.includes(t))}
+                onChange={(v) => set("tags", [...f.tags.filter((t: string) => !g.tags.includes(t)), ...v])} />
+            </div>
+          ))}
+          <p className={"tagcount" + (f.tags.length >= TAGS_MIN ? " ok" : "")}>
+            {f.tags.length}個 選択中{f.tags.length < TAGS_MIN ? `　あと${TAGS_MIN - f.tags.length}個で +${REWARDS.tags}円` : f.tags.length >= TAGS_MAX ? "（上限です）" : ""}
+          </p>
+        </div>
+
         <div className="card opt">
-          <h2>5. 答えられる人だけ<span className="optbadge">任意</span></h2>
+          <h2>6. 答えられる人だけ<span className="optbadge">任意</span></h2>
           <p className="note" style={{ marginBottom: 12 }}>答えてもらえると、あなたに合う調査をお声がけしやすくなります。金額は範囲だけで、細かくは聞きません。</p>
 
           <h3 className="sub">暮らしとお金</h3>
@@ -180,21 +195,6 @@ export default function Register() {
           <h3 className="sub">参加のしかた</h3>
           <div className="fld"><span>参加できる方法<i>複数OK</i><Y k="participation" /></span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
           <div className="fld"><span>参加しやすい時間帯<i>複数OK</i><Y k="time_slots" /></span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
-        </div>
-
-        <div className="card opt">
-          <h2>6. あなたを表すタグ<span className="optbadge">任意</span><Y k="tags" /></h2>
-          <p className="note" style={{ marginBottom: 12 }}>当てはまるものを<b>{TAGS_MIN}つ以上</b>選んでください（{TAGS_MAX}個まで）。好きなことが近い調査をご案内しやすくなります。</p>
-          {TAG_GROUPS.map((g) => (
-            <div className="fld" key={g.name}><span>{g.name}</span>
-              <Chips list={g.tags} multi max={TAGS_MAX - f.tags.filter((t: string) => !g.tags.includes(t)).length}
-                value={f.tags.filter((t: string) => g.tags.includes(t))}
-                onChange={(v) => set("tags", [...f.tags.filter((t: string) => !g.tags.includes(t)), ...v])} />
-            </div>
-          ))}
-          <p className={"tagcount" + (f.tags.length >= TAGS_MIN ? " ok" : "")}>
-            {f.tags.length}個 選択中{f.tags.length < TAGS_MIN ? `　あと${TAGS_MIN - f.tags.length}個で +${REWARDS.tags}円` : f.tags.length >= TAGS_MAX ? "（上限です）" : ""}
-          </p>
         </div>
 
         <div className="card">

@@ -2,7 +2,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAdmin } from "@/lib/admin-client";
 import { AdminNav, Login } from "./AdminShell";
-import { Member, MEMBER_FIELDS, LABELS, GRADES, INTERESTS } from "@/lib/fields";
+import {
+  Member, MEMBER_FIELDS, LABELS, GRADES, FIELD_TYPES, GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS,
+  JOB_SOURCES, RECENT_ACTIONS, HOUSING, BUDGETS, PHONES, SNS_LIST,
+} from "@/lib/fields";
 
 function count(list: (string | null | undefined)[]) {
   const m = new Map<string, number>();
@@ -23,31 +26,52 @@ function Bars({ title, data }: { title: string; data: [string, number][] }) {
   );
 }
 
+// 絞り込みの定義（multi=配列の項目）
+type FDef = { key: keyof Member; label: string; options?: string[]; multi?: boolean };
+const FILTERS: FDef[] = [
+  { key: "university", label: "大学" },
+  { key: "grade", label: "学年", options: GRADES },
+  { key: "grad_year", label: "卒業予定", options: GRAD_YEARS },
+  { key: "field_type", label: "文系/理系", options: FIELD_TYPES },
+  { key: "career_plan", label: "卒業後", options: CAREER_PLANS },
+  { key: "target_industries", label: "志望業界", options: INDUSTRIES, multi: true },
+  { key: "intern_count", label: "インターン", options: INTERN_COUNTS },
+  { key: "job_info_sources", label: "就活情報源", options: JOB_SOURCES, multi: true },
+  { key: "recent_actions", label: "直近3か月", options: RECENT_ACTIONS, multi: true },
+  { key: "housing", label: "住まい", options: HOUSING },
+  { key: "monthly_budget", label: "使えるお金", options: BUDGETS },
+  { key: "phone_os", label: "スマホ", options: PHONES },
+  { key: "main_sns", label: "一番使うSNS", options: SNS_LIST },
+];
+
 export default function AdminList() {
   const { authed, login, api } = useAdmin();
   const [rows, setRows] = useState<Member[]>([]);
   const [q, setQ] = useState("");
-  const [fUni, setFUni] = useState("");
-  const [fGrade, setFGrade] = useState("");
   const [fIntl, setFIntl] = useState("");
-  const [fInterest, setFInterest] = useState("");
+  const [sel, setSel] = useState<Record<string, string>>({});
+  const [more, setMore] = useState(false);
 
   useEffect(() => { if (authed) api("/api/admin/members").then((r) => r.json()).then((d) => Array.isArray(d) && setRows(d)); }, [authed]); // eslint-disable-line
 
   const view = useMemo(() => rows.filter((m) => {
-    if (fUni && m.university !== fUni) return false;
-    if (fGrade && m.grade !== fGrade) return false;
+    for (const fd of FILTERS) {
+      const want = sel[fd.key as string];
+      if (!want) continue;
+      const v = (m as any)[fd.key];
+      if (fd.multi ? !(v || []).includes(want) : v !== want) return false;
+    }
     if (fIntl === "yes" && m.is_international !== true) return false;
     if (fIntl === "no" && m.is_international !== false) return false;
-    if (fInterest && !(m.interests || []).includes(fInterest)) return false;
-    if (q) {
-      const hay = JSON.stringify(m).toLowerCase();
-      if (!hay.includes(q.toLowerCase())) return false;
-    }
+    if (q && !JSON.stringify(m).toLowerCase().includes(q.toLowerCase())) return false;
     return true;
-  }), [rows, q, fUni, fGrade, fIntl, fInterest]);
+  }), [rows, q, fIntl, sel]);
 
   const unis = useMemo(() => count(rows.map((r) => r.university)).map((x) => x[0]), [rows]);
+  const activeLabel = [
+    ...FILTERS.filter((fd) => sel[fd.key as string]).map((fd) => sel[fd.key as string]),
+    fIntl === "yes" ? "留学生" : fIntl === "no" ? "留学生以外" : "",
+  ].filter(Boolean).join("・");
 
   function csv() {
     const cols = ["created_at", "source", ...MEMBER_FIELDS];
@@ -62,49 +86,56 @@ export default function AdminList() {
   if (authed === null) return <div className="wrap" style={{ paddingTop: 60 }}>読み込み中…</div>;
   if (!authed) return <Login onLogin={login} />;
 
-  const intl = view.filter((m) => m.is_international).length;
+  const shown = more ? FILTERS : FILTERS.slice(0, 6);
   return (
     <>
       <AdminNav active="list" />
       <div className="wrap wide" style={{ paddingBottom: 60 }}>
         <div className="stats">
           <div className="stat"><div className="n">{view.length}<small style={{ fontSize: 13, color: "var(--mute)" }}> / {rows.length}</small></div><div className="l">登録メンバー（絞り込み後 / 全体）</div></div>
-          <div className="stat"><div className="n">{intl}</div><div className="l">うち留学生</div></div>
-          <div className="stat"><div className="n">{view.filter((m) => m.source === "talk").length}</div><div className="l">会話から登録</div></div>
-          <Bars title="大学" data={count(view.map((m) => m.university))} />
-          <Bars title="学年" data={count(view.map((m) => m.grade))} />
-          <Bars title="興味" data={count(view.flatMap((m) => m.interests || []))} />
+          <div className="stat"><div className="n">{view.filter((m) => m.is_international).length}</div><div className="l">うち留学生</div></div>
+          <Bars title="卒業予定" data={count(view.map((m) => m.grad_year))} />
+          <Bars title="志望業界" data={count(view.flatMap((m) => m.target_industries || []))} />
+          <Bars title="直近3か月にしたこと" data={count(view.flatMap((m) => m.recent_actions || []))} />
+          <Bars title="就活の情報源" data={count(view.flatMap((m) => m.job_info_sources || []))} />
         </div>
 
         <div className="card">
           <div className="row">
             <input className="in" placeholder="キーワード検索" value={q} onChange={(e) => setQ(e.target.value)} />
-            <select className="in" value={fUni} onChange={(e) => setFUni(e.target.value)}><option value="">大学：すべて</option>{unis.map((u) => <option key={u}>{u}</option>)}</select>
-            <select className="in" value={fGrade} onChange={(e) => setFGrade(e.target.value)}><option value="">学年：すべて</option>{GRADES.map((g) => <option key={g}>{g}</option>)}</select>
             <select className="in" value={fIntl} onChange={(e) => setFIntl(e.target.value)}><option value="">留学生：すべて</option><option value="yes">留学生のみ</option><option value="no">留学生以外</option></select>
-            <select className="in" value={fInterest} onChange={(e) => setFInterest(e.target.value)}><option value="">興味：すべて</option>{INTERESTS.map((g) => <option key={g}>{g}</option>)}</select>
+            {shown.map((fd) => (
+              <select key={fd.key as string} className="in" value={sel[fd.key as string] || ""} onChange={(e) => setSel((p) => ({ ...p, [fd.key as string]: e.target.value }))}>
+                <option value="">{fd.label}：すべて</option>
+                {(fd.key === "university" ? unis : fd.options || []).map((o) => <option key={o}>{o}</option>)}
+              </select>
+            ))}
           </div>
           <div className="row" style={{ marginTop: 10 }}>
-            <p className="note" style={{ flex: "3 1 300px" }}>営業では「この条件の学生が今 {view.length} 人います」と、この数字をそのまま使えます。</p>
-            <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={csv}>CSVで書き出す</button>
+            <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => setMore((v) => !v)}>{more ? "条件をしまう" : "条件をもっと見る"}</button>
+            {(activeLabel || q) && <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => { setSel({}); setFIntl(""); setQ(""); }}>条件をクリア</button>}
+            <button className="btn sm ghost" style={{ flex: "0 0 auto", marginLeft: "auto" }} onClick={csv}>CSVで書き出す</button>
+          </div>
+          <div className="pitch">
+            営業で使える一文：<b>「{activeLabel || "条件に合う"}の学生が、今 {view.length} 人います」</b>
           </div>
           <div className="scroll">
             <table className="tbl">
-              <thead><tr><th>登録日</th><th>ニックネーム</th><th>大学・学年</th><th>都道府県</th><th>留学生</th><th>興味</th><th>就活</th><th>経路</th></tr></thead>
+              <thead><tr><th>登録日</th><th>ニックネーム</th><th>大学・学年</th><th>卒業予定</th><th>志望業界</th><th>インターン</th><th>直近3か月</th><th>経路</th></tr></thead>
               <tbody>
                 {view.map((m) => (
                   <tr key={m.id} style={{ cursor: "pointer" }} onClick={() => (location.href = `/admin/m/${m.id}`)}>
                     <td>{m.created_at.slice(0, 10)}</td>
-                    <td><a href={`/admin/m/${m.id}`}>{m.nickname || "（未入力）"}</a></td>
+                    <td><a href={`/admin/m/${m.id}`}>{m.nickname || "（未入力）"}</a>{m.is_international ? <span className="tag" style={{ marginLeft: 4 }}>留学生</span> : null}</td>
                     <td>{[m.university, m.grade].filter(Boolean).join(" ")}</td>
-                    <td>{m.prefecture}</td>
-                    <td>{m.is_international == null ? "" : m.is_international ? "はい" : "いいえ"}</td>
-                    <td>{(m.interests || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
-                    <td>{m.job_hunting}</td>
+                    <td>{m.grad_year}</td>
+                    <td>{(m.target_industries || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
+                    <td>{m.intern_count}</td>
+                    <td>{(m.recent_actions || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
                     <td><span className={"tag" + (m.source === "talk" ? " talk" : "")}>{m.source === "talk" ? "会話" : "フォーム"}</span></td>
                   </tr>
                 ))}
-                {view.length === 0 && <tr><td colSpan={8} style={{ color: "var(--mute)" }}>まだ登録がありません</td></tr>}
+                {view.length === 0 && <tr><td colSpan={8} style={{ color: "var(--mute)" }}>該当するメンバーがいません</td></tr>}
               </tbody>
             </table>
           </div>

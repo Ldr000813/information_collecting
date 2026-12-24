@@ -1,16 +1,11 @@
 // フォーム・管理画面・AI抽出で共通に使う選択肢
 
+// ── 基本 ──
 export const AGE_GROUPS = ["〜18歳", "19〜20歳", "21〜22歳", "23〜25歳", "26歳以上"];
 export const GENDERS = ["女性", "男性", "その他", "回答しない"];
 export const GRADES = ["学部1年", "学部2年", "学部3年", "学部4年", "修士", "博士", "その他・社会人"];
 export const FIELD_TYPES = ["文系", "理系", "その他"];
 export const LANGUAGES = ["日本語", "英語", "中国語", "韓国語", "ベトナム語", "その他"];
-export const INTERESTS = [
-  "IT・テック", "起業・ビジネス", "就活・キャリア", "語学・留学", "旅行・観光", "食・グルメ",
-  "ファッション・美容", "エンタメ・ゲーム", "スポーツ・健康", "地域・社会課題", "お金・投資",
-];
-export const PART_TIMES = ["なし", "飲食", "塾・家庭教師", "小売・接客", "オフィス・IT", "その他"];
-export const JOB_HUNTING = ["まだ考えていない", "情報収集中", "インターン参加中", "選考中", "内定あり", "進学予定"];
 export const PREFECTURES = [
   "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県",
   "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県",
@@ -18,6 +13,41 @@ export const PREFECTURES = [
   "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県",
   "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県", "海外",
 ];
+
+// ── A. 就活・進路（必須） ──
+export const GRAD_YEARS = ["26卒", "27卒", "28卒", "29卒", "30卒以降", "既卒・その他"];
+export const CAREER_PLANS = ["就職", "大学院進学", "起業", "留学", "未定"];
+export const INDUSTRIES = [
+  "IT・Web", "メーカー", "商社", "金融", "コンサル", "広告・マスコミ", "人材・教育",
+  "不動産・建設", "小売・サービス", "旅行・観光", "公務員", "外資系", "まだ決めていない",
+];
+export const INTERN_COUNTS = ["0社", "1社", "2〜5社", "6社以上"];
+export const JOB_SOURCES = [
+  "マイナビ", "リクナビ", "OfferBox", "ワンキャリア", "外資就活", "企業の採用HP", "大学のキャリアセンター",
+  "先輩・OB訪問", "友人", "TikTok", "YouTube", "Instagram", "X", "まだ集めていない",
+];
+
+// ── D. 直近3か月にしたこと（必須） ──
+export const RECENT_ACTIONS = [
+  "インターンに参加した", "アプリやゲームに課金した", "新しくサブスクを始めた", "引っ越し・部屋探しをした",
+  "資格・語学の勉強を始めた", "海外に行った", "起業・副業を始めた", "新しいバイトを始めた",
+  "ネットで1万円以上の買い物をした", "当てはまるものはない",
+];
+
+// ── B. 暮らしとお金（任意） ──
+export const HOUSING = ["一人暮らし", "実家", "寮", "シェアハウス", "その他"];
+export const BUDGETS = ["1万円未満", "1〜3万円", "3〜5万円", "5万円以上", "答えたくない"];
+export const PT_FREQS = ["していない", "週1〜2日", "週3〜4日", "週5日以上"];
+export const PAYMENTS = ["現金", "PayPay", "クレジットカード", "交通系IC", "楽天ペイ", "d払い", "Apple Pay", "その他"];
+export const SUBSCRIPTIONS = ["Spotify", "Apple Music", "Netflix", "Amazonプライム", "YouTube Premium", "Disney+", "ChatGPTなどAI", "学習系アプリ", "なし"];
+
+// ── C. スマホとSNS（任意） ──
+export const PHONES = ["iPhone", "Android"];
+export const SNS_LIST = ["Instagram", "TikTok", "X", "YouTube", "LINE", "BeReal", "その他"];
+
+// ── E. 参加のしかた（任意） ──
+export const PARTICIPATION = ["対面", "オンライン"];
+export const TIME_SLOTS = ["平日の昼", "平日の夜", "土日"];
 
 export type Member = {
   id: string;
@@ -34,10 +64,26 @@ export type Member = {
   nationality: string | null;
   languages: string[];
   is_international: boolean | null;
-  interests: string[];
-  part_time: string | null;
-  job_hunting: string | null;
-  apps: string | null;
+  grad_year: string | null;
+  career_plan: string | null;
+  target_industries: string[];
+  intern_count: string | null;
+  job_info_sources: string[];
+  recent_actions: string[];
+  housing: string | null;
+  monthly_budget: string | null;
+  part_time_freq: string | null;
+  payment_methods: string[];
+  subscriptions: string[];
+  phone_os: string | null;
+  main_sns: string | null;
+  participation: string[];
+  time_slots: string[];
+  open_answer: string | null;
+  interests: string[];       // 旧項目（以前の登録のために残す）
+  part_time: string | null;  // 旧項目
+  job_hunting: string | null;// 旧項目
+  apps: string | null;       // 旧項目
   contact_line: string | null;
   contact_email: string | null;
   referral: string | null;
@@ -48,17 +94,32 @@ export type Member = {
 // フォーム／AIから受け取ってよい項目（これ以外は保存しない）
 export const MEMBER_FIELDS = [
   "nickname", "age_group", "gender", "prefecture", "university", "grade", "field_type", "faculty",
-  "nationality", "languages", "is_international", "interests", "part_time", "job_hunting", "apps",
+  "nationality", "languages", "is_international",
+  "grad_year", "career_plan", "target_industries", "intern_count", "job_info_sources", "recent_actions",
+  "housing", "monthly_budget", "part_time_freq", "payment_methods", "subscriptions",
+  "phone_os", "main_sns", "participation", "time_slots", "open_answer",
+  "interests", "part_time", "job_hunting", "apps",
   "contact_line", "contact_email", "referral", "note",
 ] as const;
 export type MemberField = (typeof MEMBER_FIELDS)[number];
+
+const ARRAY_FIELDS = new Set<string>([
+  "languages", "target_industries", "job_info_sources", "recent_actions", "payment_methods",
+  "subscriptions", "participation", "time_slots", "interests",
+]);
 
 export const LABELS: Record<MemberField, string> = {
   nickname: "ニックネーム", age_group: "年代", gender: "性別", prefecture: "都道府県",
   university: "大学", grade: "学年", field_type: "文系/理系", faculty: "学部・専攻",
   nationality: "国籍・出身", languages: "話せる言語", is_international: "留学生",
-  interests: "興味", part_time: "アルバイト", job_hunting: "就活状況", apps: "よく使うアプリ",
-  contact_line: "LINE ID", contact_email: "メール", referral: "紹介者", note: "メモ",
+  grad_year: "卒業予定", career_plan: "卒業後の予定", target_industries: "志望業界", intern_count: "インターン参加社数",
+  job_info_sources: "就活の情報源", recent_actions: "直近3か月にしたこと",
+  housing: "住まい", monthly_budget: "自由に使えるお金（月）", part_time_freq: "バイトの頻度",
+  payment_methods: "よく使う支払い", subscriptions: "払っているサブスク",
+  phone_os: "スマホ", main_sns: "一番使うSNS", participation: "参加方法", time_slots: "参加しやすい時間",
+  open_answer: "最近払ってよかったもの",
+  interests: "興味（旧）", part_time: "アルバイト（旧）", job_hunting: "就活状況（旧）", apps: "よく使うアプリ（旧）",
+  contact_line: "LINE", contact_email: "メール", referral: "紹介者", note: "メモ",
 };
 
 // 受け取った値を、許可した項目だけ・正しい型に整える
@@ -69,11 +130,31 @@ export function cleanMember(input: any): Partial<Member> {
   for (const k of MEMBER_FIELDS) {
     if (!(k in (input || {}))) continue;
     const v = input[k];
-    if (k === "languages" || k === "interests") out[k] = arr(v);
+    if (ARRAY_FIELDS.has(k)) out[k] = arr(v);
     else if (k === "is_international") out[k] = typeof v === "boolean" ? v : null;
     else if (k === "note") out[k] = str(v, 2000);
+    else if (k === "open_answer") out[k] = str(v, 1000);
     else out[k] = str(v);
   }
   if (out.prefecture && !PREFECTURES.includes(out.prefecture)) out.prefecture = null; // 都道府県より細かい住所は受け取らない
+  if (out.target_industries) out.target_industries = out.target_industries.slice(0, 3);
   return out;
+}
+
+// 必須チェック（フォームとサーバーで共通）
+export function missingRequired(m: any): string | null {
+  if (!m.nickname) return "ニックネーム";
+  if (!m.age_group) return "年代";
+  if (!m.prefecture) return "都道府県";
+  if (!m.university) return "大学名";
+  if (!m.grade) return "学年";
+  if (!m.field_type) return "文系／理系";
+  if (typeof m.is_international !== "boolean") return "留学生かどうか";
+  if (!m.grad_year) return "卒業予定";
+  if (!m.career_plan) return "卒業後の予定";
+  if (!m.target_industries?.length) return "志望業界";
+  if (!m.intern_count) return "インターン参加社数";
+  if (!m.job_info_sources?.length) return "就活の情報源";
+  if (!m.recent_actions?.length) return "直近3か月にしたこと";
+  return null;
 }

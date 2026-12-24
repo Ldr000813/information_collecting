@@ -4,7 +4,9 @@ import { useAdmin } from "@/lib/admin-client";
 import { AdminNav, Login } from "../../AdminShell";
 import { AttrList, ReportView } from "../../Report";
 import {
-  Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES, INTERESTS, PART_TIMES, JOB_HUNTING,
+  Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
+  GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
+  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
 } from "@/lib/fields";
 
 type Note = { id: string; created_at: string; body: string | null; file_path: string | null; file_name: string | null };
@@ -49,10 +51,25 @@ function Editor({ m, onCancel, onSave }: { m: Member; onCancel: () => void; onSa
         ))}</div></div>
       {T("nationality", "国籍・出身")}
       <div className="fld"><span>話せる言語</span><Chips list={LANGUAGES} multi value={f.languages} onChange={(v) => set("languages", v)} /></div>
-      <div className="fld"><span>興味</span><Chips list={INTERESTS} multi value={f.interests} onChange={(v) => set("interests", v)} /></div>
-      <div className="fld"><span>アルバイト</span><Chips list={PART_TIMES} value={f.part_time} onChange={(v) => set("part_time", v)} /></div>
-      <div className="fld"><span>就活状況</span><Chips list={JOB_HUNTING} value={f.job_hunting} onChange={(v) => set("job_hunting", v)} /></div>
-      {T("apps", "よく使うアプリ")}
+      <h3 className="sub">就活・進路</h3>
+      <div className="fld"><span>卒業予定</span><Chips list={GRAD_YEARS} value={f.grad_year} onChange={(v) => set("grad_year", v)} /></div>
+      <div className="fld"><span>卒業後の予定</span><Chips list={CAREER_PLANS} value={f.career_plan} onChange={(v) => set("career_plan", v)} /></div>
+      <div className="fld"><span>志望業界（3つまで）</span><Chips list={INDUSTRIES} multi value={f.target_industries} onChange={(v) => set("target_industries", v.slice(-3))} /></div>
+      <div className="fld"><span>インターン参加社数</span><Chips list={INTERN_COUNTS} value={f.intern_count} onChange={(v) => set("intern_count", v)} /></div>
+      <div className="fld"><span>就活の情報源</span><Chips list={JOB_SOURCES} multi value={f.job_info_sources} onChange={(v) => set("job_info_sources", v)} /></div>
+      <div className="fld"><span>直近3か月にしたこと</span><Chips list={RECENT_ACTIONS} multi value={f.recent_actions} onChange={(v) => set("recent_actions", v)} /></div>
+      <h3 className="sub">暮らし・スマホ・参加</h3>
+      <div className="fld"><span>住まい</span><Chips list={HOUSING} value={f.housing} onChange={(v) => set("housing", v)} /></div>
+      <div className="fld"><span>自由に使えるお金（月）</span><Chips list={BUDGETS} value={f.monthly_budget} onChange={(v) => set("monthly_budget", v)} /></div>
+      <div className="fld"><span>バイトの頻度</span><Chips list={PT_FREQS} value={f.part_time_freq} onChange={(v) => set("part_time_freq", v)} /></div>
+      <div className="fld"><span>よく使う支払い</span><Chips list={PAYMENTS} multi value={f.payment_methods} onChange={(v) => set("payment_methods", v)} /></div>
+      <div className="fld"><span>払っているサブスク</span><Chips list={SUBSCRIPTIONS} multi value={f.subscriptions} onChange={(v) => set("subscriptions", v)} /></div>
+      <div className="fld"><span>スマホ</span><Chips list={PHONES} value={f.phone_os} onChange={(v) => set("phone_os", v)} /></div>
+      <div className="fld"><span>一番使うSNS</span><Chips list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
+      <div className="fld"><span>参加方法</span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
+      <div className="fld"><span>参加しやすい時間</span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
+      <label className="fld"><span>最近払ってよかったもの</span><textarea className="in" rows={3} value={f.open_answer || ""} onChange={(e) => set("open_answer", e.target.value)} /></label>
+      <h3 className="sub">連絡・その他</h3>
       {T("contact_line", "LINE（表示名やID）", "LINEで友だちになったら控えておく")}
       {T("contact_email", "メール")}
       {T("referral", "紹介者")}

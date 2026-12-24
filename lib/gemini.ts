@@ -1,4 +1,7 @@
-import { AGE_GROUPS, GENDERS, GRADES, FIELD_TYPES, LANGUAGES, INTERESTS, PART_TIMES, JOB_HUNTING } from "./fields";
+import {
+  AGE_GROUPS, GENDERS, GRADES, FIELD_TYPES, LANGUAGES, GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES,
+  RECENT_ACTIONS, HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
+} from "./fields";
 
 // 有料プラン想定。上から順に使い、失敗したら下のモデルに切り替える
 const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
@@ -35,6 +38,7 @@ export async function extractFromTranscript(transcript: string): Promise<Extract
 - 会話の中で相手がはっきり言ったことだけを使う。推測で埋めない。分からない項目は null（配列は []）。
 - 住所は都道府県まで。市区町村・番地・最寄り駅などは出力しない。
 - 本名、電話番号、メールアドレス、LINE ID、SNSのアカウントは出力しない。
+- monthly_budget（月に自由に使えるお金）は、本人が言った場合に下の範囲から選ぶだけ。それ以外のお金の詳しい事情（借金・仕送り額・家計の苦しさなど）は書かない。
 - 健康・病気、宗教、政治的な考え、家族の事情、お金の詳しい事情などセンシティブな話が出ても、属性やレポートには書かない。代わりに sensitive_flags に「どんな種類の話が出たか」だけを短く書く（中身は書かない）。
 - 選択肢がある項目は、次の中から最も近いものを選ぶ（当てはまらなければ null）：
   age_group: ${AGE_GROUPS.join(" / ")}
@@ -42,9 +46,21 @@ export async function extractFromTranscript(transcript: string): Promise<Extract
   grade: ${GRADES.join(" / ")}
   field_type: ${FIELD_TYPES.join(" / ")}
   languages（複数可）: ${LANGUAGES.join(" / ")}
-  interests（複数可）: ${INTERESTS.join(" / ")}
-  part_time: ${PART_TIMES.join(" / ")}
-  job_hunting: ${JOB_HUNTING.join(" / ")}
+  grad_year: ${GRAD_YEARS.join(" / ")}
+  career_plan: ${CAREER_PLANS.join(" / ")}
+  target_industries（最大3つ）: ${INDUSTRIES.join(" / ")}
+  intern_count（これまでのインターン参加社数）: ${INTERN_COUNTS.join(" / ")}
+  job_info_sources（就活の情報源・複数可）: ${JOB_SOURCES.join(" / ")}
+  recent_actions（直近3か月にしたこと・複数可）: ${RECENT_ACTIONS.join(" / ")}
+  housing: ${HOUSING.join(" / ")}
+  monthly_budget: ${BUDGETS.join(" / ")}
+  part_time_freq: ${PT_FREQS.join(" / ")}
+  payment_methods（複数可）: ${PAYMENTS.join(" / ")}
+  subscriptions（複数可）: ${SUBSCRIPTIONS.join(" / ")}
+  phone_os: ${PHONES.join(" / ")}
+  main_sns: ${SNS_LIST.join(" / ")}
+  participation（複数可）: ${PARTICIPATION.join(" / ")}
+  time_slots（複数可）: ${TIME_SLOTS.join(" / ")}
 - prefecture は「京都府」のように都道府県名で。海外なら「海外」。
 - レポートは日本語。quotes は相手の発言をそのまま短く（1つ40字以内、最大5つ）。
 
@@ -54,7 +70,11 @@ export async function extractFromTranscript(transcript: string): Promise<Extract
     "nickname": string|null, "age_group": string|null, "gender": string|null, "prefecture": string|null,
     "university": string|null, "grade": string|null, "field_type": string|null, "faculty": string|null,
     "nationality": string|null, "languages": string[], "is_international": boolean|null,
-    "interests": string[], "part_time": string|null, "job_hunting": string|null, "apps": string|null
+    "grad_year": string|null, "career_plan": string|null, "target_industries": string[], "intern_count": string|null,
+    "job_info_sources": string[], "recent_actions": string[], "housing": string|null, "monthly_budget": string|null,
+    "part_time_freq": string|null, "payment_methods": string[], "subscriptions": string[], "phone_os": string|null,
+    "main_sns": string|null, "participation": string[], "time_slots": string[],
+    "open_answer": "最近お金を払ってよかったものとその理由（会話に出た場合のみ・1〜2文）" | null
   },
   "report": {
     "summary": "3〜4文の要約",

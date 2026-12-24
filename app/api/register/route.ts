@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/server";
-import { cleanMember } from "@/lib/fields";
+import { cleanMember, missingRequired } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +12,10 @@ export async function POST(req: NextRequest) {
     if (body?.consent !== true) return NextResponse.json({ error: "同意が必要です" }, { status: 400 });
     const m = cleanMember(body);
     delete (m as any).note; // メモは管理者だけが書く
-    if (!m.nickname) return NextResponse.json({ error: "ニックネームを入力してください" }, { status: 400 });
+    const miss = missingRequired(m);
+    if (miss) return NextResponse.json({ error: `「${miss}」を入力してください` }, { status: 400 });
     delete (m as any).contact_line; delete (m as any).contact_email; // フォームでは連絡先を受け取らない
+    delete (m as any).interests; delete (m as any).part_time; delete (m as any).job_hunting; delete (m as any).apps; // 旧項目
     const { error } = await db().from("members").insert({ ...m, source: "form", consent_at: new Date().toISOString() });
     if (error) throw error;
     return NextResponse.json({ ok: true });

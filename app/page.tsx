@@ -1,22 +1,40 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES, INTERESTS, PART_TIMES, JOB_HUNTING } from "@/lib/fields";
+import {
+  AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
+  GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
+  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
+  missingRequired,
+} from "@/lib/fields";
 
 type F = Record<string, any>;
 const INIT: F = {
   nickname: "", age_group: "", gender: "", prefecture: "", university: "", grade: "", field_type: "", faculty: "",
-  nationality: "", languages: [] as string[], is_international: null, interests: [] as string[], part_time: "",
-  job_hunting: "", apps: "", contact_line: "", contact_email: "", referral: "", website: "",
+  nationality: "", languages: [], is_international: null,
+  grad_year: "", career_plan: "", target_industries: [], intern_count: "", job_info_sources: [], recent_actions: [],
+  housing: "", monthly_budget: "", part_time_freq: "", payment_methods: [], subscriptions: [],
+  phone_os: "", main_sns: "", participation: [], time_slots: [], open_answer: "",
+  referral: "", website: "",
 };
 
-function Chips({ list, value, multi, onChange }: { list: string[]; value: any; multi?: boolean; onChange: (v: any) => void }) {
+// 選ぶと他の選択が外れる「なし」系の選択肢
+const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
+
+function Chips({ list, value, multi, max, onChange }: { list: string[]; value: any; multi?: boolean; max?: number; onChange: (v: any) => void }) {
   return (
     <div className="chips">
       {list.map((x) => {
         const on = multi ? (value as string[]).includes(x) : value === x;
         return (
           <button type="button" key={x} className={"chip" + (on ? " on" : "")}
-            onClick={() => onChange(multi ? (on ? value.filter((v: string) => v !== x) : [...value, x]) : on ? "" : x)}>
+            onClick={() => {
+              if (!multi) return onChange(on ? "" : x);
+              if (on) return onChange(value.filter((v: string) => v !== x));
+              if (EXCLUSIVE.includes(x)) return onChange([x]);
+              const next = [...value.filter((v: string) => !EXCLUSIVE.includes(v)), x];
+              if (max && next.length > max) return; // 上限を超えたら追加しない
+              onChange(next);
+            }}>
             {x}
           </button>
         );
@@ -24,6 +42,8 @@ function Chips({ list, value, multi, onChange }: { list: string[]; value: any; m
     </div>
   );
 }
+
+const Req = () => <em>必須</em>;
 
 export default function Register() {
   const [f, setF] = useState<F>(INIT);
@@ -41,7 +61,8 @@ export default function Register() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    if (!f.nickname.trim()) return setErr("ニックネームを入力してください");
+    const miss = missingRequired({ ...f, nickname: f.nickname.trim(), university: f.university.trim() });
+    if (miss) return setErr(`「${miss}」を入力してください`);
     if (!consent) return setErr("内容を確認して、同意にチェックしてください");
     setBusy(true);
     const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true }) });
@@ -68,7 +89,7 @@ export default function Register() {
     <>
       <div className="top"><div className="wrap">
         <h1>学生の声リサーチ<br />協力メンバー登録</h1>
-        <p>企業が学生向けのサービスを作る前に、大学生の本音を聞くリサーチをしています。条件に合う調査があるときだけ、お声がけします（参加は毎回自由・謝礼あり）。所要3分。</p>
+        <p>企業が学生向けのサービスを作る前に、大学生の本音を聞くリサーチをしています。条件に合う調査があるときだけ、お声がけします（参加は毎回自由・謝礼あり）。所要3〜4分。</p>
       </div></div>
 
       <form className="wrap" onSubmit={submit} style={{ paddingBottom: 48 }}>
@@ -76,11 +97,11 @@ export default function Register() {
 
         <div className="card">
           <h2>1. 基本</h2>
-          <label className="fld"><span>ニックネーム<em>必須</em><i>本名でなくてOK</i></span>
+          <label className="fld"><span>ニックネーム<Req /><i>本名でなくてOK</i></span>
             <input className="in" value={f.nickname} onChange={(e) => set("nickname", e.target.value)} maxLength={40} /></label>
-          <div className="fld"><span>年代</span><Chips list={AGE_GROUPS} value={f.age_group} onChange={(v) => set("age_group", v)} /></div>
+          <div className="fld"><span>年代<Req /></span><Chips list={AGE_GROUPS} value={f.age_group} onChange={(v) => set("age_group", v)} /></div>
           <div className="fld"><span>性別<i>任意</i></span><Chips list={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} /></div>
-          <label className="fld"><span>住んでいる都道府県<i>市区町村より細かい住所は聞きません</i></span>
+          <label className="fld"><span>住んでいる都道府県<Req /><i>市区町村より細かい住所は聞きません</i></span>
             <select className="in" value={f.prefecture} onChange={(e) => set("prefecture", e.target.value)}>
               <option value="">選択してください</option>
               {PREFECTURES.map((p) => <option key={p}>{p}</option>)}
@@ -89,35 +110,61 @@ export default function Register() {
 
         <div className="card">
           <h2>2. 学校</h2>
-          <label className="fld"><span>大学名</span><input className="in" value={f.university} onChange={(e) => set("university", e.target.value)} placeholder="例：同志社大学" maxLength={60} /></label>
-          <div className="fld"><span>学年</span><Chips list={GRADES} value={f.grade} onChange={(v) => set("grade", v)} /></div>
-          <div className="fld"><span>文系／理系</span><Chips list={FIELD_TYPES} value={f.field_type} onChange={(v) => set("field_type", v)} /></div>
-          <label className="fld"><span>学部・専攻</span><input className="in" value={f.faculty} onChange={(e) => set("faculty", e.target.value)} placeholder="例：理工学部 情報系" maxLength={60} /></label>
-        </div>
-
-        <div className="card">
-          <h2>3. 国籍・言語</h2>
-          <div className="fld"><span>留学生ですか？</span>
+          <label className="fld"><span>大学名<Req /></span><input className="in" value={f.university} onChange={(e) => set("university", e.target.value)} placeholder="例：同志社大学" maxLength={60} /></label>
+          <div className="fld"><span>学年<Req /></span><Chips list={GRADES} value={f.grade} onChange={(v) => set("grade", v)} /></div>
+          <div className="fld"><span>文系／理系<Req /></span><Chips list={FIELD_TYPES} value={f.field_type} onChange={(v) => set("field_type", v)} /></div>
+          <label className="fld"><span>学部・専攻<i>任意</i></span><input className="in" value={f.faculty} onChange={(e) => set("faculty", e.target.value)} placeholder="例：理工学部 情報系" maxLength={60} /></label>
+          <div className="fld"><span>留学生ですか？<Req /></span>
             <div className="chips">
               {[["はい", true], ["いいえ", false]].map(([l, v]) => (
                 <button type="button" key={String(l)} className={"chip" + (f.is_international === v ? " on" : "")}
                   onClick={() => set("is_international", f.is_international === v ? null : v)}>{l as string}</button>
               ))}
             </div></div>
-          <label className="fld"><span>国籍・出身</span><input className="in" value={f.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder="例：日本、中国、ベトナム" maxLength={40} /></label>
-          <div className="fld"><span>話せる言語<i>複数OK</i></span><Chips list={LANGUAGES} multi value={f.languages} onChange={(v) => set("languages", v)} /></div>
+          <label className="fld"><span>国籍・出身<i>任意</i></span><input className="in" value={f.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder="例：日本、中国、ベトナム" maxLength={40} /></label>
+          <div className="fld"><span>話せる言語<i>任意・複数OK</i></span><Chips list={LANGUAGES} multi value={f.languages} onChange={(v) => set("languages", v)} /></div>
         </div>
 
         <div className="card">
-          <h2>4. 興味・いまの状況</h2>
-          <div className="fld"><span>興味があること<i>複数OK</i></span><Chips list={INTERESTS} multi value={f.interests} onChange={(v) => set("interests", v)} /></div>
-          <div className="fld"><span>アルバイト</span><Chips list={PART_TIMES} value={f.part_time} onChange={(v) => set("part_time", v)} /></div>
-          <div className="fld"><span>就活の状況</span><Chips list={JOB_HUNTING} value={f.job_hunting} onChange={(v) => set("job_hunting", v)} /></div>
-          <label className="fld"><span>よく使うアプリ<i>任意</i></span><input className="in" value={f.apps} onChange={(e) => set("apps", e.target.value)} placeholder="例：Instagram、TikTok、PayPay" maxLength={120} /></label>
+          <h2>3. 就活・進路</h2>
+          <div className="fld"><span>卒業予定<Req /></span><Chips list={GRAD_YEARS} value={f.grad_year} onChange={(v) => set("grad_year", v)} /></div>
+          <div className="fld"><span>卒業後の予定<Req /></span><Chips list={CAREER_PLANS} value={f.career_plan} onChange={(v) => set("career_plan", v)} /></div>
+          <div className="fld"><span>志望業界<Req /><i>3つまで</i></span><Chips list={INDUSTRIES} multi max={3} value={f.target_industries} onChange={(v) => set("target_industries", v)} /></div>
+          <div className="fld"><span>これまでにインターンに参加した社数<Req /></span><Chips list={INTERN_COUNTS} value={f.intern_count} onChange={(v) => set("intern_count", v)} /></div>
+          <div className="fld"><span>就活の情報をどこで集めていますか<Req /><i>複数OK</i></span><Chips list={JOB_SOURCES} multi value={f.job_info_sources} onChange={(v) => set("job_info_sources", v)} /></div>
         </div>
 
         <div className="card">
-          <h2>5. 李の連絡先</h2>
+          <h2>4. この3か月でしたこと</h2>
+          <div className="fld"><span>当てはまるものをすべて<Req /></span><Chips list={RECENT_ACTIONS} multi value={f.recent_actions} onChange={(v) => set("recent_actions", v)} /></div>
+        </div>
+
+        <div className="card opt">
+          <h2>5. 答えられる人だけ<span className="optbadge">任意</span></h2>
+          <p className="note" style={{ marginBottom: 12 }}>答えてもらえると、あなたに合う調査をお声がけしやすくなります。金額は範囲だけで、細かくは聞きません。</p>
+
+          <h3 className="sub">暮らしとお金</h3>
+          <div className="fld"><span>住まい</span><Chips list={HOUSING} value={f.housing} onChange={(v) => set("housing", v)} /></div>
+          <div className="fld"><span>月に自由に使えるお金</span><Chips list={BUDGETS} value={f.monthly_budget} onChange={(v) => set("monthly_budget", v)} /></div>
+          <div className="fld"><span>アルバイトの頻度</span><Chips list={PT_FREQS} value={f.part_time_freq} onChange={(v) => set("part_time_freq", v)} /></div>
+          <div className="fld"><span>よく使う支払い方法<i>複数OK</i></span><Chips list={PAYMENTS} multi value={f.payment_methods} onChange={(v) => set("payment_methods", v)} /></div>
+          <div className="fld"><span>毎月お金を払っているサブスク<i>複数OK</i></span><Chips list={SUBSCRIPTIONS} multi value={f.subscriptions} onChange={(v) => set("subscriptions", v)} /></div>
+
+          <h3 className="sub">スマホとSNS</h3>
+          <div className="fld"><span>スマホ</span><Chips list={PHONES} value={f.phone_os} onChange={(v) => set("phone_os", v)} /></div>
+          <div className="fld"><span>一番長く使うSNS</span><Chips list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
+
+          <h3 className="sub">参加のしかた</h3>
+          <div className="fld"><span>参加できる方法<i>複数OK</i></span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
+          <div className="fld"><span>参加しやすい時間帯<i>複数OK</i></span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
+
+          <h3 className="sub">ひとこと</h3>
+          <label className="fld"><span>最近お金を払って「よかった」と思ったものと、その理由を2〜3行で</span>
+            <textarea className="in" rows={3} value={f.open_answer} onChange={(e) => set("open_answer", e.target.value)} maxLength={1000} placeholder="例：古着屋で買ったジャケット。安いのに一点ものなので、友達とかぶらないのがうれしい。" /></label>
+        </div>
+
+        <div className="card">
+          <h2>6. 李の連絡先</h2>
           <p className="note">調査のご案内は、李（運営者）のLINEからお送りします。よければ友だち追加してください。質問・登録内容の変更や削除もこちらへ。</p>
           <div className="contact-list">
             <a className="contact-item" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener">

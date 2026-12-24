@@ -61,3 +61,23 @@ alter table notes enable row level security;
 insert into storage.buckets (id, name, public)
 values ('member-files', 'member-files', false)
 on conflict (id) do nothing;
+
+-- ===== 追加：質問項目の見直し（2026-12-24） =====
+-- すでにテーブルがある場合は、この部分だけを実行してください
+alter table members
+  add column if not exists grad_year text,
+  add column if not exists career_plan text,
+  add column if not exists target_industries text[] not null default '{}',
+  add column if not exists intern_count text,
+  add column if not exists job_info_sources text[] not null default '{}',
+  add column if not exists recent_actions text[] not null default '{}',
+  add column if not exists housing text,
+  add column if not exists monthly_budget text,
+  add column if not exists part_time_freq text,
+  add column if not exists payment_methods text[] not null default '{}',
+  add column if not exists subscriptions text[] not null default '{}',
+  add column if not exists phone_os text,
+  add column if not exists main_sns text,
+  add column if not exists participation text[] not null default '{}',
+  add column if not exists time_slots text[] not null default '{}',
+  add column if not exists open_answer text;

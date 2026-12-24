@@ -67,6 +67,7 @@ export function splitKeywords(text: string): string[] {
 export const TAGS_MIN = 5;
 export const TAGS_MAX = 10;
 
+export const REWARD_METHODS = ["PayPay", "現金（手渡し）"];
 export const SNS_LIST = ["Instagram", "TikTok", "X", "YouTube", "LINE", "BeReal", "その他"];
 
 // ── E. 参加のしかた（任意） ──
@@ -105,6 +106,7 @@ export type Member = {
   time_slots: string[];
   tags: string[] | null;
   highlights: string[] | null;
+  reward_method: string | null;
   open_answer: string | null;
   interests: string[];       // 旧項目（以前の登録のために残す）
   part_time: string | null;  // 旧項目
@@ -126,7 +128,7 @@ export const MEMBER_FIELDS = [
   "nationality", "languages", "is_international",
   "grad_year", "career_plan", "target_industries", "intern_count", "job_info_sources", "recent_actions",
   "housing", "monthly_budget", "part_time_freq", "payment_methods", "subscriptions",
-  "phone_os", "main_sns", "participation", "time_slots", "open_answer", "tags", "highlights",
+  "phone_os", "main_sns", "participation", "time_slots", "open_answer", "tags", "highlights", "reward_method",
   "interests", "part_time", "job_hunting", "apps",
   "contact_line", "contact_email", "referral", "note",
 ] as const;
@@ -146,7 +148,7 @@ export const LABELS: Record<MemberField, string> = {
   housing: "住まい", monthly_budget: "自由に使えるお金（月）", part_time_freq: "バイトの頻度",
   payment_methods: "よく使う支払い", subscriptions: "払っているサブスク",
   phone_os: "スマホ", main_sns: "一番使うSNS", participation: "参加方法", time_slots: "参加しやすい時間",
-  open_answer: "最近払ってよかったもの", tags: "あなたを表すタグ", highlights: "注目してほしい特徴",
+  open_answer: "最近払ってよかったもの", tags: "あなたを表すタグ", highlights: "注目してほしい特徴", reward_method: "謝礼の受け取り方法",
   interests: "興味（旧）", part_time: "アルバイト（旧）", job_hunting: "就活状況（旧）", apps: "よく使うアプリ（旧）",
   contact_line: "LINE", contact_email: "メール", referral: "紹介者", note: "メモ",
 };
@@ -167,6 +169,7 @@ export function cleanMember(input: any): Partial<Member> {
   }
   if (out.prefecture && !PREFECTURES.includes(out.prefecture)) out.prefecture = null; // 都道府県より細かい住所は受け取らない
   if (out.target_industries) out.target_industries = out.target_industries.slice(0, 3);
+  if (out.reward_method && !REWARD_METHODS.includes(out.reward_method)) out.reward_method = null;
   if (out.highlights) out.highlights = out.highlights.map((t: string) => t.slice(0, 30)).slice(0, HIGHLIGHTS_MAX);
   if (out.tags) out.tags = out.tags.filter((t: string) => TAGS.includes(t)).slice(0, TAGS_MAX);
   return out;
@@ -200,6 +203,7 @@ export function missingRequired(m: any): string | null {
   if (!Array.isArray(m.tags) || m.tags.length < TAGS_MIN) return `あなたを表すタグ（${TAGS_MIN}つ以上）`;
   if (!m.participation?.length) return "インタビューに参加できる方法";
   if (!m.time_slots?.length) return "インタビューに参加しやすい時間帯";
+  if (!m.reward_method) return "謝礼の受け取り方法";
   return null;
 }
 

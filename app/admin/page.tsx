@@ -134,7 +134,7 @@ export default function AdminList() {
                     <td>{(m.target_industries || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
                     <td>{m.intern_count}</td>
                     <td>{(m.recent_actions || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{m.reward != null ? <>{m.reward}円 <span className={"tag" + (m.reward_paid ? " talk" : "")}>{m.reward_paid ? "支払済" : "未払い"}</span></> : "—"}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{m.reward != null ? <>{m.reward}円{m.reward_method ? `（${m.reward_method === "PayPay" ? "PayPay" : "現金"}）` : ""} <span className={"tag" + (m.reward_paid ? " talk" : "")}>{m.reward_paid ? "支払済" : "未払い"}</span></> : "—"}</td>
                     <td><span className={"tag" + (m.source === "talk" ? " talk" : "")}>{m.source === "talk" ? "会話" : "フォーム"}</span></td>
                   </tr>
                 ))}

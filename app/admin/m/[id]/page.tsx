@@ -6,7 +6,7 @@ import { AttrList, ReportView } from "../../Report";
 import {
   Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
-  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS,
+  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, REWARD_METHODS,
 } from "@/lib/fields";
 
 // 削除の前に、ランダムな文字列を打ってもらう（押し間違い防止）
@@ -78,6 +78,7 @@ function Editor({ m, onCancel, onSave }: { m: Member; onCancel: () => void; onSa
       <div className="fld"><span>一番使うSNS</span><Chips list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
       <div className="fld"><span>参加方法</span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
       <div className="fld"><span>参加しやすい時間</span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
+      <div className="fld"><span>謝礼の受け取り方法</span><Chips list={REWARD_METHODS} value={f.reward_method} onChange={(v) => set("reward_method", v)} /></div>
       <label className="fld"><span>注目してほしい特徴（「、」区切り）</span><input className="in" defaultValue={(f.highlights || []).join("、")} onChange={(e) => set("highlights", e.target.value.split(/[、,，]+/).map((x) => x.trim()).filter(Boolean))} /></label>
       <div className="fld"><span>あなたを表すタグ</span><Chips list={TAGS} multi value={f.tags || []} onChange={(v) => set("tags", v)} /></div>
       <label className="fld"><span>最近払ってよかったもの</span><textarea className="in" rows={3} value={f.open_answer || ""} onChange={(e) => set("open_answer", e.target.value)} /></label>
@@ -188,7 +189,7 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
               <div className="card">
                 <div className="row">
                   <div style={{ flex: "1 1 auto" }}>
-                    <h2 style={{ margin: 0 }}>謝礼 {m.reward.toLocaleString()}円</h2>
+                    <h2 style={{ margin: 0 }}>謝礼 {m.reward.toLocaleString()}円{m.reward_method ? `（${m.reward_method}）` : ""}</h2>
                     <p className="note">{m.reward_paid ? `支払い済み（${(m.reward_paid_at || "").slice(0, 10)}）` : "未払い"}</p>
                   </div>
                   {m.reward_paid

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
+  GENDERS, REWARD_METHODS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
   missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, REQUIRED_REWARD, HIGHLIGHTS_MIN, HIGHLIGHTS_MAX, splitKeywords, calcReward, isAnswered,
@@ -13,7 +13,7 @@ const INIT: F = {
   nationality: "", languages: [], is_international: null,
   grad_year: "", career_plan: "", target_industries: [], intern_count: "", job_info_sources: [], recent_actions: [],
   housing: "", monthly_budget: "", part_time_freq: "", payment_methods: [], subscriptions: [],
-  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [], highlights: [],
+  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [], highlights: [], reward_method: "",
   referral: "", website: "",
 };
 
@@ -145,7 +145,7 @@ export default function Register() {
             <ol className="rd-steps">
               <li>下のボタンから、運営のLINEを友だち追加、またはInstagramをフォロー（どちらか一方でOK）</li>
               <li>LINEまたはInstagramのDMで「登録しました。ニックネーム：<b>{f.nickname || "（ニックネーム）"}</b>」と送る</li>
-              <li>運営から謝礼の受け取り方法をご案内します</li>
+              <li>{f.reward_method === "PayPay" ? "PayPayで送金します（受け取り用のPayPay IDをDMで教えてください）" : "手渡しの日時・場所をDMでご相談します"}</li>
             </ol>
             <a className="btn full" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener" style={{ background: "#06C755" }}>LINEを追加して謝礼を受け取る</a>
             <a className="btn full ig" href="https://www.instagram.com/li1024billion/" target="_blank" rel="noopener" style={{ marginTop: 8 }}>Instagramで受け取る（@li1024billion）</a>
@@ -280,6 +280,16 @@ export default function Register() {
             {f.highlights.length}個{f.highlights.length < HIGHLIGHTS_MIN ? `　あと${HIGHLIGHTS_MIN - f.highlights.length}個で +${REWARDS.highlights}円` : ""}
           </p>
           <p className="note">健康や障害など、書きたくないことは書かなくて大丈夫です。書いた内容は調査のご案内のためだけに使い、あなたの同意なく企業に伝えることはありません。</p>
+        </div>
+
+        <div className="card">
+          <h2>9. 謝礼の受け取り方法<Req /></h2>
+          <p className="note" style={{ marginBottom: 10 }}>このアンケートの謝礼と、今後のインタビュー謝礼の受け取り方法です。</p>
+          <Chips list={REWARD_METHODS} value={f.reward_method} onChange={(v) => set("reward_method", v)} />
+          <p className="note" style={{ marginTop: 8 }}>
+            {f.reward_method === "PayPay" ? "登録後、LINEかInstagramのDMで受け取り用のPayPay IDを教えてください。"
+              : f.reward_method === "現金（手渡し）" ? "登録後、LINEかInstagramのDMで受け渡しの日時・場所を相談します（京都府内が中心です）。" : ""}
+          </p>
         </div>
 
         <div className="card">

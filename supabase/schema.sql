@@ -93,3 +93,6 @@ alter table members add column if not exists tags text[] not null default '{}';
 
 -- 特に注目してほしい特徴（キーワード）
 alter table members add column if not exists highlights text[] not null default '{}';
+
+-- 謝礼の受け取り方法（PayPay / 現金（手渡し））
+alter table members add column if not exists reward_method text;

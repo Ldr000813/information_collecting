@@ -106,7 +106,7 @@ export default function Register() {
       <div className="top"><div className="wrap">
         <h1>学生の声リサーチ<br />協力メンバー登録</h1>
         <p>企業が学生向けのサービスを作る前に、大学生の本音を聞くリサーチをしています。条件に合う調査があるときだけ、お声がけします（参加は毎回自由・謝礼あり）。所要3〜4分。</p>
-        <div className="reward-hero">回答した分だけ謝礼をお支払いします：<b>必須だけで300円</b>、すべて答えると<b>最大1,000円</b></div>
+        <div className="reward-hero">回答した分だけ謝礼をお支払いします：<b>必須だけで300円</b>、すべて答えると<b>最大{REWARD_MAX.toLocaleString()}円</b></div>
       </div></div>
 
       <form className="wrap" onSubmit={submit} style={{ paddingBottom: 48 }}>

@@ -187,20 +187,20 @@ export function missingRequired(m: any): string | null {
   return null;
 }
 
-// ───────── 謝礼（回答した項目ごとに加算。必須だけで300円、全部で1,000円が上限） ─────────
-export const REWARD_MAX = 1000;
+// ───────── 謝礼（回答した項目ごとに加算。必須だけで300円、全部で500円が上限） ─────────
+export const REWARD_MAX = 500;
 export const REWARDS: Record<string, number> = {
   // 必須（合計300円）
   nickname: 10, age_group: 10, prefecture: 10, university: 10, grade: 10, field_type: 10, is_international: 10,
   grad_year: 20, career_plan: 20, target_industries: 40, intern_count: 30, job_info_sources: 50,
   recent_actions: 70,
-  // 任意（合計700円）
-  gender: 10, faculty: 20,
-  housing: 40, monthly_budget: 60, part_time_freq: 40, payment_methods: 50, subscriptions: 50,
-  phone_os: 20, main_sns: 20,
-  participation: 20, time_slots: 20,
-  open_answer: 50,
-  tags: 300, // あなたを表すタグを5つ以上
+  // 任意（合計200円）
+  gender: 10, faculty: 10,
+  housing: 10, monthly_budget: 20, part_time_freq: 10, payment_methods: 10, subscriptions: 10,
+  phone_os: 10, main_sns: 10,
+  participation: 10, time_slots: 10,
+  open_answer: 20,
+  tags: 60, // あなたを表すタグを5つ以上
 };
 export const OPEN_ANSWER_MIN = 20; // 自由記述はこの文字数以上で謝礼の対象
 

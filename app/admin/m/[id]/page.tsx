@@ -9,6 +9,16 @@ import {
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS,
 } from "@/lib/fields";
 
+// 削除の前に、ランダムな文字列を打ってもらう（押し間違い防止）
+function confirmByCode(message: string): boolean {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 見間違えやすい 0/O・1/I は使わない
+  const code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  const input = prompt(`${message}\n\n確認のため、次の文字を入力してください：\n\n${code}`);
+  if (input === null) return false;
+  if (input.trim().toUpperCase() !== code) { alert("文字が一致しなかったので、削除しませんでした。"); return false; }
+  return true;
+}
+
 type Note = { id: string; created_at: string; body: string | null; file_path: string | null; file_name: string | null };
 
 function Chips({ list, value, multi, onChange }: { list: string[]; value: any; multi?: boolean; onChange: (v: any) => void }) {
@@ -138,12 +148,12 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
     else { w?.close(); setErr(d.error || "PDFを開けませんでした"); }
   }
   async function delNote(id: string) {
-    if (!confirm("このメモ（添付PDFも）を削除します。よろしいですか？")) return;
+    if (!confirmByCode("このメモ（添付PDFも）を削除します。")) return;
     const r = await api(`/api/admin/notes/${id}`, { method: "DELETE" });
     if (r.ok) { flash("メモを削除しました"); load(); } else setErr("削除に失敗しました");
   }
   async function delMember() {
-    if (!confirm("このメンバーの情報・会話記録・メモ・PDFをすべて削除します。元に戻せません。よろしいですか？")) return;
+    if (!confirmByCode(`${m?.nickname || "このメンバー"} さんの情報・会話記録・メモ・PDFをすべて削除します。元に戻せません。`)) return;
     const r = await api(`/api/admin/members/${params.id}`, { method: "DELETE" });
     if (r.ok) location.href = "/admin"; else setErr("削除に失敗しました");
   }

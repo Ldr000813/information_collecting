@@ -184,12 +184,12 @@ export const REWARDS: Record<string, number> = {
   grad_year: 20, career_plan: 20, target_industries: 40, intern_count: 30, job_info_sources: 50,
   recent_actions: 70,
   // 任意（合計700円）
-  gender: 10, faculty: 20, nationality: 10, languages: 20,
+  gender: 10, faculty: 20,
   housing: 40, monthly_budget: 60, part_time_freq: 40, payment_methods: 50, subscriptions: 50,
   phone_os: 20, main_sns: 20,
   participation: 20, time_slots: 20,
   open_answer: 50,
-  tags: 270, // あなたを表すタグを5つ以上
+  tags: 300, // あなたを表すタグを5つ以上
 };
 export const OPEN_ANSWER_MIN = 20; // 自由記述はこの文字数以上で謝礼の対象
 

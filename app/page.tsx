@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
+  AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
   missingRequired, TAG_GROUPS, TAGS_MIN, TAGS_MAX, REWARDS, REWARD_MAX, OPEN_ANSWER_MIN, calcReward, isAnswered,
@@ -77,15 +77,15 @@ export default function Register() {
   if (done) {
     return (
       <>
-        <div className="top"><div className="wrap"><h1>登録ありがとうございます！</h1><p>条件に合う調査があったときに、李のLINEからご案内します。</p></div></div>
+        <div className="top"><div className="wrap"><h1>登録ありがとうございます！</h1><p>条件に合う調査があったときに、運営のLINEからご案内します。</p></div></div>
         <div className="wrap" style={{ paddingBottom: 40 }}>
           <div className="card reward-done">
             <div className="rd-l">今回の謝礼</div>
             <div className="rd-n">{reward.toLocaleString()}<small>円</small></div>
             <ol className="rd-steps">
-              <li>下のボタンから、李のLINEを友だち追加</li>
+              <li>下のボタンから、運営のLINEを友だち追加</li>
               <li>LINEで「登録しました。ニックネーム：<b>{f.nickname || "（ニックネーム）"}</b>」と送る</li>
-              <li>李から謝礼の受け取り方法をご案内します</li>
+              <li>運営から謝礼の受け取り方法をご案内します</li>
             </ol>
             <a className="btn full" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener" style={{ background: "#06C755" }}>LINEを追加して謝礼を受け取る</a>
             <p className="note" style={{ marginTop: 10 }}>LINE ID：ldr987654321　／　登録内容の変更・削除も、いつでもLINE または liderun26@gmail.com までご連絡ください。</p>
@@ -132,8 +132,6 @@ export default function Register() {
                   onClick={() => set("is_international", f.is_international === v ? null : v)}>{l as string}</button>
               ))}
             </div></div>
-          <label className="fld"><span>国籍・出身<i>任意</i><Y k="nationality" /></span><input className="in" value={f.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder="例：日本、中国、ベトナム" maxLength={40} /></label>
-          <div className="fld"><span>話せる言語<i>任意・複数OK</i><Y k="languages" /></span><Chips list={LANGUAGES} multi value={f.languages} onChange={(v) => set("languages", v)} /></div>
         </div>
 
         <div className="card">
@@ -191,8 +189,8 @@ export default function Register() {
         </div>
 
         <div className="card">
-          <h2>7. 李の連絡先</h2>
-          <p className="note">調査のご案内は、李（運営者）のLINEからお送りします。よければ友だち追加してください。質問・登録内容の変更や削除もこちらへ。</p>
+          <h2>7. 運営の連絡先</h2>
+          <p className="note">調査のご案内は、運営のLINEからお送りします。よければ友だち追加してください。質問・登録内容の変更や削除もこちらへ。</p>
           <div className="contact-list">
             <a className="contact-item" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener">
               <span className="ci-ic" style={{ background: "#06C755" }}>LINE</span>
@@ -201,10 +199,6 @@ export default function Register() {
             <a className="contact-item" href="mailto:liderun26@gmail.com">
               <span className="ci-ic" style={{ background: "#EA4335" }}>✉</span>
               <span><b>メール</b><small>liderun26@gmail.com</small></span>
-            </a>
-            <a className="contact-item" href="https://nfcprofile-six.vercel.app/" target="_blank" rel="noopener">
-              <span className="ci-ic" style={{ background: "#0F2744" }}>李</span>
-              <span><b>李徳潤のプロフィール</b><small>どんな人か見てみる</small></span>
             </a>
           </div>
         </div>
@@ -218,7 +212,7 @@ export default function Register() {
               <li>「この属性の学生が何人いるか」といった人数の集計（個人が分からない形）</li>
             </ul>
             <div style={{ marginTop: 8 }}>
-              このフォームでは連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも李（LINE または liderun26@gmail.com）にご連絡ください。
+              このフォームでは連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE または liderun26@gmail.com）にご連絡ください。
             </div>
           </div>
           <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />上の内容を確認し、同意して登録します</label>

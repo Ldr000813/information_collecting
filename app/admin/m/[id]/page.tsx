@@ -3,30 +3,125 @@ import { useEffect, useState } from "react";
 import { useAdmin } from "@/lib/admin-client";
 import { AdminNav, Login } from "../../AdminShell";
 import { AttrList, ReportView } from "../../Report";
-import { Member, MEMBER_FIELDS } from "@/lib/fields";
+import {
+  Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES, INTERESTS, PART_TIMES, JOB_HUNTING,
+} from "@/lib/fields";
+
+type Note = { id: string; created_at: string; body: string | null; file_path: string | null; file_name: string | null };
+
+function Chips({ list, value, multi, onChange }: { list: string[]; value: any; multi?: boolean; onChange: (v: any) => void }) {
+  return (
+    <div className="chips">
+      {list.map((x) => {
+        const on = multi ? (value || []).includes(x) : value === x;
+        return (
+          <button type="button" key={x} className={"chip" + (on ? " on" : "")}
+            onClick={() => onChange(multi ? (on ? value.filter((v: string) => v !== x) : [...(value || []), x]) : on ? null : x)}>{x}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Editor({ m, onCancel, onSave }: { m: Member; onCancel: () => void; onSave: (patch: Partial<Member>) => Promise<void> }) {
+  const [f, setF] = useState<any>({ ...m });
+  const [busy, setBusy] = useState(false);
+  const set = (k: string, v: any) => setF((p: any) => ({ ...p, [k]: v }));
+  const T = (k: string, label: string, ph = "") => (
+    <label className="fld"><span>{label}</span><input className="in" value={f[k] || ""} placeholder={ph} onChange={(e) => set(k, e.target.value)} /></label>
+  );
+  return (
+    <div>
+      {T("nickname", "ニックネーム")}
+      <div className="fld"><span>年代</span><Chips list={AGE_GROUPS} value={f.age_group} onChange={(v) => set("age_group", v)} /></div>
+      <div className="fld"><span>性別</span><Chips list={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} /></div>
+      <label className="fld"><span>都道府県</span>
+        <select className="in" value={f.prefecture || ""} onChange={(e) => set("prefecture", e.target.value || null)}>
+          <option value="">未設定</option>{PREFECTURES.map((p) => <option key={p}>{p}</option>)}
+        </select></label>
+      {T("university", "大学")}
+      <div className="fld"><span>学年</span><Chips list={GRADES} value={f.grade} onChange={(v) => set("grade", v)} /></div>
+      <div className="fld"><span>文系／理系</span><Chips list={FIELD_TYPES} value={f.field_type} onChange={(v) => set("field_type", v)} /></div>
+      {T("faculty", "学部・専攻")}
+      <div className="fld"><span>留学生</span>
+        <div className="chips">{[["はい", true], ["いいえ", false]].map(([l, v]) => (
+          <button type="button" key={String(l)} className={"chip" + (f.is_international === v ? " on" : "")} onClick={() => set("is_international", f.is_international === v ? null : v)}>{l as string}</button>
+        ))}</div></div>
+      {T("nationality", "国籍・出身")}
+      <div className="fld"><span>話せる言語</span><Chips list={LANGUAGES} multi value={f.languages} onChange={(v) => set("languages", v)} /></div>
+      <div className="fld"><span>興味</span><Chips list={INTERESTS} multi value={f.interests} onChange={(v) => set("interests", v)} /></div>
+      <div className="fld"><span>アルバイト</span><Chips list={PART_TIMES} value={f.part_time} onChange={(v) => set("part_time", v)} /></div>
+      <div className="fld"><span>就活状況</span><Chips list={JOB_HUNTING} value={f.job_hunting} onChange={(v) => set("job_hunting", v)} /></div>
+      {T("apps", "よく使うアプリ")}
+      {T("contact_line", "LINE（表示名やID）", "LINEで友だちになったら控えておく")}
+      {T("contact_email", "メール")}
+      {T("referral", "紹介者")}
+      <div className="row" style={{ marginTop: 6 }}>
+        <button className="btn" disabled={busy} onClick={async () => {
+          setBusy(true);
+          const patch: any = {};
+          MEMBER_FIELDS.forEach((k) => { if (k !== "note") patch[k] = typeof f[k] === "string" ? f[k] : f[k]; });
+          await onSave(patch); setBusy(false);
+        }}>{busy ? "保存中…" : "保存する"}</button>
+        <button className="btn ghost" onClick={onCancel}>キャンセル</button>
+      </div>
+    </div>
+  );
+}
 
 export default function MemberDetail({ params }: { params: { id: string } }) {
   const { authed, login, api } = useAdmin();
   const [m, setM] = useState<Member | null>(null);
   const [sessions, setSessions] = useState<any[]>([]);
-  const [note, setNote] = useState("");
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [edit, setEdit] = useState(false);
+  const [memo, setMemo] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [fileKey, setFileKey] = useState(0);
+  const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
 
   async function load() {
     const r = await api(`/api/admin/members/${params.id}`);
-    if (!r.ok) return setMsg("見つかりませんでした");
-    const d = await r.json(); setM(d.member); setSessions(d.sessions); setNote(d.member.note || "");
+    if (!r.ok) return setErr("見つかりませんでした");
+    const d = await r.json(); setM(d.member); setSessions(d.sessions); setNotes(d.notes || []);
   }
   useEffect(() => { if (authed) load(); }, [authed]); // eslint-disable-line
+  const flash = (t: string) => { setMsg(t); setErr(""); setTimeout(() => setMsg(""), 2500); };
 
-  async function saveNote() {
-    const r = await api(`/api/admin/members/${params.id}`, { method: "PATCH", body: JSON.stringify({ note }) });
-    setMsg(r.ok ? "メモを保存しました" : "保存に失敗しました");
+  async function saveEdit(patch: Partial<Member>) {
+    const r = await api(`/api/admin/members/${params.id}`, { method: "PATCH", body: JSON.stringify(patch) });
+    if (!r.ok) return setErr("保存に失敗しました");
+    setM(await r.json()); setEdit(false); flash("情報を更新しました");
   }
-  async function del() {
-    if (!confirm("このメンバーと会話記録をすべて削除します。元に戻せません。よろしいですか？")) return;
+  async function addNote() {
+    if (!memo.trim() && !file) return setErr("メモかPDFを入れてください");
+    setBusy(true); setErr("");
+    const fd = new FormData();
+    fd.append("body", memo);
+    if (file) fd.append("file", file);
+    const r = await api(`/api/admin/members/${params.id}/notes`, { method: "POST", body: fd });
+    setBusy(false);
+    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error || "保存に失敗しました");
+    setMemo(""); setFile(null); setFileKey((k) => k + 1); flash("メモを追加しました"); load();
+  }
+  async function openPdf(id: string) {
+    const w = window.open("", "_blank"); // ポップアップブロック対策で先に開く
+    const r = await api(`/api/admin/notes/${id}`);
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.url) { if (w) w.location.href = d.url; else location.href = d.url; }
+    else { w?.close(); setErr(d.error || "PDFを開けませんでした"); }
+  }
+  async function delNote(id: string) {
+    if (!confirm("このメモ（添付PDFも）を削除します。よろしいですか？")) return;
+    const r = await api(`/api/admin/notes/${id}`, { method: "DELETE" });
+    if (r.ok) { flash("メモを削除しました"); load(); } else setErr("削除に失敗しました");
+  }
+  async function delMember() {
+    if (!confirm("このメンバーの情報・会話記録・メモ・PDFをすべて削除します。元に戻せません。よろしいですか？")) return;
     const r = await api(`/api/admin/members/${params.id}`, { method: "DELETE" });
-    if (r.ok) location.href = "/admin"; else setMsg("削除に失敗しました");
+    if (r.ok) location.href = "/admin"; else setErr("削除に失敗しました");
   }
 
   if (authed === null) return <div className="wrap" style={{ paddingTop: 60 }}>読み込み中…</div>;
@@ -40,23 +135,49 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
       <div className="wrap" style={{ paddingBottom: 60 }}>
         <p style={{ marginTop: 14 }}><a href="/admin">← 一覧へ</a></p>
         {msg && <p className="ok" style={{ marginTop: 8 }}>{msg}</p>}
+        {err && <p className="err">{err}</p>}
         {m && (
           <>
+            {/* 1. 情報の確認・修正 */}
             <div className="card">
-              <h2>{m.nickname || "（未入力）"} <span className={"tag" + (m.source === "talk" ? " talk" : "")}>{m.source === "talk" ? "会話から登録" : "フォーム"}</span></h2>
-              <AttrList a={attrs} />
+              <div className="row" style={{ marginBottom: 10 }}>
+                <h2 style={{ margin: 0, flex: "1 1 auto" }}>{m.nickname || "（未入力）"} <span className={"tag" + (m.source === "talk" ? " talk" : "")}>{m.source === "talk" ? "会話から登録" : "フォーム"}</span></h2>
+                {!edit && <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => setEdit(true)}>修正する</button>}
+              </div>
+              {edit ? <Editor m={m} onCancel={() => setEdit(false)} onSave={saveEdit} /> : <AttrList a={attrs} />}
               <p className="note" style={{ marginTop: 10 }}>登録日：{m.created_at.slice(0, 10)}　同意：{m.consent_at ? m.consent_at.slice(0, 10) : "未確認"}</p>
             </div>
+
+            {/* 2. メモ・資料（PDF） */}
             <div className="card">
-              <h2>自分用メモ</h2>
-              <textarea className="in" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-              <div className="row" style={{ marginTop: 8 }}>
-                <button className="btn sm" style={{ flex: "0 0 auto" }} onClick={saveNote}>メモを保存</button>
-                <a className="btn sm ghost" style={{ flex: "0 0 auto" }} href={`/admin/talk?member=${m.id}`}>この人との会話を記録</a>
+              <h2>メモ・資料</h2>
+              <textarea className="in" rows={3} placeholder="メモ（例：12/24 カフェで30分。就活の情報収集に困っている）" value={memo} onChange={(e) => setMemo(e.target.value)} />
+              <label className="fld" style={{ marginTop: 10 }}><span>PDFを添付<i>任意・4MBまで（Claudeのレポートなど）</i></span>
+                <input key={fileKey} type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+              </label>
+              <button className="btn sm" disabled={busy} onClick={addNote}>{busy ? "保存中…" : "メモを追加"}</button>
+              <div style={{ marginTop: 14 }}>
+                {notes.length === 0 && <p className="note">まだメモはありません。</p>}
+                {notes.map((n) => (
+                  <div key={n.id} className="memo">
+                    <div className="memo-h">
+                      <span>{new Date(n.created_at).toLocaleString("ja-JP", { dateStyle: "short", timeStyle: "short" })}</span>
+                      <button className="linkdel" onClick={() => delNote(n.id)}>削除</button>
+                    </div>
+                    {n.body && <p style={{ whiteSpace: "pre-wrap", fontSize: 14 }}>{n.body}</p>}
+                    {n.file_path && <button className="pdfbtn" onClick={() => openPdf(n.id)}>📄 {n.file_name || "PDF"} を開く</button>}
+                  </div>
+                ))}
               </div>
+              {m.note && <p className="note" style={{ marginTop: 10 }}>以前のメモ：{m.note}</p>}
             </div>
+
+            {/* 3. 会話の記録 */}
             <div className="card">
-              <h2>会話の記録（{sessions.length}件）</h2>
+              <div className="row" style={{ marginBottom: 6 }}>
+                <h2 style={{ margin: 0, flex: "1 1 auto" }}>会話の記録（{sessions.length}件）</h2>
+                <a className="btn sm ghost" style={{ flex: "0 0 auto" }} href={`/admin/talk?member=${m.id}`}>会話を記録する</a>
+              </div>
               {sessions.length === 0 && <p className="note">まだありません。</p>}
               {sessions.map((s) => (
                 <details key={s.id} style={{ borderTop: "1px solid var(--line)", padding: "10px 0" }}>
@@ -67,10 +188,12 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
                 </details>
               ))}
             </div>
+
+            {/* 4. 削除 */}
             <div className="card">
               <h2>削除</h2>
-              <p className="note">本人から削除の依頼があったときに使います。</p>
-              <button className="btn sm red" style={{ marginTop: 8 }} onClick={del}>このメンバーを削除</button>
+              <p className="note">本人から削除の依頼があったときに使います。会話記録・メモ・PDFもすべて消えます。</p>
+              <button className="btn sm red" style={{ marginTop: 8 }} onClick={delMember}>このメンバーを削除</button>
             </div>
           </>
         )}

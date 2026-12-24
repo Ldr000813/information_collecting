@@ -44,3 +44,20 @@ create index if not exists sessions_member_idx on sessions (member_id);
 -- ＝ ブラウザからは読み書きできず、サーバー（service role キー）経由だけで扱える
 alter table members enable row level security;
 alter table sessions enable row level security;
+
+-- ===== 追加：メモ（PDF添付つき） =====
+create table if not exists notes (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  member_id uuid not null references members(id) on delete cascade,
+  body text,
+  file_path text,          -- Storage 内のパス
+  file_name text           -- 元のファイル名
+);
+create index if not exists notes_member_idx on notes (member_id, created_at desc);
+alter table notes enable row level security;
+
+-- PDF を置く非公開バケット
+insert into storage.buckets (id, name, public)
+values ('member-files', 'member-files', false)
+on conflict (id) do nothing;

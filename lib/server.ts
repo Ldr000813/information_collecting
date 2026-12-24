@@ -14,3 +14,5 @@ export function isAdmin(req: NextRequest): boolean {
   const sent = req.headers.get("x-admin-password") || "";
   return env.length > 0 && sent === env;
 }
+
+export const BUCKET = "member-files";

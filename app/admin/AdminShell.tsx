@@ -4,10 +4,10 @@ import { useState } from "react";
 export function AdminNav({ active }: { active: "list" | "talk" }) {
   return (
     <div className="anav"><div className="wrap wide">
-      <b>母集団 管理</b>
-      <a href="/admin" className={active === "list" ? "on" : ""}>メンバー一覧</a>
+      <b>管理</b>
+      <a href="/admin" className={active === "list" ? "on" : ""}>一覧</a>
       <a href="/admin/talk" className={active === "talk" ? "on" : ""}>会話を記録</a>
-      <a href="/" target="_blank" style={{ marginLeft: "auto" }}>登録フォーム ↗</a>
+      <a href="/" target="_blank" style={{ marginLeft: "auto" }}>フォーム ↗</a>
     </div></div>
   );
 }

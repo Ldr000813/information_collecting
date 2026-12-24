@@ -22,7 +22,9 @@ export function useAdmin() {
     return ok;
   }
   function api(path: string, init: RequestInit = {}) {
-    return fetch(path, { ...init, cache: "no-store", headers: { "Content-Type": "application/json", "x-admin-password": pw, ...(init.headers || {}) } });
+    const isForm = typeof FormData !== "undefined" && init.body instanceof FormData; // ファイル送信はブラウザに任せる
+    const base: Record<string, string> = isForm ? { "x-admin-password": pw } : { "Content-Type": "application/json", "x-admin-password": pw };
+    return fetch(path, { ...init, cache: "no-store", headers: { ...base, ...((init.headers as any) || {}) } });
   }
   return { pw, authed, login, api };
 }

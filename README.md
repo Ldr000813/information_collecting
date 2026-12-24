@@ -3,14 +3,14 @@
 - `/`　協力メンバー登録フォーム（友達・出会った人に送るURL）
 - `/admin`　メンバー一覧・集計・絞り込み・CSV書き出し
 - `/admin/talk`　会話を音声で書き起こし → AI（Gemini）が属性を抜き出してレポート作成 → 保存
-- `/admin/m/[id]`　メンバー詳細（会話の記録、メモ、削除）
+- `/admin/m/[id]`　メンバー詳細：情報の確認・修正、メモ追加（PDF添付可）、会話の記録、削除
 
 紹介リンク：`https://あなたのURL/?ref=紹介者の名前` で送ると、「紹介してくれた人」欄が自動で入ります。
 
 ## セットアップ（30分くらい）
 
 1. **Supabase** で新しいプロジェクトを作る
-   - SQL Editor に `supabase/schema.sql` を貼って実行
+   - SQL Editor に `supabase/schema.sql` を貼って実行（メモ用の notes テーブルと、PDF用の非公開バケット member-files も作られます）
    - Project Settings > API から `Project URL` と `service_role` キーを控える
 2. **Gemini API キー**（ポートフォリオで使っているものと同じでOK）
 3. **Vercel** にこのフォルダをデプロイし、環境変数を設定（`.env.example` 参照）

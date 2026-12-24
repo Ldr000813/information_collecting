@@ -42,7 +42,6 @@ export default function Register() {
     e.preventDefault();
     setErr("");
     if (!f.nickname.trim()) return setErr("ニックネームを入力してください");
-    if (!f.contact_line.trim() && !f.contact_email.trim()) return setErr("LINE ID かメールのどちらかを入力してください");
     if (!consent) return setErr("内容を確認して、同意にチェックしてください");
     setBusy(true);
     const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true }) });
@@ -54,10 +53,11 @@ export default function Register() {
   if (done) {
     return (
       <>
-        <div className="top"><div className="wrap"><h1>登録ありがとうございます！</h1><p>条件に合う調査があったときに、LINEかメールでご連絡します。</p></div></div>
+        <div className="top"><div className="wrap"><h1>登録ありがとうございます！</h1><p>条件に合う調査があったときに、李のLINEからご案内します。まだの方は友だち追加をお願いします。</p></div></div>
         <div className="wrap" style={{ paddingBottom: 40 }}>
           <div className="card">
-            <p className="note">登録内容の変更・削除をしたいときは、いつでも李（liderun26@gmail.com）までご連絡ください。</p>
+            <a className="btn full" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener" style={{ background: "#06C755" }}>LINEで友だち追加する</a>
+            <p className="note" style={{ marginTop: 10 }}>登録内容の変更・削除をしたいときは、いつでも李（LINE または liderun26@gmail.com）までご連絡ください。</p>
           </div>
         </div>
       </>
@@ -117,10 +117,22 @@ export default function Register() {
         </div>
 
         <div className="card">
-          <h2>5. 連絡先<em style={{ fontStyle: "normal", color: "var(--red)", fontSize: 11, marginLeft: 6 }}>どちらか必須</em></h2>
-          <label className="fld"><span>LINE ID</span><input className="in" value={f.contact_line} onChange={(e) => set("contact_line", e.target.value)} maxLength={60} autoCapitalize="off" /></label>
-          <label className="fld"><span>メールアドレス</span><input className="in" type="email" value={f.contact_email} onChange={(e) => set("contact_email", e.target.value)} maxLength={120} autoCapitalize="off" /></label>
-          <label className="fld"><span>紹介してくれた人<i>任意</i></span><input className="in" value={f.referral} onChange={(e) => set("referral", e.target.value)} maxLength={60} /></label>
+          <h2>5. 李の連絡先</h2>
+          <p className="note">調査のご案内は、李（運営者）のLINEからお送りします。よければ友だち追加してください。質問・登録内容の変更や削除もこちらへ。</p>
+          <div className="contact-list">
+            <a className="contact-item" href="https://line.me/ti/p/~ldr987654321" target="_blank" rel="noopener">
+              <span className="ci-ic" style={{ background: "#06C755" }}>LINE</span>
+              <span><b>LINEで友だち追加</b><small>ID：ldr987654321</small></span>
+            </a>
+            <a className="contact-item" href="mailto:liderun26@gmail.com">
+              <span className="ci-ic" style={{ background: "#EA4335" }}>✉</span>
+              <span><b>メール</b><small>liderun26@gmail.com</small></span>
+            </a>
+            <a className="contact-item" href="https://nfcprofile-six.vercel.app/" target="_blank" rel="noopener">
+              <span className="ci-ic" style={{ background: "#0F2744" }}>李</span>
+              <span><b>李徳潤のプロフィール</b><small>どんな人か見てみる</small></span>
+            </a>
+          </div>
         </div>
 
         <div className="card">
@@ -128,11 +140,11 @@ export default function Register() {
           <div className="consent">
             いただいた情報は、次のことにだけ使います。
             <ul>
-              <li>条件に合う調査があるときに、ご連絡するため</li>
+              <li>条件に合う調査があるときに、あなたに合うかを判断するため</li>
               <li>「この属性の学生が何人いるか」といった人数の集計（個人が分からない形）</li>
             </ul>
             <div style={{ marginTop: 8 }}>
-              ニックネーム・連絡先など、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも李（liderun26@gmail.com）にご連絡ください。
+              このフォームでは連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも李（LINE または liderun26@gmail.com）にご連絡ください。
             </div>
           </div>
           <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />上の内容を確認し、同意して登録します</label>

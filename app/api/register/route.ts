@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     const m = cleanMember(body);
     delete (m as any).note; // メモは管理者だけが書く
     if (!m.nickname) return NextResponse.json({ error: "ニックネームを入力してください" }, { status: 400 });
-    if (!m.contact_line && !m.contact_email) return NextResponse.json({ error: "LINE ID かメールのどちらかを入力してください" }, { status: 400 });
+    delete (m as any).contact_line; delete (m as any).contact_email; // フォームでは連絡先を受け取らない
     const { error } = await db().from("members").insert({ ...m, source: "form", consent_at: new Date().toISOString() });
     if (error) throw error;
     return NextResponse.json({ ok: true });

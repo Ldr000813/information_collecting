@@ -88,7 +88,8 @@ const T = {
     privacy: "情報の取り扱い", useOnly: "いただいた情報は、次のことにだけ使います。",
     uses: ["条件に合う調査があるときに、あなたに合うかを判断するため", "「この属性の学生が何人いるか」といった人数の集計（個人が分からない形）", "「特に注目してほしい特徴」に書いた内容（健康・障害などを含む場合も）を、調査のご案内に使うこと"],
     privacyMore: `このフォームでは名前や連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE・Instagram または ${MAIL}）にご連絡ください。`,
-    agree: "上の内容を確認し、同意して登録します",
+    agree: <>利用規約とプライバシーポリシーを確認し、同意して登録します</>,
+    legalLead: "登録する前に、必ずお読みください。", terms: "利用規約", privacyPolicy: "プライバシーポリシー", about: "運営者情報", newTab: "（別のタブで開きます）",
     sending: "送信中…", submit: "登録してモンスター引換券を受け取る",
     errMissing: (k: string) => `「${k}」を入力してください`, errConsent: "内容を確認して、同意にチェックしてください",
     errFail: "登録に失敗しました。時間をおいてもう一度お試しください。",
@@ -162,7 +163,8 @@ const T = {
     privacy: "How we use your information", useOnly: "We only use your information to:",
     uses: ["decide whether a project fits you", "count how many students have certain attributes (never identifying you)", "invite you to projects based on what you wrote in \"What makes you stand out\" (including health or disability if you wrote it)"],
     privacyMore: `This form doesn't ask for your name or contact details. We never give companies anything that identifies you, such as your nickname. Joining a project is always optional. To change or delete your data at any time, contact us via LINE, Instagram or ${MAIL}.`,
-    agree: "I have read the above and agree",
+    agree: <>I have read and agree to the Terms of Service and Privacy Policy</>,
+    legalLead: "Please read these before signing up (in Japanese, with an English summary).", terms: "Terms of Service", privacyPolicy: "Privacy Policy", about: "About us", newTab: "(opens in a new tab)",
     sending: "Sending…", submit: "Sign up and get your Monster voucher",
     errMissing: (k: string) => `Please answer "${MISS_EN[k.replace(/（.*）$/, "")] || k}"`, errConsent: "Please read the terms and tick the box to agree",
     errFail: "Sign-up failed. Please try again later.",
@@ -527,11 +529,22 @@ export default function Register() {
             <div style={{ marginTop: 8 }}>{t.privacyMore}</div>
           </div>
           <p className="note rule">{t.rule}</p>
+          <div className="legal-box">
+            <p>{t.legalLead}<small>{t.newTab}</small></p>
+            <div className="legal-btns">
+              <a href="/terms" target="_blank" rel="noopener">{t.terms}</a>
+              <a href="/privacy" target="_blank" rel="noopener">{t.privacyPolicy}</a>
+              <a href="/about" target="_blank" rel="noopener">{t.about}</a>
+            </div>
+          </div>
           <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{t.agree}</label>
           {err && <p className="err">{err}</p>}
           <button className="btn full" style={{ marginTop: 14 }} disabled={busy}>{busy ? t.sending : t.submit}</button>
         </div>
       </form>
+      <nav className="legal-links" style={{ paddingBottom: 30 }}>
+        <a href="/about">{t.about}</a><a href="/terms">{t.terms}</a><a href="/privacy">{t.privacyPolicy}</a>
+      </nav>
     </>
   );
 }

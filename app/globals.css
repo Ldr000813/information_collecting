@@ -269,3 +269,22 @@ h3.sub{color:var(--accent)}
 .stat.warn{border-color:#F5C2C0;background:#FFF7F7}
 .stat.warn .n{color:#B42318}
 .dup-box{margin-top:14px;border:1px solid #F5C2C0;background:#FFF7F7;border-radius:10px;padding:10px 12px;font-size:13px}
+/* 規約・ポリシー・運営者情報 */
+.legal .card h2{font-size:16px;margin:22px 0 8px}
+.legal .card h2:first-child{margin-top:0}
+.legal .card p,.legal .card li{font-size:14px;line-height:1.85}
+.legal .card ol,.legal .card ul{margin:4px 0 8px 1.3em;padding:0}
+.legal .card li{margin:3px 0}
+.legal-date{margin-top:24px;text-align:right}
+.en-sum{background:#F7F9FB}
+.en-sum p{font-size:13px;line-height:1.7;margin:6px 0 0;color:var(--slate)}
+.info-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.info-tbl th{width:34%;text-align:left;vertical-align:top;color:var(--slate);font-weight:700;padding:10px 8px 10px 0;border-bottom:1px solid var(--line)}
+.info-tbl td{padding:10px 0;border-bottom:1px solid var(--line);word-break:break-word}
+.legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:18px auto 0;max-width:640px;font-size:13px}
+.legal-links a{color:var(--slate)}
+.legal-box{margin:12px 0 4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#F7F9FB}
+.legal-box p{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink)}
+.legal-box small{font-weight:400;color:var(--mute);margin-left:4px}
+.legal-btns{display:flex;flex-wrap:wrap;gap:8px}
+.legal-btns a{flex:1 1 auto;text-align:center;font-size:13px;font-weight:800;color:var(--accent);background:#fff;border:1px solid #C9D6EA;border-radius:8px;padding:8px 10px;text-decoration:none}

@@ -9,7 +9,7 @@ const TEXT = {
     slides: [
       { h: <>あなたの声で、<br />企業の新商品を変えよう</>, p: "学生と、学生の声を聞きたい企業をつなぐリサーチサービスです。" },
       { h: <>回答をもとに、<br />あなたに合う企業とマッチング</>, p: "企業に伝わるのは大学・学部まで。名前や連絡先は渡しません。" },
-      { h: <>同志社大学の学生2人が<br />始めたサービスです</>, p: "学生の声が届く場を、学生の手でつくっています。" },
+      { h: <>同志社大学の学生3人が<br />始めたサービスです</>, p: "学生の声が届く場を、学生の手でつくっています。" },
     ],
   },
   en: {
@@ -17,7 +17,7 @@ const TEXT = {
     slides: [
       { h: <>Your voice can shape<br />companies&apos; new products</>, p: "We connect students with companies that want to hear from them." },
       { h: <>We match you with companies<br />based on your answers</>, p: "Companies only see your university and faculty — never your name or contact." },
-      { h: <>Started by two<br />Doshisha University students</>, p: "A place where student voices are heard, built by students." },
+      { h: <>Started by three<br />Doshisha University students</>, p: "A place where student voices are heard, built by students." },
     ],
   },
 };
@@ -101,7 +101,7 @@ function Art2() {
   );
 }
 
-// 3枚目：同志社大学の学生2人
+// 3枚目：同志社大学の学生3人
 function Art3() {
   return (
     <svg viewBox="0 0 300 200" className="ia" aria-hidden="true">
@@ -113,6 +113,12 @@ function Art3() {
         {[0, 1, 2, 3].map((i) => <rect key={i} x={102 + i * 28} y="74" width="12" height="44" className="ia-pillar" />)}
         <rect x="86" y="118" width="128" height="8" className="ia-navy" />
         <circle cx="150" cy="52" r="5" className="ia-gold" />
+      </g>
+      {/* 学生3（真ん中・少し後ろ） */}
+      <g className="ia-pop" style={{ animationDelay: ".5s" }}>
+        <circle cx="150" cy="124" r="12" className="ia-skin" />
+        <path d="M138 121c1-11 22-12 24 0-5-5-17-5-24 0z" className="ia-hair" />
+        <path d="M132 176c0-15 8-25 18-25s18 10 18 25z" className="ia-gold" />
       </g>
       {/* 学生1 */}
       <g className="ia-pop" style={{ animationDelay: ".4s" }}>
@@ -129,7 +135,7 @@ function Art3() {
         <path d="M200 156 L212 136" className="ia-arm wave2" />
       </g>
       {/* 星 */}
-      <path d="M150 140l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" className="ia-spark" />
+      <path d="M150 92l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" className="ia-spark" />
       <path d="M40 176h220" className="ia-ground" />
     </svg>
   );

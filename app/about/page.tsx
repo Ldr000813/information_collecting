@@ -12,7 +12,7 @@ const Site = () => <a href={OPERATOR.businessSite} target="_blank" rel="noopener
 const Ja = (
   <>
     <Table rows={[
-      ["サービス名・屋号", OPERATOR.name],
+      ["サービス名", OPERATOR.name],
       ["事業内容", "企業が学生向けの商品・サービスを作る前に、大学生の声を聞くリサーチ（アンケート・インタビュー）の企画と、協力してくれる学生とのマッチング"],
       ["代表者", OPERATOR.representative || "お問い合わせいただければお知らせします"],
       ["運営メンバー", OPERATOR.members],

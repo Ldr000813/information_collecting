@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
@@ -22,6 +22,15 @@ const INIT: F = {
 // 選ぶと他の選択が外れる「なし」系の選択肢
 const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
 
+const SAVED_KEY = "panel_registered"; // この端末で登録した会員番号・受取コード
+// 端末ごとのランダムなID（同じ端末からの二重登録を防ぐ）
+function deviceId(): string {
+  try {
+    let id = localStorage.getItem("panel_device");
+    if (!id) { id = (crypto as any).randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`; localStorage.setItem("panel_device", id); }
+    return id;
+  } catch { return ""; }
+}
 const LINE_URL = "https://line.me/ti/p/MqfN3_vWWK"; // QRコードの友だち追加URL（年齢確認なしで誰でも追加できる）
 const IG_URL = "https://www.instagram.com/li1024billion/";
 const IG_DM_URL = "https://ig.me/m/li1024billion"; // InstagramのDM画面を直接開く
@@ -83,12 +92,16 @@ const T = {
     errFail: "登録に失敗しました。時間をおいてもう一度お試しください。",
     // 登録後
     thanks: "登録ありがとうございます！", thanksSub: "条件に合う調査があったときに、運営のLINEまたはInstagramからご案内します。",
-    yourCode: "あなたの会員番号", codeNote: "お礼の受け取りや、今後のやり取りで使います。スクリーンショットで保存しておいてください。",
+    already: "登録済みです", alreadySub: "この端末からはすでに登録されています。お礼の受け取りは下の方法でどうぞ。",
+    yourCode: "あなたの会員番号", yourPin: "受取コード", codeNote: "お礼の受け取りや、今後のやり取りで使います。スクリーンショットで保存しておいてください。",
+    pinNote: "受取コードは、お礼を受け取るときの合言葉です。他の人には教えないでください（招待リンクに入るのは会員番号だけです）。",
+    errAlready: "この端末からはすでに登録されています。1人1回までです。",
+    rule: "登録は1人1回までです。同じ人の2回目以降の登録や、自分で自分を招待した登録には、お礼をお送りできません。",
     yourReward: "お礼", giftName: "モンスター引換券（LINEギフト）1枚",
     howLine: "LINEで受け取る", howIg: "Instagramで受け取る",
-    lineSteps: ["① 運営のLINEを友だち追加", "② 会員番号入りのメッセージを、運営あてに送信（①を先にしないと、送り先に運営が出てきません）"], igSteps: ["番号をコピーして、運営のInstagramにDMで貼り付けて送信"],
-    afterSend: "届いたら、運営からモンスター引換券をお送りします（セブン-イレブンで受け取れます）。", copiedCode: "番号をコピーしました",
-    lineAdd: "① LINEで友だち追加", lineSendCode: (c: string) => `② LINEで「${c}」を送る`, igBtn: "番号をコピーしてInstagramでDM", codeMsg: (c: string) => `学生の声リサーチ 会員番号 ${c}`,
+    lineSteps: ["① 運営のLINEを友だち追加", "② 会員番号と受取コード入りのメッセージを、運営あてに送信（①を先にしないと、送り先に運営が出てきません）"], igSteps: ["会員番号と受取コードをコピーして、運営のInstagramにDMで貼り付けて送信"],
+    afterSend: "届いたら、運営からモンスター引換券をお送りします（セブン-イレブンで受け取れます）。", copiedCode: "コピーしました",
+    lineAdd: "① LINEで友だち追加", lineSendCode: (c: string) => `② LINEで「${c}」を送る`, igBtn: "コピーしてInstagramでDM", codeMsg: (c: string, p: string) => `学生の声リサーチ 会員番号 ${c} 受取コード ${p}`,
     contactNote: <>Instagram：@li1024billion<br />登録内容の変更・削除も、いつでもLINE・Instagram または {MAIL} までご連絡ください。</>,
     refH: <>友達が回答してくれたら、1人につき <span>もう1本</span></>,
     refNote: "下のリンクから友達が回答すると、招待したあなたにモンスター引換券をもう1枚お送りします（人数に上限はありません）。",
@@ -152,12 +165,16 @@ const T = {
     errMissing: (k: string) => `Please answer "${MISS_EN[k.replace(/（.*）$/, "")] || k}"`, errConsent: "Please read the terms and tick the box to agree",
     errFail: "Sign-up failed. Please try again later.",
     thanks: "Thank you for signing up!", thanksSub: "When a project matches you, we'll contact you via LINE or Instagram.",
-    yourCode: "Your member number", codeNote: "You'll use it to get your gift and in future messages. Save a screenshot.",
+    already: "You're already registered", alreadySub: "This device has already signed up. Get your gift using the steps below.",
+    yourCode: "Your member number", yourPin: "Claim code", codeNote: "You'll use it to get your gift and in future messages. Save a screenshot.",
+    pinNote: "Your claim code is the password for getting your gift. Don't share it (invite links only contain your member number).",
+    errAlready: "This device has already signed up. One sign-up per person.",
+    rule: "One sign-up per person. We can't send gifts for second sign-ups or for inviting yourself.",
     yourReward: "Thank-you gift", giftName: "1 Monster voucher (LINE Gift)",
     howLine: "Get it via LINE", howIg: "Get it via Instagram",
-    lineSteps: ["1. Add us as a LINE friend", "2. Send us the message with your member number (do step 1 first, or we won't appear in your friend list)"], igSteps: ["Copy your number and paste it in a DM to us on Instagram"],
+    lineSteps: ["1. Add us as a LINE friend", "2. Send us the message with your member number and claim code (do step 1 first, or we won't appear in your friend list)"], igSteps: ["Copy your number and claim code, then paste them in a DM to us on Instagram"],
     afterSend: "Once we get it, we'll send your Monster voucher (redeem at 7-Eleven).", copiedCode: "Number copied",
-    lineAdd: "1. Add us on LINE", lineSendCode: (c: string) => `2. Send "${c}" on LINE`, igBtn: "Copy number & DM on Instagram", codeMsg: (c: string) => `Student Voice Research member number ${c}`,
+    lineAdd: "1. Add us on LINE", lineSendCode: (c: string) => `2. Send "${c}" on LINE`, igBtn: "Copy & DM on Instagram", codeMsg: (c: string, p: string) => `Student Voice Research member number ${c} claim code ${p}`,
     contactNote: <>Instagram: @li1024billion<br />To change or delete your data, contact us via LINE, Instagram or {MAIL}.</>,
     refH: <>Invite friends: <span>+1 Monster</span> each</>,
     refNote: "For each friend who answers through your link, you get another Monster voucher (no limit).",
@@ -229,11 +246,14 @@ export default function Register() {
   const [f, setF] = useState<F>(INIT);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const sending = useRef(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
   const [closed, setClosed] = useState(false); // 募集終了ならサーバーの確認後に true
   const set = (k: string, v: any) => { setStartedAt((s) => s ?? Date.now()); setF((p) => ({ ...p, [k]: v })); };
-  const [myCode, setMyCode] = useState(""); // 会員番号（招待コード）
+  const [myCode, setMyCode] = useState(""); // 会員番号（招待コード。公開してよい）
+  const [myPin, setMyPin] = useState("");   // 受取コード（本人だけ）
+  const [wasRegistered, setWasRegistered] = useState(false); // 以前この端末で登録済み
   const [intro, setIntro] = useState(false); // 開いた直後の紹介アニメーション
   const [codeCopied, setCodeCopied] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -262,6 +282,11 @@ export default function Register() {
     fetch("/api/status", { cache: "no-store" }).then((r) => r.json()).then((d) => setClosed(d?.open === false)).catch(() => setClosed(false));
     const ref = new URLSearchParams(location.search).get("ref");
     if (ref) setF((p) => ({ ...p, referral: ref.slice(0, 60) }));
+    // この端末で登録済みなら、会員番号と受取コードをもう一度表示する（番号をなくして再登録するのを防ぐ）
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "null");
+      if (saved?.code) { setMyCode(saved.code); setMyPin(saved.pin || ""); setWasRegistered(true); setDone(true); setIntro(false); }
+    } catch {}
   }, []); // eslint-disable-line
 
   async function submit(e: React.FormEvent) {
@@ -271,12 +296,21 @@ export default function Register() {
     if (miss) return setErr(t.errMissing(miss));
     if (looksLikeRealName(f.nickname)) return setErr(t.realName);
     if (!consent) return setErr(t.errConsent);
-    setBusy(true);
-    const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true, answer_seconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null }) });
-    setBusy(false);
-    if (r.status === 409) { setClosed(true); scrollTo(0, 0); return; }
-    if (r.ok) { const d = await r.json().catch(() => ({})); if (typeof d.code === "string") setMyCode(d.code); setDone(true); scrollTo(0, 0); }
-    else setErr(lang === "en" ? t.errFail : (await r.json().catch(() => ({}))).error || t.errFail);
+    if (sending.current) return; // 連打・Enterの二重送信を防ぐ
+    sending.current = true; setBusy(true);
+    try {
+      const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true, device_id: deviceId(), answer_seconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 409 && d.already) { setErr(t.errAlready); return; }
+      if (r.status === 409) { setClosed(true); scrollTo(0, 0); return; }
+      if (r.ok && d.code) {
+        setMyCode(d.code); setMyPin(d.pin || "");
+        try { localStorage.setItem(SAVED_KEY, JSON.stringify({ code: d.code, pin: d.pin || "" })); } catch {}
+        setDone(true); scrollTo(0, 0); return;
+      }
+      setErr(lang === "en" ? t.errFail : d.error || t.errFail);
+    } catch { setErr(t.errFail); }
+    finally { sending.current = false; setBusy(false); }
   }
 
   const Top = ({ children }: { children?: React.ReactNode }) => (
@@ -304,24 +338,26 @@ export default function Register() {
   if (done) {
     return (
       <>
-        <Top><h1>{t.thanks}</h1><p>{t.thanksSub}</p></Top>
+        <Top><h1>{wasRegistered ? t.already : t.thanks}</h1><p>{wasRegistered ? t.alreadySub : t.thanksSub}</p></Top>
         <div className="wrap" style={{ paddingBottom: 40 }}>
           <div className="card reward-done">
             <div className="rd-l">{t.yourCode}</div>
             <div className="rd-code">{myCode || "—"}</div>
+            {myPin && <div className="rd-pin"><small>{t.yourPin}</small><b>{myPin}</b></div>}
             <p className="note" style={{ textAlign: "center" }}>{t.codeNote}</p>
+            {myPin && <p className="note pin-note">{t.pinNote}</p>}
             <div className="rd-gift"><small>{t.yourReward}</small><b>{t.giftName}</b></div>
             <div className="recv">
               <div className="recv-h">{t.howLine}</div>
               <ol className="recv-steps">{t.lineSteps.map((x) => <li key={x}>{x}</li>)}</ol>
               <a className="btn full" href={LINE_URL} target="_blank" rel="noopener" style={{ background: "#06C755" }}>{t.lineAdd}</a>
-              <a className="btn full" href={`https://line.me/R/msg/text/?${encodeURIComponent(t.codeMsg(myCode))}`} target="_blank" rel="noopener" style={{ background: "#fff", color: "#06A04A", border: "2px solid #06C755", marginTop: 8 }}>{t.lineSendCode(myCode || "SV____")}</a>
+              <a className="btn full" href={`https://line.me/R/msg/text/?${encodeURIComponent(t.codeMsg(myCode, myPin))}`} target="_blank" rel="noopener" style={{ background: "#fff", color: "#06A04A", border: "2px solid #06C755", marginTop: 8 }}>{t.lineSendCode(myCode || "SV____")}</a>
             </div>
             <div className="recv">
               <div className="recv-h">{t.howIg}</div>
               <ol className="recv-steps">{t.igSteps.map((x) => <li key={x}>{x}</li>)}</ol>
               <a className="btn full ig" href={IG_DM_URL} target="_blank" rel="noopener"
-                onClick={() => { try { navigator.clipboard?.writeText(t.codeMsg(myCode)).then(() => { setCodeCopied(true); setTimeout(() => setCodeCopied(false), 2500); }); } catch {} }}>
+                onClick={() => { try { navigator.clipboard?.writeText(t.codeMsg(myCode, myPin)).then(() => { setCodeCopied(true); setTimeout(() => setCodeCopied(false), 2500); }); } catch {} }}>
                 {codeCopied ? t.copiedCode : t.igBtn}</a>
             </div>
             <p className="note" style={{ marginTop: 10, textAlign: "center" }}>{t.afterSend}</p>
@@ -488,6 +524,7 @@ export default function Register() {
             <ul>{t.uses.map((u) => <li key={u}>{u}</li>)}</ul>
             <div style={{ marginTop: 8 }}>{t.privacyMore}</div>
           </div>
+          <p className="note rule">{t.rule}</p>
           <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{t.agree}</label>
           {err && <p className="err">{err}</p>}
           <button className="btn full" style={{ marginTop: 14 }} disabled={busy}>{busy ? t.sending : t.submit}</button>

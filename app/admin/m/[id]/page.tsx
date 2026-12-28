@@ -6,7 +6,7 @@ import { AttrList, ReportView } from "../../Report";
 import {
   Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
-  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, fmtDuration, memberCode, giftsOwed,
+  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, fmtDuration, memberCode, giftsOwed, jstDate,
 } from "@/lib/fields";
 
 // 削除の前に、ランダムな文字列を打ってもらう（押し間違い防止）
@@ -104,7 +104,11 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
   const [m, setM] = useState<Member | null>(null);
   const [sessions, setSessions] = useState<any[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
-  const [referred, setReferred] = useState<{ id: string; nickname: string | null; created_at: string }[]>([]);
+  type Mini = { id: string; nickname: string | null; created_at: string; member_no?: number | null; verified_at?: string | null };
+  const [referred, setReferred] = useState<Mini[]>([]);
+  const [byNick, setByNick] = useState<Mini[]>([]);
+  const [sameDevice, setSameDevice] = useState<Mini[]>([]);
+  const [sameNet, setSameNet] = useState<Mini[]>([]);
   const [edit, setEdit] = useState(false);
   const [memo, setMemo] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -116,7 +120,7 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
   async function load() {
     const r = await api(`/api/admin/members/${params.id}`);
     if (!r.ok) return setErr("見つかりませんでした");
-    const d = await r.json(); setM(d.member); setSessions(d.sessions); setNotes(d.notes || []); setReferred(d.referred || []);
+    const d = await r.json(); setM(d.member); setSessions(d.sessions); setNotes(d.notes || []); setReferred(d.referred || []); setByNick(d.referredByNickname || []); setSameDevice(d.sameDevice || []); setSameNet(d.sameNet || []);
   }
   useEffect(() => { if (authed) load(); }, [authed]); // eslint-disable-line
   const flash = (t: string) => { setMsg(t); setErr(""); setTimeout(() => setMsg(""), 2500); };
@@ -125,6 +129,12 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
     const r = await api(`/api/admin/members/${params.id}`, { method: "PATCH", body: JSON.stringify(patch) });
     if (!r.ok) return setErr("保存に失敗しました");
     setM(await r.json()); setEdit(false); flash("情報を更新しました");
+  }
+  async function setVerified(v: boolean) {
+    if (v && !confirm(`DMの受取コードが ${m?.claim_pin || "（なし）"} と一致しましたか？一致したときだけ「OK」を押してください。`)) return;
+    const r = await api(`/api/admin/members/${params.id}`, { method: "PATCH", body: JSON.stringify({ verified: v }) });
+    if (!r.ok) return setErr("更新に失敗しました");
+    setM(await r.json()); flash(v ? "DM確認済みにしました" : "未確認に戻しました");
   }
   async function setGifts(n: number) {
     if (n < 0) return;
@@ -182,22 +192,36 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
                 {!edit && <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => setEdit(true)}>修正する</button>}
               </div>
               {edit ? <Editor m={m} onCancel={() => setEdit(false)} onSave={saveEdit} /> : <AttrList a={attrs} />}
-              <p className="note" style={{ marginTop: 10 }}>登録日：{m.created_at.slice(0, 10)}　同意：{m.consent_at ? m.consent_at.slice(0, 10) : "未確認"}</p>
+              <p className="note" style={{ marginTop: 10 }}>登録日：{jstDate(m.created_at)}　同意：{m.consent_at ? jstDate(m.consent_at) : "未確認"}</p>
             </div>
 
-            {/* 連絡先・ギフト・招待 */}
+            {/* 連絡先・確認・ギフト・招待 */}
             {(() => {
-              const owed = giftsOwed(m, referred.length);
+              const verifiedInv = referred.filter((r) => r.verified_at).length;
+              const owed = giftsOwed(m, verifiedInv);
               const left = Math.max(0, owed - (m.gifts_sent || 0));
               const code = memberCode(m.member_no);
               const dm = `${m.nickname || ""}さん、学生の声リサーチへのご回答ありがとうございます！お礼のモンスター引換券（LINEギフト）をお送りします。セブン-イレブンでお受け取りください。（会員番号 ${code}）`;
+              const Who = ({ list }: { list: Mini[] }) => (
+                <ul style={{ margin: "4px 0 0 18px", fontSize: 14 }}>
+                  {list.map((r) => <li key={r.id}><a href={`/admin/m/${r.id}`}>{memberCode(r.member_no)} {r.nickname || "（無名）"}</a>　{jstDate(r.created_at)}{"verified_at" in r ? (r.verified_at ? "　✓DM確認済み" : "　（DM未確認・まだ数えない）") : ""}</li>)}
+                </ul>
+              );
               return (
                 <div className="card">
                   <h2>会員番号 {code || "—"}</h2>
-                  <p className="note">連絡先：{m.contact_line ? <>LINE「<b>{m.contact_line}</b>」</> : null}{m.contact_line && m.contact_instagram ? "／" : null}{m.contact_instagram ? <a href={`https://www.instagram.com/${m.contact_instagram}/`} target="_blank" rel="noopener">Instagram @{m.contact_instagram}</a> : null}{!m.contact_line && !m.contact_instagram ? "未登録" : null}</p>
+                  <p className="note">受取コード：<b style={{ letterSpacing: ".15em" }}>{m.claim_pin || "—"}</b>　（DMで送られてきたコードと一致したときだけ確認済みにしてください）</p>
+                  <div className="gift-box" style={{ marginTop: 8 }}>
+                    <div><small>DMでの本人確認</small>
+                      <b className={m.verified_at ? "ok" : "todo"}>{m.verified_at ? `確認済み（${jstDate(m.verified_at)}）` : "まだ確認していません"}</b></div>
+                    {m.verified_at
+                      ? <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => setVerified(false)}>未確認に戻す</button>
+                      : <button className="btn sm verify-btn" style={{ flex: "0 0 auto" }} onClick={() => setVerified(true)}>DMを確認した</button>}
+                  </div>
+                  <p className="note" style={{ marginTop: 8 }}>連絡先：{m.contact_line ? <>LINE「<b>{m.contact_line}</b>」</> : null}{m.contact_line && m.contact_instagram ? "／" : null}{m.contact_instagram ? <a href={`https://www.instagram.com/${m.contact_instagram}/`} target="_blank" rel="noopener">Instagram @{m.contact_instagram}</a> : null}{!m.contact_line && !m.contact_instagram ? "未登録（DMが来たら「修正する」から記録）" : null}</p>
                   <div className="gift-box">
                     <div><small>モンスター引換券</small><b className={left > 0 ? "todo" : "ok"}>{m.gifts_sent || 0} / {owed} 枚 送付済み</b>
-                      <span className="note">（回答のお礼 {m.source === "form" ? 1 : 0}枚＋招待 {referred.length}人）</span></div>
+                      <span className="note">（回答のお礼 {m.source === "form" && m.verified_at ? 1 : 0}枚＋DM確認済みの招待 {verifiedInv}人）</span></div>
                     <div className="row" style={{ flex: "0 0 auto" }}>
                       <button className="btn sm ghost" onClick={() => setGifts((m.gifts_sent || 0) - 1)} disabled={!m.gifts_sent}>−1</button>
                       <button className="btn sm gift-btn" onClick={() => setGifts((m.gifts_sent || 0) + 1)}>1枚送った</button>
@@ -205,12 +229,18 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
                   </div>
                   <button className="btn sm ghost" style={{ marginTop: 10 }} onClick={() => { navigator.clipboard?.writeText(dm); flash("お礼のメッセージをコピーしました"); }}>お礼のメッセージをコピー</button>
                   <p className="note" style={{ marginTop: 10 }}>{m.referral ? `この人を招待した人：${m.referral}　／　` : ""}回答時間：<b>{fmtDuration(m.answer_seconds)}</b></p>
-                  <h3 className="sub" style={{ marginTop: 12 }}>この人が招待した人（{referred.length}人）</h3>
-                  {referred.length > 0 ? (
-                    <ul style={{ margin: "4px 0 0 18px", fontSize: 14 }}>
-                      {referred.map((r: any) => <li key={r.id}><a href={`/admin/m/${r.id}`}>{memberCode(r.member_no)} {r.nickname || "（無名）"}</a>　{r.created_at.slice(0, 10)}</li>)}
-                    </ul>
-                  ) : <p className="note">まだいません</p>}
+
+                  <h3 className="sub" style={{ marginTop: 12 }}>この人が会員番号で招待した人（{referred.length}人・うちDM確認済み {verifiedInv}人）</h3>
+                  {referred.length > 0 ? <Who list={referred} /> : <p className="note">まだいません</p>}
+                  {byNick.length > 0 && <>
+                    <h3 className="sub" style={{ marginTop: 12 }}>ニックネームで書かれた招待（要確認・自動では数えません）</h3>
+                    <p className="note">同じニックネームの別人かもしれません。本人に確認できたら、その人の「招待者」を会員番号（{code}）に直すと数えられます。</p>
+                    <Who list={byNick} />
+                  </>}
+                  {(sameDevice.length > 0 || sameNet.length > 0) && <div className="dup-box">
+                    {sameDevice.length > 0 && <><b>⚠ 同じ端末から登録した人（二重登録の可能性が高い）</b><Who list={sameDevice} /></>}
+                    {sameNet.length > 0 && <><b style={{ display: "block", marginTop: sameDevice.length ? 8 : 0 }}>参考：同じ回線（Wi-Fiなど）から登録した人</b><p className="note">大学のWi-Fiなら別人でも同じになります。参考程度に。</p><Who list={sameNet} /></>}
+                  </div>}
                 </div>
               );
             })()}

@@ -106,3 +106,14 @@ alter table members
   add column if not exists contact_instagram text,
   add column if not exists gifts_sent integer not null default 0;
 create unique index if not exists members_member_no_key on members (member_no);
+
+-- 受取コード・DM確認・二重登録の発見（2026-12-28）
+alter table members
+  add column if not exists claim_pin text,          -- 受取コード（本人にだけ見せる4桁）
+  add column if not exists verified_at timestamptz, -- DMで会員番号と受取コードを確認した日時
+  add column if not exists device_id text,          -- 端末ごとのランダムなID
+  add column if not exists ip_hash text;            -- 回線のハッシュ（IPそのものは保存しない）
+create index if not exists members_device_idx on members (device_id);
+create index if not exists members_ip_idx on members (ip_hash, created_at desc);
+-- すでにお礼を送った人は「DM確認済み」にしておく（招待の数え方が変わるため）
+update members set verified_at = coalesce(verified_at, now()) where gifts_sent > 0;

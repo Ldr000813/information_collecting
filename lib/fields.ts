@@ -71,13 +71,20 @@ export const TAGS_MAX = 10;
 export const memberCode = (no: number | null | undefined) => (no == null ? "" : `SV${String(no).padStart(4, "0")}`);
 // 招待コード・ニックネームの入力から、誰が招待したかを探す（大文字小文字・空白・@は無視）
 const norm = (s: string | null | undefined) => (s || "").toLowerCase().replace(/[\s@　]/g, "");
-export function invitedBy(m: { referral: string | null }, inviter: { id: string; member_no: number | null; nickname: string | null }): boolean {
+// "code"＝会員番号（または旧コード）で招待された／"nickname"＝ニックネームで書かれた（同名がいるかもしれないので要確認）
+export function inviteMatch(m: { referral: string | null }, inviter: { id: string; member_no: number | null; nickname: string | null }): "code" | "nickname" | null {
   const r = norm(m.referral);
-  if (!r) return false;
-  return r === norm(memberCode(inviter.member_no)) || r === norm(refCode(inviter.id)) || (!!inviter.nickname && r === norm(inviter.nickname));
+  if (!r) return null;
+  if (r === norm(memberCode(inviter.member_no)) || r === norm(refCode(inviter.id))) return "code";
+  if (inviter.nickname && r === norm(inviter.nickname)) return "nickname";
+  return null;
 }
-// 送るべきモンスター引換券の枚数＝回答のお礼1枚（フォーム登録のみ）＋招待して回答してくれた人数
-export const giftsOwed = (m: { source: string }, invitedCount: number) => (m.source === "form" ? 1 : 0) + invitedCount;
+export const invitedBy = (m: { referral: string | null }, inviter: { id: string; member_no: number | null; nickname: string | null }) => inviteMatch(m, inviter) === "code";
+// 送るべきモンスター引換券の枚数＝回答のお礼1枚（フォーム登録で、DM確認済みの人だけ）＋招待して「DM確認済み」になった人数
+export const giftsOwed = (m: { source: string; verified_at?: string | null }, verifiedInvites: number) => (m.source === "form" && m.verified_at ? 1 : 0) + verifiedInvites;
+
+// 日付を日本時間で表示（例：2026-12-28）
+export const jstDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }) : "—");
 
 // 友達紹介：紹介者に1人につき支払う金額と、紹介コード（会員IDの先頭8文字）
 export const REFERRAL_BONUS = 100;
@@ -134,6 +141,10 @@ export type Member = {
   contact_email: string | null;
   member_no: number | null;          // 会員番号（自動の連番）
   gifts_sent: number;                // 送ったモンスター引換券の枚数
+  claim_pin: string | null;          // 受取コード（本人にだけ見せる4桁）
+  verified_at: string | null;        // DMで会員番号と受取コードを確認した日時
+  device_id: string | null;          // 端末ごとのランダムなID（重複の発見用）
+  ip_hash: string | null;            // 回線のハッシュ（連続登録の制限・重複の参考）
   referral: string | null;
   answer_seconds: number | null;
   note: string | null;
@@ -174,6 +185,20 @@ export const LABELS: Record<MemberField, string> = {
   contact_line: "LINEの表示名", contact_instagram: "InstagramのID", contact_email: "メール", referral: "招待者", note: "メモ", answer_seconds: "回答時間（秒）",
 };
 
+// 選択式の項目と、その選択肢
+const CHOICES: Record<string, string[]> = {
+  age_group: AGE_GROUPS, gender: GENDERS, grade: GRADES, field_type: FIELD_TYPES, languages: LANGUAGES,
+  grad_year: GRAD_YEARS, career_plan: CAREER_PLANS, target_industries: INDUSTRIES, intern_count: INTERN_COUNTS,
+  job_info_sources: JOB_SOURCES, recent_actions: RECENT_ACTIONS, housing: HOUSING, monthly_budget: BUDGETS,
+  part_time_freq: PT_FREQS, payment_methods: PAYMENTS, subscriptions: SUBSCRIPTIONS, phone_os: PHONES,
+  main_sns: SNS_LIST, participation: PARTICIPATION, time_slots: TIME_SLOTS,
+};
+
+// CSV を Excel で開いたときに数式として動かないようにする
+export function csvSafe(s: string): string {
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+}
+
 // 受け取った値を、許可した項目だけ・正しい型に整える
 export function cleanMember(input: any): Partial<Member> {
   const out: any = {};
@@ -190,6 +215,12 @@ export function cleanMember(input: any): Partial<Member> {
     else out[k] = str(v);
   }
   if (out.prefecture && !PREFECTURES.includes(out.prefecture)) out.prefecture = null; // 都道府県より細かい住所は受け取らない
+  // 選択肢の項目は、決められた選択肢以外を受け取らない（画面を通さない送信対策）
+  for (const [k, list] of Object.entries(CHOICES)) {
+    if (!(k in out) || out[k] == null) continue;
+    if (Array.isArray(out[k])) out[k] = out[k].filter((v: string) => list.includes(v));
+    else if (!list.includes(out[k])) out[k] = null;
+  }
   if (out.target_industries) out.target_industries = out.target_industries.slice(0, 3);
   if (out.reward_method && !REWARD_METHODS.includes(out.reward_method)) out.reward_method = null;
   if (out.contact_instagram) out.contact_instagram = out.contact_instagram.replace(/^@+/, "").replace(/\s/g, "").slice(0, 40) || null;

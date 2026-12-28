@@ -256,3 +256,6 @@ h3.sub{color:var(--accent)}
 @keyframes wave2{0%,100%{transform:rotate(0)}50%{transform:rotate(18deg)}}
 @media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 .intro-dots button i.full{width:100%;animation:none}
+.recv{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:left}
+.recv-h{font-size:14px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.recv-steps{list-style:none;margin:0 0 10px;padding:0;font-size:13px;color:var(--slate);display:flex;flex-direction:column;gap:2px}

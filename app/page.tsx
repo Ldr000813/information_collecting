@@ -15,15 +15,16 @@ const INIT: F = {
   nationality: "", languages: [], is_international: null,
   grad_year: "", career_plan: "", target_industries: [], intern_count: "", job_info_sources: [], recent_actions: [],
   housing: "", monthly_budget: "", part_time_freq: "", payment_methods: [], subscriptions: [],
-  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [], highlights: [], contact_line: "", contact_instagram: "",
+  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [], highlights: [],
   referral: "", website: "",
 };
 
 // 選ぶと他の選択が外れる「なし」系の選択肢
 const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
 
-const LINE_URL = "https://line.me/ti/p/~ldr987654321";
+const LINE_URL = "https://line.me/ti/p/MqfN3_vWWK"; // QRコードの友だち追加URL（年齢確認なしで誰でも追加できる）
 const IG_URL = "https://www.instagram.com/li1024billion/";
+const IG_DM_URL = "https://ig.me/m/li1024billion"; // InstagramのDM画面を直接開く
 const MAIL = "liderun26@gmail.com";
 
 // ───────── 画面の文言（日本語／英語） ─────────
@@ -68,15 +69,14 @@ const T = {
     keywords: "キーワード", hlPh: "例：オーストラリア留学1年、ラグビー全国優勝、車いすユーザー、学生起業、YouTube登録者1万人",
     hlCount: (n: number) => `${n}個`,
     hlSafe: "健康や障害など、書きたくないことは書かなくて大丈夫です。書いた内容は調査のご案内のためだけに使い、あなたの同意なく企業に伝えることはありません。",
-    s9: "9. 連絡用のアカウント", s9Note: "お礼（LINEギフト）の送付と、今後のインタビューのご案内に使います。LINEかInstagramのどちらか1つでOKです。企業に渡すことはありません。",
-    viaLine: "LINE", viaIg: "Instagram", lineName: "LINEの表示名", linePh: "例：たろう🍜", igId: "InstagramのユーザーID", igPh: "例：taro_123（@はなくてOK）",
+
     invH: "招待してくれた人（任意）",
     invNote: "友達から招待されて回答した人は、招待してくれた人の会員番号（SVから始まる番号）かニックネームを入力してください。招待リンクから開いた場合は自動で入ります。",
     invPh: "例：SV0012／たろう",
     invShare: "登録後に、あなた専用の招待リンクが表示されます。リンクをシェアして友達が回答してくれたら、1人につきモンスター引換券をもう1枚お送りします。",
     privacy: "情報の取り扱い", useOnly: "いただいた情報は、次のことにだけ使います。",
-    uses: ["条件に合う調査があるときに、あなたに合うかを判断するため", "「この属性の学生が何人いるか」といった人数の集計（個人が分からない形）", "「特に注目してほしい特徴」に書いた内容（健康・障害などを含む場合も）を、調査のご案内に使うこと", "LINEの表示名・InstagramのIDを、お礼の送付と調査のご案内に使うこと"],
-    privacyMore: `ニックネームや連絡用のアカウントなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE・Instagram または ${MAIL}）にご連絡ください。`,
+    uses: ["条件に合う調査があるときに、あなたに合うかを判断するため", "「この属性の学生が何人いるか」といった人数の集計（個人が分からない形）", "「特に注目してほしい特徴」に書いた内容（健康・障害などを含む場合も）を、調査のご案内に使うこと"],
+    privacyMore: `このフォームでは名前や連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE・Instagram または ${MAIL}）にご連絡ください。`,
     agree: "上の内容を確認し、同意して登録します",
     sending: "送信中…", submit: "登録してモンスター引換券を受け取る",
     errMissing: (k: string) => `「${k}」を入力してください`, errConsent: "内容を確認して、同意にチェックしてください",
@@ -85,11 +85,11 @@ const T = {
     thanks: "登録ありがとうございます！", thanksSub: "条件に合う調査があったときに、運営のLINEまたはInstagramからご案内します。",
     yourCode: "あなたの会員番号", codeNote: "お礼の受け取りや、今後のやり取りで使います。スクリーンショットで保存しておいてください。",
     yourReward: "お礼", giftName: "モンスター引換券（LINEギフト）1枚",
-    step1: "下のボタンから、運営のLINEを友だち追加、またはInstagramをフォロー（どちらか一方でOK）",
-    step2: (c: string) => <>DMで「会員番号 <b>{c}</b>」と送る</>,
-    step3: "運営がLINEギフトで引換券を送ります（Instagramの方にはギフトのURLをDMで送ります）。セブン-イレブンで受け取れます",
-    lineBtn: "LINEを追加してお礼を受け取る", igBtn: "Instagramで受け取る（@li1024billion）",
-    contactNote: <>LINE ID：ldr987654321　／　Instagram：@li1024billion<br />登録内容の変更・削除も、いつでもLINE・Instagram または {MAIL} までご連絡ください。</>,
+    howLine: "LINEで受け取る", howIg: "Instagramで受け取る",
+    lineSteps: ["① 運営のLINEを友だち追加", "② 会員番号入りのメッセージを、運営あてに送信（①を先にしないと、送り先に運営が出てきません）"], igSteps: ["番号をコピーして、運営のInstagramにDMで貼り付けて送信"],
+    afterSend: "届いたら、運営からモンスター引換券をお送りします（セブン-イレブンで受け取れます）。", copiedCode: "番号をコピーしました",
+    lineAdd: "① LINEで友だち追加", lineSendCode: (c: string) => `② LINEで「${c}」を送る`, igBtn: "番号をコピーしてInstagramでDM", codeMsg: (c: string) => `学生の声リサーチ 会員番号 ${c}`,
+    contactNote: <>Instagram：@li1024billion<br />登録内容の変更・削除も、いつでもLINE・Instagram または {MAIL} までご連絡ください。</>,
     refH: <>友達が回答してくれたら、1人につき <span>もう1本</span></>,
     refNote: "下のリンクから友達が回答すると、招待したあなたにモンスター引換券をもう1枚お送りします（人数に上限はありません）。",
     refMsg: (link: string) => `大学生向けのアンケートに答えたよ。5分でモンスターの引換券がもらえる！ ${link}`,
@@ -139,15 +139,14 @@ const T = {
     keywords: "Keywords", hlPh: "e.g. 1 year in Australia, national rugby champion, wheelchair user, student founder, 10k YouTube subscribers",
     hlCount: (n: number) => `${n}`,
     hlSafe: "You don't have to write anything you'd rather not share, such as health or disability. What you write is only used to invite you to projects and is never shared with companies without your consent.",
-    s9: "9. Your contact account", s9Note: "Used to send your thank-you gift (LINE Gift) and to invite you to interviews. LINE or Instagram — one is enough. Never shared with companies.",
-    viaLine: "LINE", viaIg: "Instagram", lineName: "LINE display name", linePh: "e.g. Taro🍜", igId: "Instagram username", igPh: "e.g. taro_123 (no @ needed)",
+
     invH: "Who invited you? (optional)",
     invNote: "If a friend invited you, enter their member number (starts with SV) or nickname. It's filled in automatically if you opened an invite link.",
     invPh: "e.g. SV0012 / Taro",
     invShare: "After signing up you'll get your own invite link. For each friend who answers through it, you get another Monster voucher.",
     privacy: "How we use your information", useOnly: "We only use your information to:",
-    uses: ["decide whether a project fits you", "count how many students have certain attributes (never identifying you)", "invite you to projects based on what you wrote in \"What makes you stand out\" (including health or disability if you wrote it)", "use your LINE name / Instagram username to send your gift and invite you to projects"],
-    privacyMore: `We never give companies anything that identifies you, such as your nickname or contact account. Joining a project is always optional. To change or delete your data at any time, contact us via LINE, Instagram or ${MAIL}.`,
+    uses: ["decide whether a project fits you", "count how many students have certain attributes (never identifying you)", "invite you to projects based on what you wrote in \"What makes you stand out\" (including health or disability if you wrote it)"],
+    privacyMore: `This form doesn't ask for your name or contact details. We never give companies anything that identifies you, such as your nickname. Joining a project is always optional. To change or delete your data at any time, contact us via LINE, Instagram or ${MAIL}.`,
     agree: "I have read the above and agree",
     sending: "Sending…", submit: "Sign up and get your Monster voucher",
     errMissing: (k: string) => `Please answer "${MISS_EN[k.replace(/（.*）$/, "")] || k}"`, errConsent: "Please read the terms and tick the box to agree",
@@ -155,11 +154,11 @@ const T = {
     thanks: "Thank you for signing up!", thanksSub: "When a project matches you, we'll contact you via LINE or Instagram.",
     yourCode: "Your member number", codeNote: "You'll use it to get your gift and in future messages. Save a screenshot.",
     yourReward: "Thank-you gift", giftName: "1 Monster voucher (LINE Gift)",
-    step1: "Add us on LINE or follow us on Instagram with the buttons below (either one is fine)",
-    step2: (c: string) => <>Send a DM: "Member number <b>{c}</b>"</>,
-    step3: "We send the voucher via LINE Gift (Instagram users get the gift URL by DM). Redeem it at 7-Eleven",
-    lineBtn: "Add us on LINE to get your gift", igBtn: "Get it via Instagram (@li1024billion)",
-    contactNote: <>LINE ID: ldr987654321 / Instagram: @li1024billion<br />To change or delete your data, contact us via LINE, Instagram or {MAIL}.</>,
+    howLine: "Get it via LINE", howIg: "Get it via Instagram",
+    lineSteps: ["1. Add us as a LINE friend", "2. Send us the message with your member number (do step 1 first, or we won't appear in your friend list)"], igSteps: ["Copy your number and paste it in a DM to us on Instagram"],
+    afterSend: "Once we get it, we'll send your Monster voucher (redeem at 7-Eleven).", copiedCode: "Number copied",
+    lineAdd: "1. Add us on LINE", lineSendCode: (c: string) => `2. Send "${c}" on LINE`, igBtn: "Copy number & DM on Instagram", codeMsg: (c: string) => `Student Voice Research member number ${c}`,
+    contactNote: <>Instagram: @li1024billion<br />To change or delete your data, contact us via LINE, Instagram or {MAIL}.</>,
     refH: <>Invite friends: <span>+1 Monster</span> each</>,
     refNote: "For each friend who answers through your link, you get another Monster voucher (no limit).",
     refMsg: (link: string) => `I answered a 5-minute student survey and got a free Monster voucher. Check it out! ${link}`,
@@ -236,7 +235,7 @@ export default function Register() {
   const set = (k: string, v: any) => { setStartedAt((s) => s ?? Date.now()); setF((p) => ({ ...p, [k]: v })); };
   const [myCode, setMyCode] = useState(""); // 会員番号（招待コード）
   const [intro, setIntro] = useState(false); // 開いた直後の紹介アニメーション
-  const [via, setVia] = useState<"" | "line" | "ig">(""); // 連絡用アカウントの種類
+  const [codeCopied, setCodeCopied] = useState(false);
   const [copied, setCopied] = useState(false);
   const [hlText, setHlText] = useState("");
   const [startedAt, setStartedAt] = useState<number | null>(null); // 最初に入力した時刻（回答時間の計測用）
@@ -267,13 +266,12 @@ export default function Register() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    const miss = missingRequired({ ...f, nickname: f.nickname.trim(), university: f.university.trim(),
-      contact_line: via === "line" ? f.contact_line.trim() : "", contact_instagram: via === "ig" ? f.contact_instagram.trim() : "" });
+    const miss = missingRequired({ ...f, nickname: f.nickname.trim(), university: f.university.trim() });
     if (miss) return setErr(t.errMissing(miss));
     if (looksLikeRealName(f.nickname)) return setErr(t.realName);
     if (!consent) return setErr(t.errConsent);
     setBusy(true);
-    const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, contact_line: via === "line" ? f.contact_line : "", contact_instagram: via === "ig" ? f.contact_instagram : "", consent: true, answer_seconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null }) });
+    const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, consent: true, answer_seconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null }) });
     setBusy(false);
     if (r.status === 409) { setClosed(true); scrollTo(0, 0); return; }
     if (r.ok) { const d = await r.json().catch(() => ({})); if (typeof d.code === "string") setMyCode(d.code); setDone(true); scrollTo(0, 0); }
@@ -312,13 +310,20 @@ export default function Register() {
             <div className="rd-code">{myCode || "—"}</div>
             <p className="note" style={{ textAlign: "center" }}>{t.codeNote}</p>
             <div className="rd-gift"><small>{t.yourReward}</small><b>{t.giftName}</b></div>
-            <ol className="rd-steps">
-              <li>{t.step1}</li>
-              <li>{t.step2(myCode || "SV____")}</li>
-              <li>{t.step3}</li>
-            </ol>
-            <a className="btn full" href={LINE_URL} target="_blank" rel="noopener" style={{ background: "#06C755" }}>{t.lineBtn}</a>
-            <a className="btn full ig" href={IG_URL} target="_blank" rel="noopener" style={{ marginTop: 8 }}>{t.igBtn}</a>
+            <div className="recv">
+              <div className="recv-h">{t.howLine}</div>
+              <ol className="recv-steps">{t.lineSteps.map((x) => <li key={x}>{x}</li>)}</ol>
+              <a className="btn full" href={LINE_URL} target="_blank" rel="noopener" style={{ background: "#06C755" }}>{t.lineAdd}</a>
+              <a className="btn full" href={`https://line.me/R/msg/text/?${encodeURIComponent(t.codeMsg(myCode))}`} target="_blank" rel="noopener" style={{ background: "#fff", color: "#06A04A", border: "2px solid #06C755", marginTop: 8 }}>{t.lineSendCode(myCode || "SV____")}</a>
+            </div>
+            <div className="recv">
+              <div className="recv-h">{t.howIg}</div>
+              <ol className="recv-steps">{t.igSteps.map((x) => <li key={x}>{x}</li>)}</ol>
+              <a className="btn full ig" href={IG_DM_URL} target="_blank" rel="noopener"
+                onClick={() => { try { navigator.clipboard?.writeText(t.codeMsg(myCode)).then(() => { setCodeCopied(true); setTimeout(() => setCodeCopied(false), 2500); }); } catch {} }}>
+                {codeCopied ? t.copiedCode : t.igBtn}</a>
+            </div>
+            <p className="note" style={{ marginTop: 10, textAlign: "center" }}>{t.afterSend}</p>
             <p className="note" style={{ marginTop: 10 }}>{t.contactNote}</p>
           </div>
           {myCode && (() => {
@@ -466,18 +471,6 @@ export default function Register() {
             {t.hlCount(f.highlights.length)}
           </p>
           <p className="note">{t.hlSafe}</p>
-        </div>
-
-        <div className="card">
-          <h2>{t.s9}<Req /></h2>
-          <p className="note" style={{ marginBottom: 10 }}>{t.s9Note}</p>
-          <div className="chips">
-            {([["line", t.viaLine], ["ig", t.viaIg]] as ["line" | "ig", string][]).map(([v, l]) => (
-              <button type="button" key={v} className={"chip" + (via === v ? " on" : "")} onClick={() => { setVia(via === v ? "" : v); setStartedAt((x) => x ?? Date.now()); }}>{l}</button>
-            ))}
-          </div>
-          {via === "line" && <label className="fld" style={{ marginTop: 10 }}><span>{t.lineName}</span><input className="in" value={f.contact_line} onChange={(e) => set("contact_line", e.target.value)} placeholder={t.linePh} maxLength={40} /></label>}
-          {via === "ig" && <label className="fld" style={{ marginTop: 10 }}><span>{t.igId}</span><input className="in" value={f.contact_instagram} onChange={(e) => set("contact_instagram", e.target.value)} placeholder={t.igPh} maxLength={40} autoCapitalize="none" autoCorrect="off" /></label>}
         </div>
 
         <div className="card opt">

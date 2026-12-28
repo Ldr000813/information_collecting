@@ -238,7 +238,6 @@ export function missingRequired(m: any): string | null {
   if (!m.subscriptions?.length) return "毎月お金を払っているサブスク";
   if (!m.phone_os) return "スマホ";
   if (!m.main_sns) return "一番長く使うSNS";
-  if (!m.contact_line && !m.contact_instagram) return "連絡用のLINEかInstagram";
   return null;
 }
 

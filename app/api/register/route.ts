@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     const miss = missingRequired(m);
     if (miss) return NextResponse.json({ error: `「${miss}」を入力してください` }, { status: 400 });
     if (looksLikeRealName(m.nickname || "")) return NextResponse.json({ error: REAL_NAME_MSG }, { status: 400 });
-    delete (m as any).contact_email; delete (m as any).reward_method; // フォームではメール・受け取り方法を受け取らない（連絡はLINEかInstagram）
+    delete (m as any).contact_line; delete (m as any).contact_instagram; delete (m as any).contact_email; delete (m as any).reward_method; // フォームでは名前・連絡先を受け取らない（連絡先は運営が管理画面で記録）
     delete (m as any).interests; delete (m as any).part_time; delete (m as any).job_hunting; delete (m as any).apps; // 旧項目
     const { data, error } = await db().from("members").insert({ ...m, source: "form", consent_at: new Date().toISOString() }).select("id, member_no").single();
     if (error) throw error;

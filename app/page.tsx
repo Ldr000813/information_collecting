@@ -256,8 +256,9 @@ export default function Register() {
     try { saved = localStorage.getItem("panel_lang"); } catch {}
     const l = q === "en" || q === "ja" ? q : saved === "en" || saved === "ja" ? saved : (navigator.language || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
     if (l !== "ja") setLang(l as Lang);
-    // 紹介アニメーション：このタブで初めて開いたときだけ表示
-    try { if (!sessionStorage.getItem("panel_intro_seen")) setIntro(true); } catch { setIntro(true); }
+    // 紹介アニメーション：招待リンクから来た人には必ず表示。それ以外は、このタブで初めて開いたときだけ表示
+    const invited = !!new URLSearchParams(location.search).get("ref");
+    try { if (invited || !sessionStorage.getItem("panel_intro_seen")) setIntro(true); } catch { setIntro(true); }
     fetch("/api/status", { cache: "no-store" }).then((r) => r.json()).then((d) => setClosed(d?.open === false)).catch(() => setClosed(false));
     const ref = new URLSearchParams(location.search).get("ref");
     if (ref) setF((p) => ({ ...p, referral: ref.slice(0, 60) }));

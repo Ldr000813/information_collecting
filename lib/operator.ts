@@ -9,7 +9,7 @@ export const OPERATOR = {
   email: "liderun26@gmail.com",
   lineUrl: "https://line.me/ti/p/MqfN3_vWWK",
   instagram: "li1024billion",
-  businessSite: "https://query-dun-kappa.vercel.app/", // 事業ページ（企業向け）
+  businessSite: "https://information-collecting.vercel.app/biz", // 事業ページ（企業向け・このアプリの /biz）
   retention: "最後に登録・更新した日から2年",       // データの保存期間
   responseDays: 14,                                 // 削除などの依頼に対応する日数
   enacted: "2026年12月28日",                       // 制定日

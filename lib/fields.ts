@@ -56,10 +56,16 @@ export const TAGS = TAG_GROUPS.flatMap((g) => g.tags);
 // 特に注目してほしい特徴（自由入力のキーワード。3つ以上で謝礼の対象）
 export const HIGHLIGHTS_MIN = 3;
 export const HIGHLIGHTS_MAX = 10;
+// 区切り：「、」「,」「;」「/」・改行。どれも無いときは全角スペースで、日本語を含むなら半角スペースでも区切る
+// （英語の文「Born and raised in Korea」が単語ごとに分かれないようにする）
 export function splitKeywords(text: string): string[] {
   const out: string[] = [];
-  for (const w of (text || "").split(/[、,，;；\n\r\s　]+/)) {
-    const t = w.trim().slice(0, 30);
+  const src = text || "";
+  const marks = /[、,，;；\/／\n\r]/;
+  const hasJa = /[\u3040-\u30ff\u3400-\u9fff]/.test(src);
+  const sep = marks.test(src) ? /[、,，;；\/／\n\r]+/ : hasJa ? /[\s　]+/ : /　+/;
+  for (const w of src.split(sep)) {
+    const t = w.trim().replace(/\s+/g, " ").slice(0, 40);
     if (t && !out.includes(t)) out.push(t);
   }
   return out.slice(0, HIGHLIGHTS_MAX);

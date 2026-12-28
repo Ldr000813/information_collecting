@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学生の声リサーチ｜大学生インタビューで、作る前に確かめる</title>
+<style>
+:root{
+  --ink:#141a26; --sub:#596275; --line:#e3e6ec; --bg:#f6f7fa;
+  --brand:#2f5bea; --brand-d:#2346bf; --navy:#0f1b3d; --accent:#ffb020; --red:#e0475b; --ok:#1a9b5c;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.75}
+a{color:var(--brand)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#2b1d00;text-decoration:none;font-weight:800;border:none;border-radius:12px;padding:15px 26px;font-size:16px;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(255,176,32,.35);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.blue{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(47,91,234,.3)}
+.btn small{font-weight:600;font-size:12px;opacity:.8}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+.logo{font-weight:800;font-size:18px}
+.logo span{color:var(--brand)}
+.nl{text-decoration:none;color:var(--ink);font-weight:700;font-size:14px}
+@media(max-width:600px){.nl{display:none}}
+.nav .btn{padding:9px 16px;font-size:14px;box-shadow:none}
+/* hero */
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding-top:64px;padding-bottom:72px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+.hero .pre{display:inline-block;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 14px;font-size:13px;margin-bottom:18px}
+.hero h1 .nw{white-space:nowrap}
+.hero h1{font-size:clamp(22px,3.4vw,38px);line-height:1.38;margin:0 0 20px}
+.hero h1 .strike{color:#9fb0d8;text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:#c9d3ec;font-size:16.5px;margin:0 0 28px;max-width:560px}
+.hero .sub{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13.5px;color:#c9d3ec}
+.hero .sub b{color:#fff}
+.hero svg{width:100%;height:auto}
+/* sections */
+section{padding:76px 0}
+section.alt{background:var(--bg)}
+.kicker{color:var(--brand);font-weight:800;font-size:13px;letter-spacing:.14em}
+h2{font-size:clamp(23px,3vw,32px);line-height:1.45;margin:6px 0 14px}
+.lead{color:var(--sub);font-size:16px;max-width:720px;margin:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.split svg{width:100%;height:auto}
+/* problem */
+.quotes{display:grid;gap:12px;margin-top:22px}
+.quote{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:14px 16px;font-size:15px}
+.quote b{color:var(--red)}
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+@media(max-width:720px){.compare{grid-template-columns:1fr}}
+.col{border-radius:16px;padding:26px;border:1.5px solid var(--line);background:#fff}
+.col.bad{border-color:#f2c3ca;background:#fff7f8}
+.col.good{border-color:#b9cbff;background:#f4f7ff}
+.col h3{margin:0 0 14px;font-size:18px;display:flex;align-items:center;gap:10px}
+.col h3 i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px}
+.col.bad h3 i{background:var(--red)} .col.good h3 i{background:var(--brand)}
+.row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:11px 0;border-top:1px dashed #d8dce5;font-size:15px}
+.row:first-of-type{border-top:none}
+.row span{color:var(--sub);font-size:13px;padding-top:2px}
+.col.bad .row b{color:#b3263a} .col.good .row b{color:var(--brand-d)}
+/* lean */
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+@media(max-width:720px){.loop{grid-template-columns:1fr}}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;position:relative}
+.step .n{font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.1em}
+.step h3{margin:4px 0 6px;font-size:18px}
+.step p{margin:0;color:var(--sub);font-size:14.5px}
+.step.us{border:2px solid var(--brand);box-shadow:0 10px 28px rgba(47,91,234,.13)}
+.step.us .badge{position:absolute;top:-12px;right:16px;background:var(--brand);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+/* cta band */
+.band{background:linear-gradient(120deg,var(--brand),#5b3fe0);color:#fff;text-align:center;padding:52px 20px}
+.band h2{color:#fff;margin:0 0 8px}
+.band p{color:#dfe6ff;margin:0 0 24px}
+/* who */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.card svg{display:block;width:100%;height:auto;background:#eef2ff}
+.card .body{padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--sub);font-size:14.5px}
+/* flow */
+.flow{counter-reset:s;list-style:none;padding:0;margin:28px 0 0;display:grid;gap:12px}
+.flow li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.flow li::before{content:counter(s);width:46px;height:46px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.flow b{display:block;font-size:16px}
+.flow span{color:var(--sub);font-size:14px}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.plan{border:1.5px solid var(--line);border-radius:16px;padding:26px 22px;position:relative;background:#fff;display:flex;flex-direction:column}
+.plan.main{border-color:var(--brand);box-shadow:0 10px 30px rgba(47,91,234,.14)}
+.plan .tag{position:absolute;top:-12px;left:20px;background:var(--accent);color:#3a2a00;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.plan h3{margin:0;font-size:18px}
+.plan .price{font-size:32px;font-weight:800;margin:8px 0 2px}
+.plan .price small{font-size:14px;font-weight:600;color:var(--sub)}
+.plan ul{padding-left:18px;margin:10px 0 18px;color:var(--sub);font-size:14px;flex:1}
+.plan a{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:10px;padding:11px;border:1.5px solid var(--brand);color:var(--brand)}
+.plan.main a{background:var(--brand);color:#fff}
+.offer{margin-top:20px;background:#fff8e6;border:1.5px dashed var(--accent);border-radius:12px;padding:14px 18px;font-size:15px}
+.offer b{color:#9a5b00}
+.note{font-size:12.5px;color:var(--sub);margin-top:12px}
+.safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:28px}
+.safe .item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.safe .ico{width:40px;height:40px;border-radius:10px;background:#eef2ff;display:grid;place-items:center;margin-bottom:10px}
+.safe h3{margin:0 0 4px;font-size:16px}
+.safe p{margin:0;color:var(--sub);font-size:14px}
+/* form */
+form{margin-top:26px;background:var(--bg);border-radius:16px;padding:26px}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.field label .req{color:#d23;font-size:12px;margin-left:6px}
+input[type=text],input[type=email],input[type=tel],input[type=url],select,textarea{width:100%;border:1px solid #cfd4dd;border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:transparent}
+.voice-row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.mic{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.mic.on{background:#d9364a;border-color:#d9364a;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,54,74,.45)}50%{box-shadow:0 0 0 8px rgba(217,54,74,0)}}
+.mic svg{width:16px;height:16px}
+.vstat{font-size:13px;color:var(--sub)}
+.radios{display:grid;gap:8px}
+.radios label{font-weight:500;display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #cfd4dd;border-radius:10px;padding:10px 14px;cursor:pointer}
+.sharebox{margin-top:10px;background:#fff;border:1px dashed #b9c2d3;border-radius:10px;padding:14px;font-size:14px}
+.sharebox code{background:#eef2ff;padding:2px 6px;border-radius:6px}
+.done{background:#e9f8f0;border:1px solid #b8e6cd;color:#14603b;border-radius:12px;padding:18px;margin-top:16px}
+.err{background:#fdecee;border:1px solid #f3c1c8;color:#8a1c2b;border-radius:12px;padding:14px;margin-top:16px}
+#contact .btn{justify-content:center}
+footer{padding:36px 0 90px;color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
+/* case study */
+.case{margin-top:30px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 12px 36px rgba(15,27,61,.08)}
+.case-head{background:var(--navy);color:#fff;padding:26px 30px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.case-head .tag{display:inline-block;background:var(--accent);color:#2b1d00;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.case-head h3{margin:0;font-size:22px;line-height:1.45}
+.case-head p{margin:6px 0 0;color:#c9d3ec;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:20px 22px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:none}
+.kpi b{display:block;font-size:30px;font-weight:800;color:var(--brand);line-height:1.2}
+.kpi b small{font-size:15px}
+.kpi span{font-size:13px;color:var(--sub)}
+.case-body{padding:30px;display:grid;gap:34px}
+.case-sec h4{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:10px}
+.case-sec h4 i{font-style:normal;background:#eef2ff;color:var(--brand);font-size:12px;font-weight:800;padding:2px 9px;border-radius:6px}
+.case-sec p{margin:0;color:var(--sub);font-size:15px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:190px 1fr 42px;gap:12px;align-items:center;font-size:14px}
+@media(max-width:600px){.bar{grid-template-columns:120px 1fr 36px;font-size:12.5px}}
+.bar .track{background:#eef2ff;border-radius:6px;height:20px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,#2f5bea,#6b4ff0);border-radius:6px}
+.bar.mute .fill{background:#c4cde6}
+.bar em{font-style:normal;font-weight:800;text-align:right}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.insights{grid-template-columns:1fr}}
+.ins{background:var(--bg);border-radius:14px;padding:18px 18px 20px}
+.ins .no{font-size:12px;font-weight:800;color:var(--brand)}
+.ins h5{margin:4px 0 6px;font-size:16px;line-height:1.5}
+.ins p{font-size:14px;margin:0;color:var(--sub)}
+.pivot{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+@media(max-width:720px){.pivot{grid-template-columns:1fr}.pivot .arrow{transform:rotate(90deg);justify-self:center}}
+.pv{border-radius:14px;padding:18px 20px}
+.pv.before{background:#fff7f8;border:1.5px solid #f2c3ca}
+.pv.after{background:#f4f7ff;border:1.5px solid #b9cbff}
+.pv small{font-size:12px;font-weight:800;letter-spacing:.08em}
+.pv.before small{color:#b3263a}.pv.after small{color:var(--brand-d)}
+.pv b{display:block;font-size:16px;margin-top:4px}
+.arrow{font-size:26px;color:var(--brand);font-weight:800}
+.deliver{display:flex;flex-wrap:wrap;gap:8px}
+.deliver span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13.5px;background:#fff}
+.case-foot{background:#fff8e6;padding:16px 30px;font-size:13px;color:#6b5320}
+/* service */
+.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+@media(max-width:820px){.svc{grid-template-columns:repeat(2,1fr)}}
+.svc-step{background:var(--bg);border-radius:14px;padding:18px}
+
+.svc-step b{display:block;font-size:15.5px}
+.svc-step span{font-size:13.5px;color:var(--sub)}
+.sub-h{margin:38px 0 0;font-size:19px}
+.deliv2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:760px){.deliv2{grid-template-columns:1fr}}
+.dv{border:1.5px solid #b9cbff;border-radius:16px;padding:22px;background:#f4f7ff}
+.dv-no{font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.08em}
+.dv h4{margin:4px 0 6px;font-size:18px}
+.dv p{margin:0 0 14px;color:var(--sub);font-size:14.5px}
+.mock{background:#fff;border-radius:10px;border:1px solid var(--line);overflow:hidden;font-size:13px}
+.mrow{display:grid;grid-template-columns:40px 1fr 1fr;padding:7px 12px;border-top:1px solid var(--line)}
+.mrow.h{background:#eef2ff;font-weight:700;border-top:none}
+.mock.voice{padding:12px;display:grid;gap:8px;background:#fff}
+.bub{background:#eef2ff;border-radius:12px 12px 12px 2px;padding:8px 12px;max-width:88%}
+.bub.r{justify-self:end;background:#fff8e6;border-radius:12px 12px 2px 12px}
+/* price */
+.formula{margin-top:14px;background:#fff;border:2px solid var(--brand);border-radius:18px;padding:26px;text-align:center}
+.fx{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;font-size:clamp(26px,4vw,40px);font-weight:800}
+.fx-l{font-size:14px;background:var(--brand);color:#fff;padding:4px 12px;border-radius:999px;font-weight:800}
+.fx i{font-style:normal;color:var(--sub)}
+.fx b:last-child{color:var(--brand)}
+.formula p{margin:12px auto 0;color:var(--sub);font-size:14.5px;max-width:620px}
+.calc{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 26px}
+.calc label{font-weight:700;font-size:15px}
+.calc-row{display:flex;align-items:center;gap:16px;margin-top:8px}
+.calc input[type=range]{flex:1;accent-color:var(--brand);height:28px}
+.calc output{font-weight:800;font-size:20px;min-width:70px;text-align:right}
+.calc-total{display:flex;justify-content:flex-end;align-items:baseline;gap:12px;margin-top:10px;border-top:1px dashed var(--line);padding-top:12px}
+.calc-total span{color:var(--sub)}
+.calc-total b{font-size:32px;color:var(--brand)}
+.examples{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ex{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.ex span{display:block;color:var(--sub);font-size:13px}
+.ex b{font-size:20px}
+.tsel{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.tsel button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 4px;font-family:inherit;font-weight:700;font-size:14.5px;cursor:pointer;color:var(--ink)}
+.tsel.two{grid-template-columns:repeat(2,1fr);max-width:420px}
+@media(max-width:600px){.tsel{grid-template-columns:repeat(3,1fr)}.tsel.two{grid-template-columns:repeat(2,1fr)}}
+.tsel button small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+.tsel button.on{border-color:var(--brand);background:#eef2ff;color:var(--brand-d)}
+.ptables{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:760px){.ptables{grid-template-columns:1fr}}
+.pt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.pt h4{margin:0 0 10px;font-size:15px}
+.pt table{width:100%;border-collapse:collapse;font-size:14.5px}
+.pt td{padding:7px 4px;border-top:1px solid var(--line)}
+.pt tr:first-child td{border-top:none}
+.pt .off{font-weight:600;color:var(--sub);font-size:12px;margin-left:4px}
+.work{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.work li{padding-left:22px;position:relative;font-size:14.5px}
+.work li::before{content:"";position:absolute;left:2px;top:8px;width:10px;height:6px;border-left:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(-45deg)}
+.pt td.desc{font-weight:400!important;text-align:left!important;color:var(--sub);font-size:13px;border-top:none;padding-top:0}
+.pt td:last-child{text-align:right;font-weight:800}
+/* quality */
+.quality{margin-top:34px;background:var(--navy);color:#fff;border-radius:18px;padding:28px;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
+@media(max-width:760px){.quality{grid-template-columns:1fr}}
+.quality .tag{display:inline-block;background:var(--accent);color:#2b1d00;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.quality h3{margin:10px 0 8px;font-size:22px;line-height:1.45}
+.quality p{margin:0;color:#c9d3ec;font-size:14.5px}
+.quality ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.quality li{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;font-size:14px}
+.quality li b{color:var(--accent)}
+/* promise */
+/* tabs & pages */
+.tabs{display:flex;gap:4px;align-items:center}
+.tabs a{text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:8px 12px;border-radius:8px}
+.tabs a:not(.btn):hover{background:var(--bg)}
+.tabs a.on:not(.btn){color:var(--brand);background:#eef2ff}
+.tabs a.btn{padding:9px 16px;margin-left:6px}
+.tabs a.btn.on{outline:3px solid rgba(255,176,32,.35)}
+@media(max-width:640px){.nav .wrap{flex-direction:column;height:auto;padding-top:8px;padding-bottom:8px;gap:4px}.tabs{width:100%;justify-content:space-between}.tabs a{padding:6px 8px;font-size:13px}.tabs a.btn{padding:7px 10px;font-size:13px;margin-left:0}}
+.page{display:none}
+.page.show{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.phead{background:var(--navy);color:#fff;padding:48px 0 44px}
+.phead .kicker{color:var(--accent)}
+.phead h1{margin:6px 0 8px;font-size:clamp(26px,3.6vw,36px)}
+.phead p{margin:0;color:#c9d3ec;max-width:640px}
+.phead + section{padding-top:44px}
+.explore{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+@media(max-width:760px){.explore{grid-template-columns:1fr}}
+.exp{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;transition:transform .15s,box-shadow .15s}
+.exp:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,27,61,.1)}
+
+.exp h3{margin:6px 0 4px;font-size:18px}
+.exp p{margin:0;color:var(--sub);font-size:14px}
+.exp span{display:inline-block;margin-top:10px;color:var(--brand);font-weight:800;font-size:14px}
+.i{display:block}
+.exp .ico{width:46px;height:46px;border-radius:12px;background:#eef2ff;color:var(--brand);display:grid;place-items:center;font-size:0}
+.svc-ico{width:44px;height:44px;border-radius:11px;background:#fff;color:var(--brand);display:grid;place-items:center;margin-bottom:10px;font-size:0;border:1px solid var(--line)}
+.deliver span{display:inline-flex;align-items:center;gap:8px}
+.deliver span .i{color:var(--brand)}
+.trial{margin-top:24px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center;background:linear-gradient(120deg,#fff8e6,#fff);border:2px solid var(--accent);border-radius:18px;padding:26px 28px}
+@media(max-width:760px){.trial{grid-template-columns:1fr}}
+.trial-tag{display:inline-block;background:var(--accent);color:#2b1d00;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.trial h3{margin:8px 0 10px;font-size:22px}
+.trial ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.trial li{padding-left:22px;position:relative;font-size:15px}
+.trial li::before{content:"";position:absolute;left:2px;top:8px;width:10px;height:6px;border-left:2px solid #c98a00;border-bottom:2px solid #c98a00;transform:rotate(-45deg)}
+.trial-r{text-align:center}
+.trial-was{color:var(--sub);font-size:13px;text-decoration:line-through}
+.trial-price{font-size:44px;font-weight:800;line-height:1.2;margin-bottom:12px}
+.trial-price small{font-size:18px}
+.custom-h{margin:34px 0 0;font-size:18px}
+.calc-voice{margin-top:14px;font-size:14.5px;background:#f4f7ff;border-radius:10px;padding:10px 14px}
+.calc-voice b{color:var(--brand)}
+.calc-voice span{color:var(--sub);font-size:12.5px;margin-left:6px}
+.promise{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+@media(max-width:860px){.promise{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.promise{grid-template-columns:1fr 1fr;gap:10px}.pr2 h4{font-size:14px}.pr2 p{font-size:12px}}
+.pr2{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px 22px;transition:transform .2s,box-shadow .2s}
+.pr2:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,27,61,.1)}
+.pr2-art{background:linear-gradient(180deg,#f4f7ff,#fff);border-radius:12px;margin-bottom:12px}
+.pr2-art svg{display:block;width:100%;height:auto}
+.pr2-no{font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.1em}
+.pr2 h4{margin:2px 0 4px;font-size:17px}
+.pr2 p{margin:0;color:var(--sub);font-size:13.5px}
+/* animations (start when visible) */
+.pr2 [class*="a-"]{transform-box:fill-box;transform-origin:center}
+.pr2 .a-pop,.pr2 .a-spark{opacity:0;transform:scale(.4)}
+.pr2 .a-slide{opacity:0;transform:translateX(16px)}
+.pr2 .a-slide2{opacity:0;transform:translateX(-16px)}
+.pr2 .a-draw{stroke-dasharray:60;stroke-dashoffset:60}
+.pr2 .a-drop{opacity:0;transform:translateY(-34px)}
+.pr2 .a-bar{transform-origin:bottom;transform:scaleY(0)}
+.pr2 .a-blur{opacity:0}
+.pr2 .a-lock{opacity:0;transform:translateY(-14px)}
+.pr2 .a-move{transform:translateX(0)}
+.pr2.in .a-pop,.pr2.in .a-spark{animation:pop .45s cubic-bezier(.3,1.6,.6,1) forwards}
+.pr2.in .a-slide,.pr2.in .a-slide2{animation:slide .5s ease forwards}
+.pr2.in .a-draw{animation:draw .45s ease forwards}
+.pr2.in .a-drop{animation:drop .7s cubic-bezier(.3,1.4,.6,1) forwards}
+.pr2.in .a-bar{animation:bar .7s ease forwards}
+.pr2.in .a-blur{animation:fadein .5s ease forwards}
+.pr2.in .a-lock{animation:lock .5s cubic-bezier(.3,1.5,.6,1) forwards}
+.pr2.in .a-move{animation:move 2.4s ease-in-out infinite}
+.pr2.in .a-spark{animation:pop .45s cubic-bezier(.3,1.6,.6,1) forwards,twinkle 1.8s ease-in-out .6s infinite}
+.d1{animation-delay:.15s!important}.d2{animation-delay:.5s!important}.d3{animation-delay:.85s!important}.d4{animation-delay:1.1s!important}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+@keyframes slide{to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes drop{to{opacity:1;transform:none}}
+@keyframes bar{to{transform:scaleY(1)}}
+@keyframes fadein{to{opacity:1}}
+@keyframes lock{to{opacity:1;transform:none}}
+@keyframes move{0%,15%{transform:translateX(0)}45%,60%{transform:translateX(55px)}90%,100%{transform:translateX(110px);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.pr2 [class*="a-"]{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
+.dv-art{display:block;width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.dv .row,.dv .bub,.dv .lbl{opacity:0}
+.dv .row{transform:translateX(-10px)}
+.dv .bub{transform:translateY(10px) scale(.96)}
+.dv .hb,.dv .row,.dv .bub{transform-box:fill-box}
+.dv .hb{transform-origin:left;transform:scaleX(0)}
+.dv .wave rect{transform-box:fill-box;transform-origin:center}
+.dv.in .row{animation:slide .45s ease forwards}
+.dv.in .r1{animation-delay:.1s}.dv.in .r2{animation-delay:.35s}.dv.in .r3{animation-delay:.6s}.dv.in .r4{animation-delay:.85s}
+.dv.in .hb{animation:hbar .7s ease forwards}
+.dv.in .h1{animation-delay:1.1s}.dv.in .h2{animation-delay:1.3s}.dv.in .h3{animation-delay:1.5s}
+.dv.in .lbl{animation:fadein .4s ease forwards}
+.dv.in .l1{animation-delay:1.6s}.dv.in .l2{animation-delay:1.8s}.dv.in .l3{animation-delay:2s}
+.dv.in .wave rect{animation:wave 1s ease-in-out infinite}
+.dv.in .wave rect:nth-child(2){animation-delay:.15s}.dv.in .wave rect:nth-child(3){animation-delay:.3s}.dv.in .wave rect:nth-child(4){animation-delay:.45s}.dv.in .wave rect:nth-child(5){animation-delay:.6s}
+.dv.in .bub{animation:bubin .5s cubic-bezier(.3,1.4,.6,1) forwards}
+.dv.in .b1{animation-delay:.4s}.dv.in .b2{animation-delay:1.1s}.dv.in .b3{animation-delay:1.8s}
+@keyframes hbar{to{transform:scaleX(1)}}
+@keyframes wave{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1.15)}}
+@keyframes bubin{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dv *{animation:none!important;opacity:1!important;transform:none!important}}
+/* reveal & motion */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease;transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.hb0{transform-box:fill-box;transform-origin:left;animation:hbar .9s ease forwards;transform:scaleX(0)}
+.hb0:nth-of-type(1){animation-delay:.3s}
+.pd{stroke-dasharray:420;stroke-dashoffset:420}
+.probsvg.in .pd1{animation:draw2 1.1s ease forwards .2s}
+.probsvg.in .pd2{animation:draw2 1.1s ease forwards 1.1s}
+@keyframes draw2{to{stroke-dashoffset:0}}
+.cycle{width:100%;height:auto}
+.cyc-ring{animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.cyc-arrows{transform-origin:180px 165px}
+.cyc-pulse{transform-box:fill-box;transform-origin:center;opacity:0;animation:pulse2 3s ease-out infinite}
+.cyc-pulse.p1{animation-delay:1s}.cyc-pulse.p2{animation-delay:2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse2{0%{opacity:.8;transform:scale(1)}40%,100%{opacity:0;transform:scale(1.35)}}
+.bar .fill{width:0;transition:width 1s ease;transition-delay:var(--d,0s)}
+.bars.in .fill{width:var(--w)}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.pd{stroke-dashoffset:0}.cyc-ring,.cyc-pulse,.hb0{animation:none;transform:none}.bar .fill{width:var(--w);transition:none}}
+/* horizontal flow */
+@media(min-width:860px){
+.flow{grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.flow::before{content:"";position:absolute;left:10%;right:10%;top:39px;height:3px;background:linear-gradient(90deg,var(--brand),#6b4ff0);transform-origin:left;transform:scaleX(0);transition:transform 1.4s ease .2s}
+.flow.in::before{transform:scaleX(1)}
+.flow li{grid-template-columns:1fr;justify-items:center;align-content:start;text-align:center;background:none;border:none;padding:16px 8px;position:relative}
+.flow li::before{position:relative;z-index:1;box-shadow:0 0 0 6px #fff}
+.flow b{font-size:15px;margin-top:6px}
+.flow span{font-size:13px}
+}
+/* case v2 */
+.cs-hero{text-align:center;margin-bottom:28px}
+.cs-tag{display:inline-block;background:#eef2ff;color:var(--brand-d);font-size:13px;font-weight:700;padding:4px 14px;border-radius:999px}
+.cs-hero h2{font-size:clamp(26px,4vw,40px);margin:14px 0 0;line-height:1.4}
+.cs-hero em{font-style:normal;color:var(--brand)}
+.cs-flip{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:720px){.cs-flip{grid-template-columns:1fr}}
+.cs-card{position:relative;border-radius:18px;padding:24px 26px 24px;min-height:130px}
+.cs-card small{font-size:12px;font-weight:800;letter-spacing:.1em}
+.cs-card b{display:block;font-size:19px;line-height:1.6;margin-top:6px}
+.cs-card.before{background:#fff7f8;border:1.5px solid #f2c3ca}
+.cs-card.before small{color:#b3263a}
+.cs-card.before b{color:#8a5560;text-decoration:line-through;text-decoration-color:rgba(224,71,91,.6);text-decoration-thickness:2px}
+.cs-card.after{background:#f4f7ff;border:2px solid var(--brand);box-shadow:0 12px 30px rgba(47,91,234,.14)}
+.cs-card.after small{color:var(--brand-d)}
+.cs-x{position:absolute;right:18px;top:18px;width:40px;height:40px;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.6,1) .5s}
+.cs-card.in .cs-x{transform:scale(1)}
+.cs-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+@media(max-width:720px){.cs-vs{grid-template-columns:1fr}.vs-mid{justify-self:center}}
+.vs-label{font-weight:700;font-size:15px}
+.vs-num{font-size:48px;font-weight:800;line-height:1.1;color:#9aa3b5}
+.vs-num small{font-size:18px}
+.vs-item.hi .vs-num{color:var(--brand)}
+.vs-track{height:12px;background:#eef2ff;border-radius:6px;overflow:hidden;margin:8px 0 8px}
+.vs-fill{height:100%;width:0;border-radius:6px;transition:width 1.2s ease .3s}
+.vs-fill.lang{background:#c4cde6}.vs-fill.rule{background:linear-gradient(90deg,#2f5bea,#6b4ff0)}
+.cs-vs.in .vs-fill{width:calc(var(--w)*2)}
+.vs-item p{margin:0;color:var(--sub);font-size:13.5px}
+.vs-mid{width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.cs-result{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+@media(max-width:720px){.cs-result{grid-template-columns:1fr}}
+.res{background:var(--navy);color:#fff;border-radius:16px;padding:20px;text-align:center}
+.res-ico{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--accent);display:grid;place-items:center;margin:0 auto 10px}
+.res b{display:block;font-size:16px}
+.res span{color:#c9d3ec;font-size:13px}
+.cs-kpis{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.cs-more{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#fff}
+.cs-more summary{cursor:pointer;font-weight:700;color:var(--brand)}
+/* floating CTA */
+.float{position:fixed;right:18px;bottom:18px;z-index:30;transition:opacity .2s,transform .2s}
+.float.hide{opacity:0;transform:translateY(16px);pointer-events:none}
+@media(max-width:600px){.float{left:12px;right:12px}.float .btn{width:100%;justify-content:center}}
+/* ===== story layout ===== */
+h1,h2,h3,.bridge p,.lead{text-wrap:balance}
+.hero{min-height:calc(100vh - 62px);display:flex;flex-direction:column;justify-content:center}
+.hero .wrap{width:100%}
+.scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.45);border-radius:14px}
+.scroll-cue span{position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+.story{position:relative;padding:96px 0 0}
+.story h2{font-size:clamp(25px,3.2vw,36px);line-height:1.45;letter-spacing:.01em}
+.chap{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--brand);letter-spacing:.12em;margin-bottom:6px}
+.chap span{display:inline-grid;place-items:center;min-width:34px;height:24px;padding:0 8px;border-radius:999px;background:var(--brand);color:#fff;font-size:12px;letter-spacing:.04em}
+.bridge{text-align:center;padding:64px 20px 72px}
+.bridge p{margin:0 auto;font-size:clamp(17px,2vw,21px);font-weight:700;color:var(--ink);max-width:640px;line-height:1.7}
+.bridge i{display:block;width:2px;height:56px;margin:22px auto 0;background:linear-gradient(var(--brand),rgba(47,91,234,0));position:relative;overflow:hidden}
+.bridge i::after{content:"";position:absolute;left:0;top:-30px;width:2px;height:30px;background:#fff;opacity:.8;animation:drip 1.8s ease-in infinite}
+@keyframes drip{to{top:60px}}
+.story.last{padding-bottom:96px}
+@media(max-width:600px){.story.last{padding-bottom:60px}}
+.hl{font-style:normal;color:var(--brand)}
+.how{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:10px}
+.how li{display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:12px;padding:12px 16px;font-size:15px}
+.how b{display:inline-grid;place-items:center;min-width:56px;height:30px;border-radius:8px;background:var(--brand);color:#fff;font-size:14px}
+.cs-flip.mini{margin-top:26px}
+.story .cs-vs{margin-top:16px}
+.more-link{text-align:center;margin:26px 0 0}
+.more-link a{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--brand);text-decoration:none;border-bottom:2px solid rgba(47,91,234,.25);padding-bottom:2px}
+.more-link a:hover{border-color:var(--brand)}
+.dl2{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:28px}
+@media(max-width:760px){.dl2{grid-template-columns:1fr}.dl-plus{justify-self:center}}
+.dl{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1.5px solid #b9cbff;border-radius:18px;padding:24px;box-shadow:0 10px 26px rgba(47,91,234,.08)}
+.dl-ico{flex:none;width:58px;height:58px;border-radius:14px;background:#eef2ff;color:var(--brand);display:grid;place-items:center}
+.dl small{font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.08em}
+.dl h3{margin:2px 0 4px;font-size:18px}
+.dl p{margin:0;color:var(--sub);font-size:14px}
+.dl-plus{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.chip2{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+.chip2::before{content:"✓ ";color:var(--brand)}
+.story .quality{margin-top:16px}
+.story .trial{margin-top:24px}
+.final{background:var(--navy);color:#fff;text-align:center;padding:96px 0}
+.final h2{color:#fff;font-size:clamp(28px,4vw,44px);margin:0 0 14px}
+.final p{color:#c9d3ec;margin:0 0 28px}
+.final .btn{font-size:18px;padding:18px 36px}
+.final-sub{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin-top:20px;color:#c9d3ec;font-size:14px}
+/* scroll progress */
+.progress{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),#ff7a3d);z-index:40}
+/* next-page nav */
+.nextnav{padding:0 0 80px}
+.nextnav a{display:flex;justify-content:space-between;align-items:center;gap:16px;text-decoration:none;color:#fff;background:linear-gradient(120deg,var(--brand),#5b3fe0);border-radius:18px;padding:26px 30px;transition:transform .2s}
+.nextnav a:hover{transform:translateY(-3px)}
+.nextnav small{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;color:#dfe6ff}
+.nextnav b{font-size:20px}
+.nextnav span.arr{font-size:28px;font-weight:800}
+@media(max-width:600px){
+  .hero{min-height:auto}
+  .scroll-cue{display:none}
+  .story{padding-top:60px}
+  .story h2{font-size:22px}
+  .bridge{padding:44px 18px 48px}
+  .bridge p{font-size:16px}
+  .bridge i{height:40px}
+  .how li{font-size:14px;padding:10px 12px}
+  .dl{padding:18px}
+  .final{padding:64px 0}
+  .final .btn{width:100%;justify-content:center;font-size:16px;padding:16px}
+  .nextnav a{padding:20px}
+  .nextnav b{font-size:17px}
+}
+.confirm{margin-top:16px;background:#fff;border:2px solid var(--brand);border-radius:14px;padding:20px;animation:mup .3s ease}
+.confirm h4{margin:0 0 12px;font-size:16px}
+.confirm dl{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;margin:0 0 10px;font-size:15px}
+.confirm dt{color:var(--sub)}
+.confirm dd{margin:0;font-weight:800;word-break:break-all}
+.confirm p{margin:0 0 14px;font-size:13px;color:var(--sub)}
+.cf-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.cf-btns .btn{justify-content:center;width:100%}
+.btn.ghost2{background:#fff;color:var(--ink);border:1.5px solid #cfd4dd;box-shadow:none}
+@media(max-width:600px){.confirm dl{grid-template-columns:1fr}.cf-btns{grid-template-columns:1fr}}
+/* ===== hero (animated) ===== */
+.hero{isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-40px;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 30% 40%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 30% 40%,#000 30%,transparent 75%);animation:gridmove 18s linear infinite}
+@keyframes gridmove{to{transform:translate(44px,44px)}}
+.hero::after{content:"";position:absolute;z-index:-1;width:560px;height:560px;right:-120px;top:-140px;border-radius:50%;background:radial-gradient(circle,rgba(91,63,224,.45),rgba(47,91,234,0) 65%);animation:glow 7s ease-in-out infinite alternate}
+@keyframes glow{from{transform:translate(0,0) scale(1);opacity:.8}to{transform:translate(-60px,40px) scale(1.15);opacity:1}}
+.hero .wrap{grid-template-columns:1.25fr .75fr}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+.hero h1.h-anim{font-size:clamp(26px,3vw,40px);line-height:1.45;margin:0 0 22px}
+.h-anim .l1,.h-anim .l2,.h-anim .l3{display:inline-block;opacity:0;transform:translateY(22px);filter:blur(6px);animation:hrise .7s cubic-bezier(.2,.8,.2,1) forwards}
+.h-anim .l1{animation-delay:.15s}.h-anim .l2{animation-delay:.45s}.h-anim .l3{animation-delay:1.55s}
+@keyframes hrise{to{opacity:1;transform:none;filter:none}}
+.strike2{position:relative;color:#fff;transition:color .5s ease 1.15s}
+.strike2::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:4px;border-radius:2px;background:var(--red);transform:scaleX(0);transform-origin:left;animation:strike .45s ease-out 1.1s forwards}
+@keyframes strike{to{transform:scaleX(1)}}
+.h-anim .l2 .strike2{animation:dim .4s ease 1.2s forwards}
+@keyframes dim{to{color:#8796bd}}
+.h-anim .l3 em{position:relative;color:var(--accent)}
+.h-anim .l3 em::after{content:"";position:absolute;left:2px;right:.9em;bottom:-6px;height:4px;background:linear-gradient(90deg,var(--accent),#ff7a3d);border-radius:2px;transform:scaleX(0);transform-origin:left;animation:strike .6s ease 2.1s forwards}
+.h-in{opacity:0;transform:translateY(14px);animation:hrise .6s ease forwards}
+.d0{animation-delay:0s}.d4{animation-delay:1.95s}.d5{animation-delay:2.15s}.d6{animation-delay:2.35s}
+.h-cta{position:relative;overflow:hidden}
+.h-cta::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out 3s infinite}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+.hero svg{opacity:0;animation:hfloat .9s cubic-bezier(.2,.8,.2,1) .9s forwards}
+@keyframes hfloat{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+.hero svg g[transform^="translate(300"]{animation:bob 4s ease-in-out 2s infinite}
+@keyframes bob{50%{transform:translate(300px,142px)}}
+@media(max-width:600px){
+  .hero h1.h-anim{font-size:calc((100vw - 36px)/16.6)}
+  .hero .pre{font-size:11px}
+  .hero .btn small{display:none}
+  .hero .sub{display:none}
+  .hero svg{max-width:320px;margin:0 auto;display:block}
+  .hero::after{width:360px;height:360px;right:-160px;top:-80px}
+}
+@media(prefers-reduced-motion:reduce){.h-anim span,.h-in,.hero svg{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.strike2::after,.h-anim .l3 em::after{animation:none;transform:scaleX(1)}.hero::before,.hero::after,.h-cta::after{animation:none}}
+/* problem chart */
+.story h2.big{font-size:clamp(26px,3vw,38px);line-height:1.45}
+.probsvg{width:100%;height:auto}
+.probsvg .pa{opacity:0;transition:opacity .8s ease 1s}
+.probsvg.in .pa{opacity:1}
+.probsvg .pd{stroke-dasharray:600;stroke-dashoffset:600}
+.probsvg.in .pd1{animation:draw2 1.2s ease forwards .2s}
+.probsvg.in .pd2{animation:draw2 1.2s ease forwards 1.2s}
+.probsvg .pb{opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease}
+.probsvg.in .b2{opacity:1;transform:none;transition-delay:1.35s}
+.probsvg.in .b1{opacity:1;transform:none;transition-delay:1.6s}
+.probsvg.in .b3{opacity:1;transform:none;transition-delay:2.35s}
+@media(prefers-reduced-motion:reduce){.probsvg .pd{stroke-dashoffset:0;animation:none}.probsvg .pa,.probsvg .pb{opacity:1;transform:none}}
+/* ===== home figures ===== */
+.fig{width:100%;height:auto;display:block}
+.more-link.left{text-align:left;margin-top:18px}
+.costfig .cb{transform-box:fill-box;transform-origin:left;transform:scaleX(0)}
+.costfig.in .cb{animation:hbar .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d)}
+.costfig .cl{opacity:0}
+.costfig.in .cl{animation:fadein .5s ease forwards;animation-delay:var(--d)}
+.prooffig .pv1,.prooffig .pv2,.prooffig .pres{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.prooffig.in .pv1{opacity:1;transform:none}
+.prooffig.in .pv2{opacity:1;transform:none;transition-delay:.6s}
+.prooffig.in .pres{opacity:1;transform:none;transition-delay:1.9s}
+.prooffig .strk{stroke-dasharray:190;stroke-dashoffset:190}
+.prooffig.in .strk{animation:draw2 .5s ease .4s forwards}
+.prooffig .pbar{transform-box:fill-box;transform-origin:left;transform:scaleX(0)}
+.prooffig.in .pbar{animation:hbar .9s ease forwards;animation-delay:var(--d)}
+.prooffig .pnum{opacity:0}
+.prooffig.in .pnum{animation:fadein .4s ease forwards;animation-delay:var(--d)}
+.delfig .dc{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.delfig.in .d1{opacity:1;transform:none}
+.delfig.in .d2{opacity:1;transform:none;transition-delay:.3s}
+.delfig .rw,.delfig .bq,.delfig .hbl{opacity:0}
+.delfig.in .rw,.delfig.in .bq,.delfig.in .hbl{animation:fadein .45s ease forwards}
+.delfig.in .r1{animation-delay:.7s}.delfig.in .r2{animation-delay:.9s}.delfig.in .r3{animation-delay:1.1s}.delfig.in .hbl{animation-delay:1.8s}
+.delfig.in .q1{animation-delay:1s}.delfig.in .q2{animation-delay:1.5s}.delfig.in .q3{animation-delay:2s}
+.delfig .hb2{transform-box:fill-box;transform-origin:left;transform:scaleX(0)}
+.delfig.in .hb2{animation:hbar .9s ease 1.3s forwards}
+.trustfig .tc{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.trustfig.in .tc{opacity:1;transform:none;transition-delay:var(--d)}
+.trustfig .stu>g{transform-box:fill-box;transform-origin:bottom;transform:scale(0)}
+.trustfig.in .s1{animation:pop .45s cubic-bezier(.3,1.6,.6,1) .1s forwards}
+.trustfig.in .s2{animation:pop .45s cubic-bezier(.3,1.6,.6,1) .25s forwards}
+.trustfig.in .s3{animation:pop .45s cubic-bezier(.3,1.6,.6,1) .4s forwards}
+.trustfig.in .ok{animation:pop .45s cubic-bezier(.3,1.6,.6,1) .8s forwards}
+@media(prefers-reduced-motion:reduce){.fig *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
+/* ===== case v3 (story timeline) ===== */
+.tl{position:relative;max-width:820px;margin:0 auto}
+.tl::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--brand),#c4cde6)}
+.tl-step{position:relative;display:grid;grid-template-columns:44px 1fr;gap:20px;padding-bottom:56px}
+.tl-step.last{padding-bottom:0}
+.tl-dot{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 6px #fff}
+.tl-dot.ok{background:#1a9b5c}
+.tl-label{font-size:13px;font-weight:800;color:var(--brand);letter-spacing:.1em;margin:10px 0 8px}
+.tl-body h3{font-size:clamp(19px,2.2vw,24px);margin:0 0 16px;line-height:1.5}
+.tl-body h3 .hl{display:block}
+.tl-note{font-size:12.5px;color:var(--sub);margin:10px 0 0}
+.av{flex:none;width:40px;height:40px}
+.msg{display:flex;align-items:flex-end;gap:10px;margin-bottom:12px}
+.msg.r{flex-direction:row-reverse}
+.bub2{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 16px;font-size:15px;line-height:1.6;box-shadow:0 6px 18px rgba(15,27,61,.06);max-width:520px}
+.msg.r .bub2{border-radius:16px 16px 4px 16px;background:#f4f7ff;border-color:#d8e2ff}
+.msg.me .bub2{background:var(--navy);color:#fff;border:none}
+.msg.me .bub2 b{color:var(--accent)}
+.bub2.big{font-size:17px;padding:16px 20px}
+.chat{margin-top:18px;background:var(--bg);border-radius:18px;padding:18px}
+.case3 .cs-kpis{margin:0}
+.case3 .cs-vs{margin-top:0}
+.case3 .cs-flip{margin-top:0}
+.case3 .cs-card{min-height:0}
+.case3 .cs-card b{font-size:17px}
+.case-bars{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.msg.rv{transition-duration:.5s}
+@media(max-width:600px){
+  .tl::before{left:15px}
+  .tl-step{grid-template-columns:32px 1fr;gap:12px;padding-bottom:40px}
+  .tl-dot{width:32px;height:32px;font-size:12px;box-shadow:0 0 0 4px #fff}
+  .tl-label{margin-top:5px}
+  .bub2{font-size:14px;padding:10px 13px}
+  .bub2.big{font-size:15px;padding:13px 15px}
+  .av{width:32px;height:32px}
+  .chat{padding:12px}
+  .case-bars{padding:14px}
+  .case3 .cs-card{padding:18px 56px 18px 18px}
+}
+/* quality v3 */
+.case3 .quality{margin-top:14px;grid-template-columns:1fr;gap:16px}
+.case3 .quality h3{font-size:19px}
+.case3 .deliv2{margin-top:0}
+.case3 .promise{margin-top:0;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:860px){.case3 .promise{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.case3 .promise{grid-template-columns:1fr 1fr}}
+.qstep{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub);margin:4px 0 12px}
+.qstep span{display:inline-block;background:var(--brand);color:#fff;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px}
+.qstep.rec span{background:#e0475b}
+.qstep.rec span::before{content:"● ";animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.qstep:not(:first-child){margin-top:16px}
+/* hero: after first play, keep final state (fixes blank hero when returning to Home) */
+.hero.played .h-anim .l1,.hero.played .h-anim .l2,.hero.played .h-anim .l3,.hero.played .h-in,.hero.played svg,.hero.played .hb0{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+.hero.played .strike2{animation:none!important;color:#8796bd}
+.hero.played .strike2::after,.hero.played .h-anim .l3 em::after{animation:none!important;transform:scaleX(1)!important}
+@media(max-width:420px){.tgt span:last-child{display:none}}
+@media(max-width:375px){.tgt span:nth-last-child(2){display:none}}
+.tgt{display:flex;flex-wrap:wrap;gap:8px;max-width:520px;margin:0 0 28px}
+.tgt span{font-size:13px;font-weight:700;color:#dfe6ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;line-height:1.4}
+@media(max-width:600px){.tgt{gap:6px;margin-bottom:22px}.tgt span{font-size:11.5px;padding:3px 9px}}
+.flow li.now::before{background:var(--red)}
+.flow li.now b{color:var(--red)}
+.ifreq{display:inline-block;font-size:11.5px;font-weight:800;color:#9a5b00;background:#fff8e6;border:1px solid #f5d48a;border-radius:999px;padding:2px 10px;margin-bottom:4px}
+@media(min-width:860px){.flow{padding-top:30px}.flow::before{top:69px!important}.flow li .ifreq{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap}}
+.tagm,.tagp{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;margin-right:8px;letter-spacing:0}
+.tagm{background:var(--brand);color:#fff}.tagp{background:var(--accent);color:#2b1d00}
+.due{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+@media(max-width:600px){.due{grid-template-columns:1fr 1fr 1fr;gap:8px}}
+.due-c{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center}
+.due-ico{width:50px;height:50px;border-radius:14px;background:#eef2ff;color:var(--brand);display:grid;place-items:center;margin:0 auto 10px}
+.due-c small{display:block;color:var(--sub);font-size:13px;font-weight:700}
+.due-c b{display:block;font-size:22px;font-weight:800;margin-top:2px}
+.due-c.rush{border:2px solid var(--accent);background:linear-gradient(180deg,#fff8e6,#fff)}
+.due-c.rush .due-ico{background:#fff1cc;color:#c98a00}
+.due-tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--accent);color:#2b1d00;font-size:11.5px;font-weight:800;padding:2px 10px;border-radius:999px;white-space:nowrap}
+@media(max-width:600px){.due-c{padding:16px 8px}.due-c b{font-size:16px}.due-c small{font-size:11px}.due-ico{width:40px;height:40px}}
+.due-lim{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#9a5b00;margin-top:4px}
+.tsel button.off{opacity:.4;cursor:not-allowed}
+/* plans3 */
+.plans3{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px;max-width:820px;margin-left:auto;margin-right:auto}
+@media(max-width:700px){.plans3{grid-template-columns:1fr}}
+.p3{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:30px 26px 26px;text-align:center}
+.p3.main{border:2px solid var(--brand);box-shadow:0 14px 34px rgba(47,91,234,.14)}
+.p3-tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#2b1d00;font-size:12px;font-weight:800;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.p3-tag.blue{background:var(--brand);color:#fff}
+.p3 h3{margin:4px 0 6px;font-size:19px}
+.p3-price{font-size:42px;font-weight:800;line-height:1.15}
+.p3-price small{font-size:17px}
+.p3-sub{color:var(--sub);font-size:14px;margin:4px 0 14px}
+.p3 ul{list-style:none;padding:0;margin:0 0 20px;text-align:left;display:grid;gap:8px}
+.p3 li{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.p3 li svg{color:var(--brand);flex:none}
+.p3 .btn{width:100%;justify-content:center}
+.nda{display:flex;gap:12px;align-items:flex-start;margin-top:14px;background:#fff;border:1.5px solid #b9cbff;border-radius:14px;padding:14px 16px;font-size:14px;color:var(--sub)}
+.nda svg{color:var(--brand);flex:none;margin-top:2px}
+.nda b{display:block;color:var(--ink);font-size:15px}
+.qnote{font-size:12px;color:#9fb0d8;margin-top:10px}
+/* hero interview illustration */
+.hv .hv-b1,.hv .hv-b2,.hv .hv-b3{opacity:0;transform-box:fill-box;transform-origin:bottom center;animation:hvpop .5s cubic-bezier(.3,1.5,.6,1) forwards}
+.hv .hv-b1{animation-delay:1.3s}.hv .hv-b2{animation-delay:2.1s}.hv .hv-b3{animation-delay:2.8s}
+@keyframes hvpop{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+.hv .hv-dot{animation:blink 1.2s infinite}
+.hv .hv-tap{transform-box:fill-box;transform-origin:center;animation:tap 2.4s ease-out 2.4s infinite;opacity:0}
+@keyframes tap{0%{opacity:.9;transform:scale(.5)}60%,100%{opacity:0;transform:scale(1.8)}}
+.hero.played .hv .hv-b1,.hero.played .hv .hv-b2,.hero.played .hv .hv-b3{animation:none!important;opacity:1!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.hv *{animation:none!important;opacity:1!important;transform:none!important}}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}
+.flinks a{color:var(--sub);text-decoration:none;font-size:13px}
+.flinks a:hover{color:var(--brand);text-decoration:underline}
+.legal{font-size:14px;line-height:1.8;color:var(--ink)}
+.legal h4{margin:18px 0 4px;font-size:15px}
+.legal p{margin:0 0 8px;color:#3a4252}
+.lg-date{color:var(--sub)!important;font-size:12.5px;margin-top:16px!important}
+.lg-t{width:100%;border-collapse:collapse;font-size:14px}
+.lg-t th{text-align:left;white-space:nowrap;vertical-align:top;padding:10px 14px 10px 0;color:var(--sub);font-weight:700;width:130px}
+.lg-t td{padding:10px 0;border-top:1px solid var(--line)}
+.lg-t th{border-top:1px solid var(--line)}
+@media(max-width:600px){.lg-t th{width:96px;font-size:12.5px}.lg-t td{font-size:13px}}
+.hv .hv-b4{opacity:0;transform-box:fill-box;transform-origin:bottom center;animation:hvpop .5s cubic-bezier(.3,1.5,.6,1) 2.5s forwards}
+.hv .hv-b2{animation-delay:1.9s!important}.hv .hv-b3{animation-delay:3s!important}
+.hv .td{animation:typing 1.2s ease-in-out infinite}
+.hv .t2{animation-delay:.2s}.hv .t3{animation-delay:.4s}
+@keyframes typing{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+.hv .td{transform-box:fill-box}
+.hero.played .hv .hv-b4{animation:none!important;opacity:1!important;transform:none!important}
+.ctx{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.7;margin:6px 0 16px;max-width:460px;color:#3a4252}
+.ctx span{flex:none;background:var(--navy);color:#fff;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;margin-top:2px}
+.ctx-note{font-size:12.5px;color:var(--sub);margin:-4px 0 0}
+.flow3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
+.flow3 div{background:#fff;border:1px solid #b9cbff;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700}
+.flow3 b{color:var(--brand);margin-right:4px}
+.flow3 i{font-style:normal;color:#9fb3f5;font-weight:800}
+/* ===== modal ===== */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal-bg{position:absolute;inset:0;background:rgba(15,27,61,.55);backdrop-filter:blur(3px);animation:fadein .2s ease}
+.modal-panel{position:relative;background:#fff;border-radius:20px;width:100%;max-width:920px;max-height:calc(100vh - 48px);display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3);animation:mup .3s cubic-bezier(.2,1,.3,1)}
+@keyframes mup{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:19px}
+.modal-x{width:38px;height:38px;border-radius:50%;border:none;background:var(--bg);font-size:22px;cursor:pointer;line-height:1;color:var(--ink)}
+.modal-x:hover{background:#e6e9f0}
+.modal-body{padding:22px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-body>*:first-child{margin-top:0!important}
+.modal-body .case-sec{padding:18px 0 0!important}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--line);text-align:center}
+body.lock{overflow:hidden}
+body.lock .float{display:none}
+@media(max-width:600px){
+  .modal{padding:0;align-items:flex-end}
+  .modal-panel{border-radius:20px 20px 0 0;max-height:92vh;animation:sheet .32s cubic-bezier(.2,1,.3,1)}
+  @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+  .modal-body{padding:16px}
+  .modal-foot .btn{width:100%;justify-content:center}
+}
+/* ===== mobile ===== */
+.hero .wrap>div{min-width:0}
+@media(max-width:600px){
+  .wrap{padding:0 18px}
+  section{padding:52px 0}
+  h2{font-size:22px;line-height:1.5}
+  .lead{font-size:15px}
+  .hero .wrap{grid-template-columns:minmax(0,1fr);padding-top:32px;padding-bottom:44px;gap:24px}
+  .hero h1{font-size:calc((100vw - 36px)/16.6);line-height:1.5}
+  .hero .pre{font-size:11.5px;padding:4px 12px}
+  .hero p{font-size:15px;margin-bottom:22px}
+  .hero .btn{width:100%;justify-content:center;flex-wrap:wrap;gap:2px 8px}
+  .hero .sub{gap:6px 14px;font-size:12.5px}
+  .btn{padding:14px 20px;font-size:15px}
+  .phead{padding:30px 0 26px}
+  .phead h1{font-size:26px}
+  .phead p{font-size:14px}
+  .phead + section{padding-top:32px}
+  .quote{font-size:14px;padding:12px 14px}
+  .row{grid-template-columns:72px 1fr;font-size:14px}
+  .col{padding:20px}
+  .band{padding:40px 18px}
+  .band h2{font-size:21px}
+  .card svg{max-height:120px}
+  .fx{font-size:24px;gap:8px}
+  .fx-l{font-size:12px}
+  .formula{padding:20px 16px}
+  .calc{padding:18px 16px}
+  .calc-total{flex-wrap:wrap;justify-content:space-between}
+  .calc-total b{font-size:28px}
+  .trial{padding:22px 18px}
+  .trial h3{font-size:20px}
+  .trial-price{font-size:38px}
+  .trial .btn{width:100%;justify-content:center}
+  .cs-hero h2{font-size:24px}
+  .cs-card{padding:20px 60px 20px 20px;min-height:0}
+  .cs-card b{font-size:16px}
+  .cs-x{width:34px;height:34px;right:14px;top:14px}
+  .cs-vs{padding:20px;gap:14px}
+  .vs-num{font-size:40px}
+  .res{display:grid;grid-template-columns:48px 1fr;text-align:left;align-items:center;column-gap:14px;padding:14px 16px}
+  .res-ico{grid-row:span 2;margin:0;width:48px;height:48px}
+  .kpi{padding:14px 16px}
+  .kpi b{font-size:24px}
+  .quality{padding:22px 18px}
+  .quality h3{font-size:19px}
+  .dv{padding:18px}
+  .pr2{padding:14px 16px 18px}
+  form{padding:18px 14px}
+  .explore{gap:10px}
+  .exp{padding:18px}
+  footer{padding:28px 0 100px}
+}
+@media(max-width:360px){
+  .tabs a{padding:6px 5px;font-size:12px}
+  .tabs a.btn{padding:6px 8px;font-size:12px}
+}
+/* ===== 登録学生（データベースと連動） ===== */
+.sp-live{background:linear-gradient(180deg,#fff 0%,#f3f6ff 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sp-badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--ok);background:#e9f7ef;border:1px solid #bfe6cf;border-radius:99px;padding:3px 11px;margin-left:10px;vertical-align:middle;letter-spacing:.02em}
+.sp-badge i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(26,155,92,.6);animation:spPulse 1.8s infinite}
+@keyframes spPulse{0%{box-shadow:0 0 0 0 rgba(26,155,92,.55)}70%{box-shadow:0 0 0 9px rgba(26,155,92,0)}100%{box-shadow:0 0 0 0 rgba(26,155,92,0)}}
+.sp-asof{font-size:12.5px;color:var(--sub);margin:6px 0 18px}
+.sp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 26px}
+@media(max-width:820px){.sp-kpis{grid-template-columns:1fr 1fr}}
+.sp-kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 6px 18px rgba(15,27,61,.06)}
+.sp-kpi small{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+.sp-kpi b{display:block;font-size:clamp(24px,3.4vw,34px);line-height:1.25;color:var(--navy);margin:4px 0;font-variant-numeric:tabular-nums}
+.sp-kpi em{font-style:normal;font-size:12px;color:#8a93a6}
+.sp-segs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+@media(max-width:520px){.sp-segs{grid-template-columns:1fr 1fr}}
+.sp-seg{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:transform .2s,box-shadow .2s}
+.sp-seg:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,27,61,.08)}
+.sp-seg .n{flex:none;min-width:56px;color:var(--brand);font-size:13px;font-weight:700}
+.sp-seg .n b{font-size:28px;font-variant-numeric:tabular-nums}
+.sp-seg .n span{font-size:11px;color:#8a93a6;border:1px dashed #c4cde6;border-radius:6px;padding:2px 6px;font-weight:700}
+.sp-seg .t b{display:block;font-size:14px;color:var(--ink);line-height:1.4}
+.sp-seg .t small{display:block;font-size:11.5px;color:#8a93a6;line-height:1.4}
+@media(max-width:520px){.sp-seg{flex-direction:column;align-items:flex-start;gap:2px}}
+.sp-more{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp-more small{color:var(--sub);font-size:12.5px}
+.sp-h{font-size:clamp(20px,2.6vw,26px);margin:44px 0 4px}
+.sp-sub{color:var(--sub);font-size:14px;margin:0 0 16px}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.sp-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.sp-card h3{font-size:14.5px;margin:0 0 12px}
+.sp-bars{display:flex;flex-direction:column;gap:8px}
+.sp-bar{display:grid;grid-template-columns:minmax(96px,36%) 1fr 84px;gap:10px;align-items:center;font-size:13px}
+.sp-bar .tr{height:12px;background:#eef2ff;border-radius:99px;overflow:hidden}
+.sp-bar .fi{height:100%;width:0;background:linear-gradient(90deg,#2f5bea,#6b4ff0);border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sp-bars.in .fi{width:var(--w)}
+.sp-bar .v{text-align:right;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sp-bar .v b{color:var(--navy);font-size:14px}
+.sp-bar .v small{margin-left:5px;color:#8a93a6}
+.sp-bar.few .fi{background:#c4cde6}
+.sp-bar.few .v{font-size:12px;color:#8a93a6}
+.sp-foot{font-size:11px;color:#8a93a6;margin-top:4px}
+.sp-wait{font-size:13px;color:#8a93a6;background:var(--bg);border-radius:10px;padding:14px;margin:0}
+.sp-tags{display:flex;flex-wrap:wrap;gap:8px}
+.sp-tag{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px}
+.sp-tag b{background:#eef2ff;color:var(--brand);border-radius:99px;padding:0 7px;font-size:12px}
+.sp-big{font-size:48px;font-weight:800;color:var(--navy);line-height:1.1}
+.sp-big small{font-size:20px}
+.sp-privacy{margin-top:40px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:16px 18px}
+.sp-privacy h3{margin:0 0 6px;font-size:14.5px}
+.sp-privacy ul{margin:0;padding-left:18px;font-size:13px;color:var(--sub)}
+.sp-skel{height:84px;border-radius:16px;background:linear-gradient(90deg,#eef1f6 25%,#f6f8fb 50%,#eef1f6 75%);background-size:200% 100%;animation:spSk 1.2s infinite}
+@keyframes spSk{to{background-position:-200% 0}}
+.sp-err{font-size:13.5px;color:var(--sub);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:16px}
+.sp-kpi em{display:block;line-height:1.5}
+@media(max-width:640px){.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start;gap:2px}.tabs::-webkit-scrollbar{display:none}.tabs a{white-space:nowrap;flex:none;padding:6px 7px;font-size:12.5px}.tabs a.btn{padding:7px 10px;font-size:12.5px;margin-left:auto}.tabs a[data-p="home"]{display:none}}
+@media(prefers-reduced-motion:reduce){.sp-badge i,.sp-skel{animation:none}.sp-bar .fi{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="#/" style="text-decoration:none;color:inherit">学生の声<span>リサーチ</span></a>
+  <div class="tabs">
+    <a href="#/" data-p="home">ホーム</a>
+    <a href="#/case" data-p="case">実績</a>
+    <a href="#/students" data-p="students">登録学生</a>
+    <a href="#/quality" data-p="quality">品質保証</a>
+    <a href="#/price" data-p="price">料金・納期</a>
+    <a href="#/contact" data-p="contact" class="btn">無料相談</a>
+  </div>
+</div></nav>
+<main class="page" data-page="home">
+<!-- HERO -->
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="pre h-in d0">学生向けサービスを作る企業のための、大学生インタビュー代行</span>
+    <h1 class="h-anim"><span class="nw l1">作ってから</span><br><span class="nw l2"><span class="strike2">「誰も欲しくなかった」</span>と知るか。</span><br><span class="nw l3"><em>作る前に、知るか。</em></span></h1>
+    <div class="tgt h-in d4"><span>起業・新規事業</span><span>学生向けアプリ</span><span>採用・インターン</span><span>大学周辺のお店</span><span>なぜ選ばれない？</span><span>飲食店の新メニュー</span><span>留学生向け</span></div>
+    <a class="btn h-in d5 h-cta" href="#/contact">無料で相談する <small>（30分Zoom）</small></a>
+    <div class="sub h-in d6"><span><b>✓</b> 相談無料</span><span><b>✓</b> 1対1で15分インタビュー</span><span><b>✓</b> 秘密保持あり</span></div>
+  </div>
+  <!-- hero illustration: interview in progress -->
+  <svg class="hv" viewBox="0 0 440 360" role="img" aria-label="大学生に1対1でインタビューしている様子">
+    <defs>
+      <linearGradient id="hvg" x1="0" x2="1"><stop offset="0" stop-color="#2f5bea"/><stop offset="1" stop-color="#6b4ff0"/></linearGradient>
+      <filter id="hvs" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".25"/></filter>
+    </defs>
+    <circle cx="230" cy="190" r="150" fill="#1d2c5e" opacity=".6"/>
+    <!-- REC badge -->
+    <g class="hv-rec" filter="url(#hvs)"><rect x="20" y="16" width="102" height="30" rx="15" fill="#fff"/>
+      <circle class="hv-dot" cx="38" cy="31" r="6" fill="#e0475b"/><text x="50" y="36" font-size="12" font-weight="800" fill="#141a26">REC</text><text x="82" y="36" font-size="12" font-weight="700" fill="#596275" class="hv-time">12:40</text></g>
+    <!-- student (left) -->
+    <g>
+      <rect x="62" y="186" width="92" height="96" rx="34" fill="#ffb020"/>
+      <circle cx="108" cy="152" r="30" fill="#f3c9a0"/>
+      <path d="M78 146c0-22 14-34 32-34s30 12 30 30c-10-8-22-10-34-8-10 2-20 6-28 12z" fill="#3a2a22"/>
+      <!-- phone in hand -->
+      <rect x="138" y="196" width="30" height="50" rx="6" fill="#141a26" transform="rotate(-12 153 221)"/>
+      <rect x="142" y="201" width="22" height="38" rx="3" fill="#eef2ff" transform="rotate(-12 153 221)"/>
+      <path d="M128 232c10 2 18 0 24-6" stroke="#f3c9a0" stroke-width="12" stroke-linecap="round" fill="none"/>
+    </g>
+    <!-- interviewer (right) -->
+    <g>
+      <rect x="290" y="186" width="96" height="96" rx="34" fill="#0b1430"/>
+      <rect x="290" y="186" width="96" height="96" rx="34" fill="none" stroke="#3b4a7a" stroke-width="2"/>
+      <circle cx="338" cy="152" r="30" fill="#ffd9a8"/>
+      <path d="M308 144c2-20 16-30 32-30 18 0 30 12 30 28-8-6-18-10-30-10-12 0-24 4-32 12z" fill="#141a26"/>
+      <!-- notebook -->
+      <rect x="276" y="214" width="40" height="50" rx="4" fill="#fff" transform="rotate(8 296 239)"/>
+      <path d="M284 226h22M284 234h22M284 242h14" stroke="#c4cde6" stroke-width="2.5" stroke-linecap="round" transform="rotate(8 296 239)"/>
+    </g>
+    <!-- table + laptop -->
+    <rect x="30" y="276" width="390" height="14" rx="7" fill="#c4cde6"/>
+    <g filter="url(#hvs)">
+      <rect x="168" y="196" width="112" height="74" rx="8" fill="#141a26"/>
+      <rect x="174" y="202" width="100" height="62" rx="4" fill="#fff"/>
+      <rect x="182" y="210" width="44" height="6" rx="3" fill="url(#hvg)"/>
+      <rect x="182" y="222" width="84" height="4" rx="2" fill="#d3dbf5"/><rect x="182" y="230" width="64" height="4" rx="2" fill="#d3dbf5"/>
+      <rect class="hv-cta" x="182" y="242" width="40" height="12" rx="6" fill="#ffb020"/>
+      <circle class="hv-tap" cx="214" cy="248" r="7" fill="none" stroke="#e0475b" stroke-width="2"/>
+      <path d="M156 270h136l-8 8H164z" fill="#2a3556"/>
+    </g>
+    <!-- bubbles -->
+    <g class="hv-b1" filter="url(#hvs)"><rect x="176" y="16" width="246" height="40" rx="14" fill="#fff"/>
+      <text x="192" y="41" font-size="13" font-weight="800" fill="#141a26">このサービス、使おうと思いますか？</text></g>
+    <g class="hv-b4" filter="url(#hvs)"><rect x="262" y="66" width="128" height="38" rx="14" fill="#fff"/><path d="M326 104l8 14 6-14z" fill="#fff"/>
+      <text x="282" y="90" font-size="13" font-weight="800" fill="#2346bf">なぜですか？</text></g>
+    <g class="hv-b2" filter="url(#hvs)"><rect x="52" y="64" width="112" height="42" rx="16" fill="url(#hvg)"/><path d="M96 106l4 14 10-14z" fill="#4a55ee"/>
+      <circle class="td t1" cx="86" cy="85" r="5" fill="#fff"/><circle class="td t2" cx="108" cy="85" r="5" fill="#fff"/><circle class="td t3" cx="130" cy="85" r="5" fill="#fff"/></g>
+    <g class="hv-b3">
+      <rect x="28" y="304" width="222" height="36" rx="10" fill="#fff8e6"/>
+      <text x="42" y="327" font-size="12" font-weight="800" fill="#9a5b00"><tspan class="w1">Why</tspan><tspan dx="6" class="w2">What</tspan><tspan dx="6" class="w3">When</tspan><tspan dx="6" class="w4">Where</tspan><tspan dx="6" class="w5">How</tspan></text>
+      <rect x="262" y="304" width="152" height="36" rx="10" fill="#f4f7ff"/><text x="276" y="327" font-size="12" font-weight="800" fill="#2346bf">1対1 · 15分 · 録音あり</text></g>
+  </svg>
+</div>
+  <a class="scroll-cue" href="#ch1" aria-label="下へ"><span></span></a>
+</header>
+
+<!-- CH1 PROBLEM -->
+<section id="ch1" class="story">
+  <div class="wrap split">
+    <div>
+      <div class="chap"><span>01</span>問題</div>
+      <h2 class="big">その学生向けサービス、<br>本当に学生は使いますか？</h2>
+    </div>
+    <svg class="probsvg fig" viewBox="0 0 540 400" role="img" aria-label="先に確かめる道と、確かめずに作る道の比較">
+      <defs><linearGradient id="blueArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5bea" stop-opacity=".16"/><stop offset="1" stop-color="#2f5bea" stop-opacity="0"/></linearGradient><filter id="sh1" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f1b3d" flood-opacity=".12"/></filter></defs>
+      <rect width="540" height="400" rx="20" fill="#fff" stroke="#e3e6ec"/>
+      <g stroke="#eef1f6"><path d="M70 80H500M70 140H500M70 200H500M70 260H500M70 320H500"/></g>
+      <g font-size="12" font-weight="700"><rect x="24" y="22" width="18" height="4" rx="2" fill="#2f5bea"/><text x="48" y="28" fill="#596275">先に確かめる</text><rect x="148" y="22" width="18" height="4" rx="2" fill="#e0475b"/><text x="172" y="28" fill="#596275">確かめずに作る</text></g>
+      <path d="M70 340H500" stroke="#c4cde6" stroke-width="2"/>
+      <g font-size="11.5" fill="#596275" text-anchor="middle"><path d="M70 336v8M175 336v8M490 336v8" stroke="#c4cde6" stroke-width="2"/><text x="70" y="362">0</text><text x="175" y="362">2週間</text><text x="490" y="362">6か月</text><text x="282" y="386" font-size="11" fill="#9aa3b5">時間 →</text></g>
+      <path class="pa" d="M90 210 C130 210 150 232 175 232 C250 232 300 120 480 96 L480 340 L90 340Z" fill="url(#blueArea)"/>
+      <path class="pd pd1" d="M90 210 C180 210 250 250 320 280 L480 300" fill="none" stroke="#e0475b" stroke-width="5" stroke-linecap="round"/>
+      <path class="pd pd2" d="M90 210 C130 210 150 232 175 232 C250 232 300 120 480 96" fill="none" stroke="#2f5bea" stroke-width="5" stroke-linecap="round"/>
+      <g filter="url(#sh1)"><rect x="34" y="192" width="76" height="36" rx="18" fill="#141a26"/></g><text x="72" y="215" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">アイデア</text>
+      <g class="pb b2"><circle cx="480" cy="300" r="7" fill="#e0475b"/><g filter="url(#sh1)"><rect x="350" y="252" width="140" height="34" rx="10" fill="#fff7f8" stroke="#f2c3ca"/></g><circle cx="370" cy="269" r="9" fill="#e0475b"/><path d="M366 265l8 8M374 265l-8 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><text x="386" y="274" font-size="12.5" font-weight="800" fill="#b3263a">誰も買わない</text></g>
+      <g class="pb b1"><circle cx="175" cy="232" r="17" fill="#2f5bea" stroke="#fff" stroke-width="4"/><g transform="translate(166 223)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="3"/><circle cx="13" cy="6" r="2.5"/><path d="M1 16c0-3 2.5-5 5-5s5 2 5 5M11 16c0-2 1.5-4 3.5-4"/></g><g filter="url(#sh1)"><rect x="123" y="168" width="104" height="28" rx="8" fill="#fff" stroke="#b9cbff"/></g><text x="175" y="187" font-size="12" font-weight="800" fill="#2346bf" text-anchor="middle">学生インタビュー</text></g>
+      <g class="pb b3"><circle cx="480" cy="96" r="7" fill="#2f5bea"/><g filter="url(#sh1)"><rect x="300" y="44" width="190" height="34" rx="10" fill="#f4f7ff" stroke="#b9cbff"/></g><circle cx="320" cy="61" r="9" fill="#1a9b5c"/><path d="M315.5 61l3 3 6-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><text x="336" y="66" font-size="12.5" font-weight="800" fill="#2346bf">刺さる形に修正して開発</text></g>
+    </svg>
+  </div>
+  <div class="bridge rv"><p>では、確かめないまま作ると、何を失うのか。</p><i></i></div>
+</section>
+
+<!-- CH2 STAKES -->
+<section class="story alt">
+  <div class="wrap split">
+    <div>
+      <div class="chap"><span>02</span>代償</div>
+      <h2 class="big">いちばん高くつくのは、<br>誰も欲しがらないものを<br>作ること。</h2>
+    </div>
+    <svg class="costfig fig" viewBox="0 0 540 380" role="img" aria-label="確かめずに作る場合と先に確かめる場合の、時間とお金の比較">
+      <defs><filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f1b3d" flood-opacity=".12"/></filter></defs>
+      <rect width="540" height="380" rx="20" fill="#fff" stroke="#e3e6ec"/>
+      <g font-size="12" font-weight="700"><rect x="24" y="22" width="14" height="14" rx="3" fill="#e0475b"/><text x="44" y="34" fill="#596275">確かめずに作る</text><rect x="160" y="22" width="14" height="14" rx="3" fill="#2f5bea"/><text x="180" y="34" fill="#596275">先に確かめる</text></g>
+      <g font-size="14" font-weight="800" fill="#141a26"><text x="28" y="92">時間</text><text x="28" y="212">お金</text><text x="28" y="320">外れたら</text></g>
+      <g>
+        <rect x="28" y="104" width="484" height="22" rx="6" fill="#f6f7fa"/><rect class="cb" x="28" y="104" width="470" height="22" rx="6" fill="#e0475b" style="--d:.1s"/><text class="cl" x="40" y="120" font-size="12" font-weight="800" fill="#fff" style="--d:.9s">数か月</text>
+        <rect x="28" y="132" width="484" height="22" rx="6" fill="#f6f7fa"/><rect class="cb" x="28" y="132" width="70" height="22" rx="6" fill="#2f5bea" style="--d:.3s"/><text class="cl" x="108" y="148" font-size="12" font-weight="800" fill="#2f5bea" style="--d:1s">1〜2週間</text>
+        <rect x="28" y="224" width="484" height="22" rx="6" fill="#f6f7fa"/><rect class="cb" x="28" y="224" width="470" height="22" rx="6" fill="#e0475b" style="--d:.5s"/><text class="cl" x="40" y="240" font-size="12" font-weight="800" fill="#fff" style="--d:1.2s">開発費・広告費が丸ごと</text>
+        <rect x="28" y="252" width="484" height="22" rx="6" fill="#f6f7fa"/><rect class="cb" x="28" y="252" width="44" height="22" rx="6" fill="#2f5bea" style="--d:.7s"/><text class="cl" x="82" y="268" font-size="12" font-weight="800" fill="#2f5bea" style="--d:1.3s">35,000円〜（10人）</text>
+      </g>
+      <g class="cl" style="--d:1.5s">
+        <g filter="url(#sh2)"><rect x="28" y="332" width="234" height="32" rx="9" fill="#fff7f8" stroke="#f2c3ca"/></g><text x="145" y="353" font-size="12.5" font-weight="800" fill="#b3263a" text-anchor="middle">一からやり直し</text>
+        <g filter="url(#sh2)"><rect x="278" y="332" width="234" height="32" rx="9" fill="#f4f7ff" stroke="#b9cbff"/></g><text x="395" y="353" font-size="12.5" font-weight="800" fill="#2346bf" text-anchor="middle">作る前に方向転換</text>
+      </g>
+    </svg>
+  </div>
+  <div class="bridge rv"><p>だから、作る前に「測る」。その仕事を、まるごと引き受けます。</p><i></i></div>
+</section>
+
+<!-- CH3 SOLUTION -->
+<section class="story">
+  <div class="wrap split">
+    <div>
+      <div class="chap"><span>03</span>解決策</div>
+      <h2 class="big">御社の思いから、<br>次の一手まで伴走します。</h2>
+    </div>
+    <svg class="cycle" viewBox="0 -16 360 346" role="img" aria-label="御社の思いをヒアリング、学生ユーザーの声を集める、次の一手をともに考える">
+<circle class="cyc-ring" cx="180" cy="160" r="105" fill="none" stroke="#9fb3f5" stroke-width="3" stroke-dasharray="8 10"/>
+<path d="M-8 -7 L8 0 L-8 7Z" fill="#2f5bea" transform="translate(270.9 107.5) rotate(60)"/>
+<path d="M-8 -7 L8 0 L-8 7Z" fill="#2f5bea" transform="translate(180.0 265.0) rotate(180)"/>
+<path d="M-8 -7 L8 0 L-8 7Z" fill="#2f5bea" transform="translate(89.1 107.5) rotate(300)"/>
+<rect x="134" y="145" width="92" height="30" rx="15" fill="#ffb020"/><text x="180" y="165" font-size="14" font-weight="800" text-anchor="middle" fill="#2b1d00">すべて代行</text>
+<g><circle class="cyc-pulse p0" cx="180.0" cy="55.0" r="52" fill="none" stroke="#2f5bea" stroke-width="3"/><circle cx="180.0" cy="55.0" r="52" fill="#2f5bea"/><text x="180.0" y="47.0" font-size="10.5" text-anchor="middle" fill="#dfe6ff">御社の思いを</text><text x="180.0" y="66.0" font-size="14.5" font-weight="800" text-anchor="middle" fill="#fff">ヒアリング</text></g>
+<g><circle class="cyc-pulse p1" cx="270.9" cy="212.5" r="52" fill="none" stroke="#2f5bea" stroke-width="3"/><circle cx="270.9" cy="212.5" r="52" fill="#2f5bea"/><text x="270.9" y="204.5" font-size="10.5" text-anchor="middle" fill="#dfe6ff">学生ユーザーの</text><text x="270.9" y="223.5" font-size="14.5" font-weight="800" text-anchor="middle" fill="#fff">声を集める</text></g>
+<g><circle class="cyc-pulse p2" cx="89.1" cy="212.5" r="52" fill="none" stroke="#2f5bea" stroke-width="3"/><circle cx="89.1" cy="212.5" r="52" fill="#2f5bea"/><text x="89.1" y="204.5" font-size="10.5" text-anchor="middle" fill="#dfe6ff">次の一手を</text><text x="89.1" y="223.5" font-size="14.5" font-weight="800" text-anchor="middle" fill="#fff">ともに考える</text></g>
+</svg>
+  </div>
+  <div class="bridge rv"><p>本当に、作る前に分かるのか。<br>運営者自身のアイデアで、実際に試しました。</p><i></i></div>
+</section>
+
+<!-- CH4 PROOF -->
+<section class="story alt">
+  <div class="wrap split">
+    <div>
+      <div class="chap"><span>04</span>実績</div>
+      <div class="ctx rv"><span>例</span>運営者が「訪日観光客向けの翻訳サービス」を作ろうとしたとき、作る前に観光客21組へ聞き取りをしました。</div>
+      <h2 class="big">仮説は、外れていた。<br><em class="hl">でも、作る前に分かった。</em></h2>
+      <p class="ctx-note">※観光客への聞き取りの例です。ご依頼時は大学生に聞きます。</p>
+      <p class="more-link left"><a href="#/case" data-modal="case">調査データを見る →</a></p>
+    </div>
+    <svg class="prooffig fig" viewBox="0 0 540 400" role="img" aria-label="訪日観光客21組の調査：言葉に困った5組、日本独自のルールに困った9組">
+      <defs><filter id="sh4" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f1b3d" flood-opacity=".12"/></filter><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#2f5bea"/><stop offset="1" stop-color="#6b4ff0"/></linearGradient></defs>
+      <rect width="540" height="400" rx="20" fill="#fff" stroke="#e3e6ec"/>
+      <text x="28" y="40" font-size="12" font-weight="700" fill="#596275">運営者の自主調査｜京都駅・三条｜観光客21組に聞き取り</text>
+      <g class="pv1"><g filter="url(#sh4)"><rect x="28" y="60" width="230" height="74" rx="14" fill="#fff7f8" stroke="#f2c3ca"/></g>
+        <text x="46" y="86" font-size="11" font-weight="800" fill="#b3263a">調査前の仮説</text><text x="46" y="114" font-size="15" font-weight="800" fill="#8a5560">「言葉」に困っている</text>
+        <path class="strk" d="M44 109H226" stroke="#e0475b" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="pv2"><path d="M266 97h26" stroke="#9fb3f5" stroke-width="3" stroke-linecap="round"/><path d="M288 90l8 7-8 7" fill="none" stroke="#9fb3f5" stroke-width="3" stroke-linecap="round"/>
+        <g filter="url(#sh4)"><rect x="302" y="60" width="210" height="74" rx="14" fill="#f4f7ff" stroke="#2f5bea" stroke-width="2"/></g>
+        <text x="320" y="86" font-size="11" font-weight="800" fill="#2346bf">現場で分かったこと</text><text x="320" y="114" font-size="15" font-weight="800" fill="#141a26">「日本独自のルール」</text></g>
+      <text x="28" y="186" font-size="13" font-weight="800" fill="#141a26">困りごとの数（21組中）</text>
+      <text x="28" y="226" font-size="13" font-weight="700" fill="#596275">言葉</text>
+      <rect x="120" y="210" width="330" height="24" rx="7" fill="#f6f7fa"/><rect class="pbar" x="120" y="210" width="110" height="24" rx="7" fill="#c4cde6" style="--d:.9s"/>
+      <text class="pnum" x="464" y="229" font-size="22" font-weight="800" fill="#9aa3b5" style="--d:1.4s">5</text>
+      <text x="28" y="276" font-size="13" font-weight="700" fill="#141a26">日本独自の<tspan x="28" dy="16">ルール</tspan></text>
+      <rect x="120" y="262" width="330" height="24" rx="7" fill="#f6f7fa"/><rect class="pbar" x="120" y="262" width="198" height="24" rx="7" fill="url(#pg)" style="--d:1.1s"/>
+      <text class="pnum" x="464" y="281" font-size="22" font-weight="800" fill="#2f5bea" style="--d:1.6s">9</text>
+      <g class="pres"><g filter="url(#sh4)"><rect x="28" y="326" width="484" height="46" rx="12" fill="#141a26"/></g>
+        <circle cx="56" cy="349" r="11" fill="#1a9b5c"/><path d="M50.5 349l3.5 3.5 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <text x="78" y="354" font-size="14" font-weight="800" fill="#fff">翻訳アプリを作る前に、方向転換できた</text></g>
+    </svg>
+  </div>
+  <div class="bridge rv"><p>あなたの事業でも、同じことができます。届くのは、この2つ。</p><i></i></div>
+</section>
+
+<!-- CH5 DELIVERABLES -->
+<section class="story">
+  <div class="wrap split">
+    <div>
+      <div class="chap"><span>05</span>納品物</div>
+      <h2 class="big">15分のインタビューと、<br>最後にアンケート。</h2>
+      <p class="more-link left"><a href="#/quality" data-modal="deliv">納品物の見本を見る →</a></p>
+    </div>
+    <svg class="delfig fig" viewBox="0 0 540 400" role="img" aria-label="納品物：アンケート回答リストと、生の声のまとめ">
+      <defs><filter id="sh5" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f1b3d" flood-opacity=".12"/></filter></defs>
+      <rect width="540" height="400" rx="20" fill="#f6f7fa"/>
+      <!-- doc 1 -->
+      <g class="dc d1"><g filter="url(#sh5)"><rect x="34" y="50" width="226" height="300" rx="14" fill="#fff"/></g>
+        <rect x="34" y="50" width="226" height="44" rx="14" fill="#eef2ff"/><rect x="34" y="80" width="226" height="14" fill="#eef2ff"/>
+        <g transform="translate(52 62)" fill="none" stroke="#2f5bea" stroke-width="2"><rect width="20" height="18" rx="3"/><path d="M0 6h20M0 12h20M7 0v18"/></g>
+        <text x="80" y="77" font-size="12" font-weight="800" fill="#141a26">アンケート集計</text><rect x="206" y="64" width="44" height="18" rx="9" fill="#2f5bea"/><text x="228" y="77" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">数字</text>
+        <g font-size="11" fill="#596275"><text x="52" y="122">No</text><text x="86" y="122">使いたい？</text><text x="180" y="122">いくら？</text></g>
+        <path d="M52 132H242" stroke="#e3e6ec"/>
+        <g class="rw r1"><text x="56" y="156" font-size="11" fill="#596275">1</text><rect x="86" y="146" width="62" height="12" rx="6" fill="#2f5bea"/><text x="180" y="156" font-size="11" fill="#141a26">500円</text></g>
+        <g class="rw r2"><text x="56" y="184" font-size="11" fill="#596275">2</text><rect x="86" y="174" width="62" height="12" rx="6" fill="#9fb3f5"/><text x="180" y="184" font-size="11" fill="#141a26">300円</text></g>
+        <g class="rw r3"><text x="56" y="212" font-size="11" fill="#596275">3</text><rect x="86" y="202" width="62" height="12" rx="6" fill="#2f5bea"/><text x="180" y="212" font-size="11" fill="#141a26">800円</text></g>
+        <path d="M52 236H242" stroke="#e3e6ec"/>
+        <text x="52" y="262" font-size="11" font-weight="700" fill="#141a26">使いたい</text>
+        <rect x="52" y="272" width="190" height="12" rx="6" fill="#eef2ff"/><rect class="hb2" x="52" y="272" width="118" height="12" rx="6" fill="#2f5bea"/>
+        <text class="hbl" x="52" y="306" font-size="20" font-weight="800" fill="#2f5bea">62%</text>
+      </g>
+      <!-- plus -->
+      <circle cx="270" cy="200" r="16" fill="#141a26"/><path d="M263 200h14M270 193v14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- doc 2 -->
+      <g class="dc d2"><g filter="url(#sh5)"><rect x="280" y="50" width="226" height="300" rx="14" fill="#fff"/></g>
+        <rect x="280" y="50" width="226" height="44" rx="14" fill="#fff8e6"/><rect x="280" y="80" width="226" height="14" fill="#fff8e6"/>
+        <g transform="translate(298 62)" fill="none" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"><path d="M0 0h20v13H7l-7 5z"/></g>
+        <text x="328" y="77" font-size="13" font-weight="800" fill="#141a26">生の声レポート</text><rect x="444" y="64" width="44" height="18" rx="9" fill="#2f5bea"/><text x="466" y="77" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">本音</text>
+        <g class="bq q1"><rect x="298" y="114" width="186" height="40" rx="10" fill="#eef2ff"/><text x="310" y="139" font-size="11.5" fill="#141a26">友達が使ってるかで決める</text></g>
+        <g class="bq q2"><rect x="298" y="164" width="186" height="40" rx="10" fill="#fff8e6"/><text x="310" y="189" font-size="11.5" fill="#141a26">週1なら使いたいかも</text></g>
+        <g class="bq q3"><rect x="298" y="214" width="186" height="40" rx="10" fill="#e9f8f0"/><text x="310" y="239" font-size="11.5" fill="#141a26">学割ならすぐ試したい</text></g>
+        <path d="M298 274H488" stroke="#e3e6ec"/>
+        <text x="298" y="300" font-size="11.5" font-weight="700" fill="#596275">全員分を文書でお渡し</text>
+        <rect x="298" y="312" width="80" height="8" rx="4" fill="#e3e6ec"/><rect x="384" y="312" width="60" height="8" rx="4" fill="#e3e6ec"/>
+      </g>
+    </svg>
+  </div>
+  <div class="bridge rv"><p>その回答、誰が答えているのか。</p><i></i></div>
+</section>
+
+<!-- CH6 TRUST -->
+<section class="story alt">
+  <div class="wrap split">
+    <div>
+      <div class="chap"><span>06</span>信頼</div>
+      <h2 class="big">顔の見える回答者と、<br>6つの約束。</h2>
+      <p class="more-link left"><a href="#/quality" data-modal="promise">6つの約束を見る →</a></p>
+    </div>
+    <svg class="trustfig fig" viewBox="0 0 540 400" role="img" aria-label="回答者は同志社大学など京都の大学生。6つの約束">
+      <defs><filter id="sh6" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f1b3d" flood-opacity=".12"/></filter></defs>
+      <rect width="540" height="400" rx="20" fill="#0f1b3d"/>
+      <circle cx="470" cy="40" r="120" fill="#1d2c5e" opacity=".7"/>
+      <rect x="40" y="34" width="70" height="22" rx="11" fill="#ffb020"/><text x="75" y="49" font-size="11" font-weight="800" fill="#2b1d00" text-anchor="middle">回答者</text>
+      <text x="40" y="92" font-size="21" font-weight="800" fill="#fff">同志社大学など</text>
+      <text x="40" y="122" font-size="21" font-weight="800" fill="#fff">京都の大学生に、1対1で。</text>
+      <g class="stu">
+        <g class="s1"><circle cx="366" cy="128" r="18" fill="#ffd9a8"/><rect x="346" y="150" width="40" height="44" rx="15" fill="#2f5bea"/></g>
+        <g class="s2"><circle cx="414" cy="118" r="20" fill="#f3c9a0"/><rect x="392" y="142" width="44" height="52" rx="16" fill="#9fb3f5"/></g>
+        <g class="s3"><circle cx="464" cy="128" r="18" fill="#e8b88a"/><rect x="444" y="150" width="40" height="44" rx="15" fill="#ffb020"/></g>
+        <g class="ok"><circle cx="490" cy="104" r="12" fill="#1a9b5c"/><path d="M484.5 104l3.5 3.5 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      </g>
+      <path d="M40 202H500" stroke="rgba(255,255,255,.12)"/>
+      <g class="tc" style="--d:0.5s"><g filter="url(#sh6)"><rect x="40" y="226" width="148" height="62" rx="12" fill="#fff"/></g><circle cx="70" cy="257" r="17" fill="#eef2ff"/><path transform="translate(60 247) scale(.84)" d="M12 7.5a3.5 3.5 0 1 1 0 .01M5 21v-1.5A5.5 5.5 0 0 1 10.5 14h3a5.5 5.5 0 0 1 5.5 5.5V21" fill="none" stroke="#2f5bea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="96" y="262" font-size="12.5" font-weight="800" fill="#141a26">本人が1対1で聞く</text></g><g class="tc" style="--d:0.62s"><g filter="url(#sh6)"><rect x="200" y="226" width="148" height="62" rx="12" fill="#fff"/></g><circle cx="230" cy="257" r="17" fill="#eef2ff"/><path transform="translate(220 247) scale(.84)" d="M4 12l5 5L20 6" fill="none" stroke="#2f5bea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="256" y="262" font-size="12.5" font-weight="800" fill="#141a26">秘密を守る</text></g><g class="tc" style="--d:0.74s"><g filter="url(#sh6)"><rect x="360" y="226" width="148" height="62" rx="12" fill="#fff"/></g><circle cx="390" cy="257" r="17" fill="#eef2ff"/><path transform="translate(380 247) scale(.84)" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M9 9l3 4 3-4M12 13v5M9 14h6" fill="none" stroke="#2f5bea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="416" y="262" font-size="12.5" font-weight="800" fill="#141a26">謝礼を必ず</text></g><g class="tc" style="--d:0.86s"><g filter="url(#sh6)"><rect x="40" y="302" width="148" height="62" rx="12" fill="#fff"/></g><circle cx="70" cy="333" r="17" fill="#eef2ff"/><path transform="translate(60 323) scale(.84)" d="M3 20h18M7 16V10M12 16V5M17 16v-4" fill="none" stroke="#2f5bea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="96" y="338" font-size="12.5" font-weight="800" fill="#141a26">結果を曲げない</text></g><g class="tc" style="--d:0.98s"><g filter="url(#sh6)"><rect x="200" y="302" width="148" height="62" rx="12" fill="#fff"/></g><circle cx="230" cy="333" r="17" fill="#eef2ff"/><path transform="translate(220 323) scale(.84)" d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" fill="none" stroke="#2f5bea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="256" y="338" font-size="12.5" font-weight="800" fill="#141a26">個人情報を守る</text></g><g class="tc" style="--d:1.1s"><g filter="url(#sh6)"><rect x="360" y="302" width="148" height="62" rx="12" fill="#fff"/></g><circle cx="390" cy="333" r="17" fill="#eef2ff"/><path transform="translate(380 323) scale(.84)" d="M3 6h18v12H3zM3 10h18" fill="none" stroke="#2f5bea" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="416" y="338" font-size="12.5" font-weight="800" fill="#141a26">納得して支払い</text></g>
+    </svg>
+  </div>
+  <div class="bridge rv"><p>まずは、小さく試してみませんか。</p><i></i></div>
+</section>
+
+<!-- CH7 PRICE -->
+<section class="story last">
+  <div class="wrap">
+    <div class="chap"><span>07</span>はじめ方</div>
+    <h2>はじめての方は、お試しプランから。</h2>
+    <div class="plans3">
+      <div class="p3 rv">
+        <span class="p3-tag">はじめての方に</span>
+        <h3>お試しプラン</h3>
+        <div class="p3-price">35,000<small>円</small></div>
+        <div class="p3-sub">大学生10人 × 15分インタビュー</div>
+        <ul><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><b>アンケート作成つき</b></li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>人数分の声ドキュメント</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>アンケート集計</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>次の一手のご提案</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>最短1週間で納品</li></ul>
+        <a class="btn" href="#/contact" data-plan="お試し">このプランで相談する</a>
+      </div>
+      <div class="p3 main rv">
+        <span class="p3-tag blue">おすすめ</span>
+        <h3>標準プラン</h3>
+        <div class="p3-price">60,000<small>円</small></div>
+        <div class="p3-sub">大学生20人 × 15分インタビュー</div>
+        <ul><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>人数分の声ドキュメント</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>アンケート集計</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>次の一手のご提案</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>最短2週間で納品</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>アンケート作成は＋5,000円</li></ul>
+        <a class="btn blue" href="#/contact" data-plan="標準">このプランで相談する</a>
+      </div>
+    </div>
+    <p class="note" style="text-align:center">21人以上は「人数 × 3,000円」でお受けします。アンケート作成は＋5,000円のオプションです。</p>
+    <p class="more-link"><a href="#/price" data-modal="calc">金額と納期を見積もる →</a></p>
+  </div>
+</section>
+
+<!-- LIVE：登録学生（データベースと連動） -->
+<section id="live" class="sp-live">
+  <div class="wrap">
+    <div class="kicker">LIVE DATA<span class="sp-badge"><i></i>リアルタイム</span></div>
+    <h2>いま、話を聞ける学生</h2>
+    <p class="lead">登録している大学生のデータベースと連動しています。条件に合う学生に、15分のインタビューとアンケートをお願いできます。</p>
+    <div class="sp-asof" data-sp="asof"></div>
+    <div class="sp-kpis" data-sp="kpis"><div class="sp-skel"></div><div class="sp-skel"></div><div class="sp-skel"></div><div class="sp-skel"></div></div>
+    <div class="sp-segs" data-sp="segs-top"></div>
+    <div class="sp-more"><a class="btn" href="#/students">登録学生をくわしく見る →</a><small>学年・志望業界・お金の使い方・趣味まで</small></div>
+  </div>
+</section>
+
+<!-- WHO -->
+<section class="alt">
+  <div class="wrap">
+    <div class="kicker">FOR YOU</div>
+    <h2>こんな方におすすめです</h2>
+    <div class="grid3">
+      <div class="card rv">
+        <svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef2ff"/><rect x="70" y="40" width="150" height="90" rx="8" fill="#141a26"/><rect x="78" y="48" width="134" height="72" rx="4" fill="#fff"/><rect x="88" y="60" width="60" height="8" rx="4" fill="#2f5bea"/><rect x="88" y="76" width="100" height="6" rx="3" fill="#d3dbf5"/><rect x="88" y="88" width="80" height="6" rx="3" fill="#d3dbf5"/><path d="M60 130h170" stroke="#141a26" stroke-width="6" stroke-linecap="round"/><circle cx="252" cy="62" r="18" fill="#ffd9a8"/><rect x="234" y="84" width="36" height="46" rx="14" fill="#ffb020"/><g transform="translate(240 18)" fill="none" stroke="#ffb020" stroke-width="2.4" stroke-linecap="round"><path d="M12 4a7 7 0 0 0-4 12.7V20h8v-3.3A7 7 0 0 0 12 4z" fill="#fff8e6"/><path d="M9.5 23h5"/></g></svg>
+        <div class="body"><h3>学生向けサービスの起業家</h3><p>作る前に、学生が使うか確かめたい</p></div>
+      </div>
+      <div class="card rv">
+        <svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef2ff"/><rect x="40" y="30" width="240" height="100" rx="10" fill="#fff"/><path d="M60 110 L110 86 L150 96 L200 60 L260 48" stroke="#2f5bea" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="260" cy="48" r="7" fill="#ffb020"/><rect x="60" y="42" width="70" height="8" rx="4" fill="#d3dbf5"/></svg>
+        <div class="body"><h3>採用・インターンの担当者</h3><p>求人ページへの学生の本音がほしい</p></div>
+      </div>
+      <div class="card rv">
+        <svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef2ff"/><rect x="80" y="62" width="160" height="70" fill="#fff"/><path d="M70 62 L90 34 H230 L250 62 Z" fill="#2f5bea"/><path d="M70 62h180" stroke="#fff" stroke-width="0"/><g fill="#ffb020"><path d="M70 62 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0"/></g><rect x="140" y="90" width="40" height="42" rx="4" fill="#d3dbf5"/><rect x="96" y="82" width="30" height="24" rx="3" fill="#eef2ff"/><rect x="194" y="82" width="30" height="24" rx="3" fill="#eef2ff"/></svg>
+        <div class="body"><h3>大学周辺のお店</h3><p>学生が通いたくなる理由を知りたい</p></div>
+      </div>
+      <div class="card rv">
+        <svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef2ff"/><rect x="40" y="30" width="240" height="100" rx="10" fill="#fff"/><path d="M60 110 L110 86 L150 96 L200 60 L260 48" stroke="#2f5bea" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="260" cy="48" r="7" fill="#ffb020"/><rect x="60" y="42" width="70" height="8" rx="4" fill="#d3dbf5"/></svg>
+        <div class="body"><h3>新規事業の担当者</h3><p>稟議の前に、若者の一次データがほしい</p></div>
+      </div>
+    
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="wrap">
+    <h2>その仮説、<br>来週には答えが出ます。</h2>
+    <p>まずは30分の無料Zoomで、確かめたいことを一緒に整理しましょう。</p>
+    <a class="btn" href="#/contact">無料で相談する</a>
+    <div class="final-sub"><span>✓ 相談無料</span><span>✓ 音声でも相談OK</span><span>✓ 秘密保持あり</span></div>
+  </div>
+</section>
+</main>
+<main class="page" data-page="students">
+<div class="phead"><div class="wrap"><div class="kicker">LIVE DATA</div><h1>登録している学生</h1><p>データベースと連動し、学生が登録するたびに自動で更新されます。個人が分かる情報は表示しません。</p></div></div>
+<section class="sp-page">
+  <div class="wrap">
+    <div><span class="sp-badge" style="margin-left:0"><i></i>リアルタイム</span></div>
+    <div class="sp-asof" data-sp="asof"></div>
+    <div class="sp-kpis" data-sp="kpis"><div class="sp-skel"></div><div class="sp-skel"></div><div class="sp-skel"></div><div class="sp-skel"></div></div>
+    <h2 class="sp-h">こんな条件の学生を集められます</h2>
+    <p class="sp-sub">よくあるご依頼の条件と、いま該当する人数です。条件は組み合わせられます（例：27卒 × メーカー志望 × 一人暮らし）。</p>
+    <div class="sp-segs" data-sp="segs"></div>
+    <div data-sp="sections"></div>
+    <h2 class="sp-h">趣味・ライフスタイル</h2>
+    <p class="sp-sub">学生が「自分に当てはまる」と選んだタグ（1人5〜10個）。好きなことが近い学生に、商品やサービスの感想を聞けます。</p>
+    <div class="sp-tags" data-sp="tags"></div>
+    <h2 class="sp-h">インタビューの受けやすさ</h2>
+    <div class="sp-grid">
+      <div class="sp-card"><h3>参加しやすい時間帯（複数回答）</h3><div data-sp="slots"></div></div>
+      <div class="sp-card"><h3>オンラインで参加できる学生</h3><div class="sp-big" data-sp="online">—</div><p class="sp-sub" style="margin:6px 0 0">Zoom・Google Meet などで15分。対面を希望する学生もいます。</p></div>
+    </div>
+    <div class="sp-privacy">
+      <h3>個人情報の取り扱い</h3>
+      <ul>
+        <li>このページは匿名の集計だけです。名前・連絡先など、個人が分かる情報は企業にお渡ししません。</li>
+        <li>人数が<span data-sp="min">3</span>名に満たない項目は、個人が推測されないよう数を出さず「少数」「募集中」と表示しています。</li>
+        <li>学生は利用規約とプライバシーポリシーに同意して登録しています。インタビュー後の企業から学生への直接の勧誘はご遠慮ください。</li>
+      </ul>
+    </div>
+    <div class="sp-more" style="margin-top:28px"><a class="btn" href="#/contact">この学生たちに聞いてみる（無料相談）</a><a class="btn ghost2" href="#/price">料金・納期を見る</a></div>
+  </div>
+</section>
+</main>
+<main class="page" data-page="case">
+<div class="phead"><div class="wrap"><div class="kicker">CASE STUDY</div><h1>調査実績</h1><p>想いから、調査・結果・分析・結論まで。</p></div></div>
+<!-- CASE -->
+<section id="case" class="case3">
+  <div class="wrap">
+    <div class="tl">
+
+      <!-- 01 想い -->
+      <div class="tl-step">
+        <div class="tl-dot">01</div>
+        <div class="tl-body">
+          <div class="tl-label">はじまりの想い</div>
+          <div class="msg me rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#0f1b3d"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2 big">訪日観光客は、きっと<b>「言葉」</b>に困っている。<br>だから、<b>翻訳サービス</b>を作りたい。</div></div>
+          <p class="tl-note rv">運営者自身の事業アイデア。作る前に、まず確かめることにしました。</p>
+        </div>
+      </div>
+
+      <!-- 02 聞き取り -->
+      <div class="tl-step">
+        <div class="tl-dot">02</div>
+        <div class="tl-body">
+          <div class="tl-label">聞き取り調査</div>
+          <h3>京都駅・三条で、観光客21組に聞き取り。</h3>
+          <div class="kpis cs-kpis">
+            <div class="kpi"><b><span class="cnt" data-to="21">0</span><small>組</small></b><span>回答</span></div>
+            <div class="kpi"><b><span class="cnt" data-to="7">0</span><small>か国以上</small></b><span>回答者の国籍</span></div>
+            <div class="kpi"><b><span class="cnt" data-to="34">0</span><small>項目</small></b><span>困りごとカード</span></div>
+            <div class="kpi"><b><span class="cnt" data-to="3">0</span><small>言語</small></b><span>英・仏・西</span></div>
+          </div>
+          <div class="chat">
+<div class="msg rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#9fb3f5"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">店の前の名簿、書き方が分からなくて順番を逃した</div></div>
+<div class="msg r rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#f3a65a"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">ゴミ箱がどこにもない。ホテルまで持ち帰ってる</div></div>
+<div class="msg rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#7ccf9e"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">予約が必要なのか、どのアプリを使うのか分からない</div></div>
+<div class="msg r rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#c9a0f0"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">免税の手続き、いつどうやるのか分からなかった</div></div>
+<div class="msg rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#9aa3b5"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">言葉？ 翻訳アプリがあるから、それで十分</div></div>
+          </div>
+          <p class="tl-note">※回答の一部を要約・匿名化して掲載</p>
+        </div>
+      </div>
+
+      <!-- 03 結果 -->
+      <div class="tl-step">
+        <div class="tl-dot">03</div>
+        <div class="tl-body">
+          <div class="tl-label">結果</div>
+          <h3>困りごとの多い順（複数回答・21組）</h3>
+          <div class="case-bars">
+            <div class="bars">
+            <div class="bar"><span>駅・乗り場・道を見つける</span><div class="track"><div class="fill" style="--w:100%"></div></div><em>5</em></div>
+            <div class="bar"><span>スタッフとの会話・言葉</span><div class="track"><div class="fill" style="--w:100%"></div></div><em>5</em></div>
+            <div class="bar"><span>飲食店（予約・時間・並び方）</span><div class="track"><div class="fill" style="--w:100%"></div></div><em>5</em></div>
+            <div class="bar"><span>ゴミ箱が見つからない</span><div class="track"><div class="fill" style="--w:80%"></div></div><em>4</em></div>
+            <div class="bar"><span>観光地・交通の混雑</span><div class="track"><div class="fill" style="--w:60%"></div></div><em>3</em></div>
+            <div class="bar"><span>免税の手続き</span><div class="track"><div class="fill" style="--w:60%"></div></div><em>3</em></div>
+            <div class="bar"><span>通信（eSIM・Wi-Fi）</span><div class="track"><div class="fill" style="--w:40%"></div></div><em>2</em></div>
+            <div class="bar mute"><span>特に困っていない</span><div class="track"><div class="fill" style="--w:60%"></div></div><em>3</em></div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 分析 -->
+      <div class="tl-step">
+        <div class="tl-dot">04</div>
+        <div class="tl-body">
+          <div class="tl-label">分析</div>
+          <h3>困っていたのは「言葉」より「ルール」だった。</h3>
+          <div class="cs-vs">
+            <div class="vs-item"><div class="vs-label">言葉に困っていた</div><div class="vs-num"><span class="cnt" data-to="5">0</span><small>組</small></div><div class="vs-track"><div class="vs-fill lang" style="--w:24%"></div></div><p>多くは翻訳アプリで解決済み</p></div>
+            <div class="vs-mid">VS</div>
+            <div class="vs-item hi"><div class="vs-label">日本独自のルールに困っていた</div><div class="vs-num"><span class="cnt" data-to="9">0</span><small>組</small></div><div class="vs-track"><div class="vs-fill rule" style="--w:43%"></div></div><p>並び方・予約・ゴミ・免税など</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 結論 -->
+      <div class="tl-step last">
+        <div class="tl-dot ok">05</div>
+        <div class="tl-body">
+          <div class="tl-label">結論</div>
+          <h3>仮説は、外れていた。<em class="hl">でも、作る前に分かった。</em></h3>
+          <div class="cs-flip">
+            <div class="cs-card before rv"><small>調査前</small><b>翻訳サービスを作る</b>
+              <svg class="cs-x" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#e0475b"/><path d="M20 20l20 20M40 20L20 40" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>
+            <div class="cs-card after rv"><small>調査後</small><b>日本独自のルールを、<br>現地の人が教える仕組みへ</b>
+              <svg class="cs-x" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#1a9b5c"/><path d="M18 31l8 8 16-17" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div class="msg me rv" style="margin-top:18px"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#0f1b3d"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">作ってから気づいていたら、時間もお金もムダになっていた。</div></div>
+        </div>
+      </div>
+
+    </div>
+    <p style="text-align:center;margin-top:36px"><a class="btn" href="#/contact">あなたの仮説も、作る前に確かめる</a></p>
+  </div>
+</section>
+
+<div class="nextnav"><div class="wrap"><a href="#/quality"><div><small>NEXT｜どうやって品質を守るのか</small><b>品質保証へ進む</b></div><span class="arr">→</span></a></div></div>
+</main>
+<main class="page" data-page="quality">
+<div class="phead"><div class="wrap"><div class="kicker">QUALITY</div><h1>品質保証</h1><p>誰に、どう聞いて、何が届くのか。</p></div></div>
+<section class="case3">
+  <div class="wrap">
+    <div class="tl">
+
+      <div class="tl-step">
+        <div class="tl-dot">01</div>
+        <div class="tl-body">
+          <div class="tl-label">誰に聞くのか</div>
+          <div class="msg me rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#0f1b3d"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2 big">外注はしません。<b>運営者の私が</b>、条件に合う学生に1対1で話を聞きます。</div></div>
+          <div class="quality">
+      <div>
+        <span class="tag">QUALITY</span>
+        <h3>回答者は、同志社大学など<br>京都の大学生に特化。</h3>
+        <p>条件に合う学生を選んで直接聞くから、<br>一つひとつの回答に理由があります。</p>
+      </div>
+      <ul>
+        <li><b>✓</b> 学年・学部・留学生など、聞きたい条件で選べる</li>
+        <li><b>✓</b> 1対1なので、流し読みの回答が入らない</li>
+        <li><b>✓</b> 若い世代の、買う・買わないの本音が分かる</li>
+        <li class="qnote">※大学の公式サービスではありません</li>
+      </ul>
+    </div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-dot">02</div>
+        <div class="tl-body">
+          <div class="tl-label">どう聞くのか</div>
+          <h3>アンケートを軸に、15分で「なぜ？」まで聞く。</h3>
+          <div class="chat">
+            <div class="qstep rv"><span>① アンケート作成</span>聞きたいことを、事前に質問票にする（ご自身で用意も可）</div>
+            <div class="qstep rv"><span>② インタビュー</span>質問票に沿って、LPやFigmaを触ってもらいながら15分</div>
+            <div class="msg me rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#0f1b3d"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">この画面、最初にどこで迷いましたか？</div></div>
+            <div class="msg r rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#9fb3f5"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">登録ボタンがどこか、分からなかったです。</div></div>
+            <div class="qstep rv"><span>深掘り</span>5W1Hで、理由と課金ラインを聞く</div>
+            <div class="msg me rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#0f1b3d"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">最後にアプリにお金を払ったのは？ いくらなら高いと感じますか？</div></div>
+            <div class="msg r rv"><svg viewBox="0 0 40 40" class="av"><circle cx="20" cy="20" r="20" fill="#9fb3f5"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M8 33c1.5-6 6-9 12-9s10.5 3 12 9" fill="#fff"/></svg><div class="bub2">先月、月480円のアプリ。500円を超えたら払わないかな。</div></div>
+            <div class="qstep rv"><span>③ アンケート回答</span>最後に、同じ学生が質問票に回答する</div>
+            <div class="qstep rv rec"><span>録音</span>同意を得て録音し、文書にまとめる</div>
+          </div>
+          <p class="tl-note">※会話はイメージです</p>
+          <div class="nda rv"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg><div><b>秘密保持</b>未公開のLP・企画を見せる学生とは、事前に秘密保持の同意を交わします。</div></div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-dot">03</div>
+        <div class="tl-body">
+          <div class="tl-label">何が届くのか</div>
+          <h3>1人の学生から、2つのデータ。</h3>
+          <div class="flow3 rv"><div><b>①</b>アンケートを作成</div><i>→</i><div><b>②</b>15分インタビュー</div><i>→</i><div><b>③</b>最後にアンケート回答</div></div>
+          <div class="deliv2">
+      <div class="dv anim">
+        <div class="dv-no"><span class="tagm">話して分かる</span>納品物 1</div><h4>生の声レポート</h4><p>人数分の声を<b>ドキュメント</b>で。最後に<b>次の一手のご提案</b>を添えます。</p>
+        <svg class="dv-art" viewBox="0 0 360 170">
+          <g transform="translate(14 46)">
+            <circle cx="34" cy="34" r="34" fill="#eef2ff"/>
+            <rect x="26" y="14" width="16" height="28" rx="8" fill="#2f5bea"/><path d="M18 34a16 16 0 0 0 32 0" stroke="#2f5bea" stroke-width="3" fill="none"/><path d="M34 50v8" stroke="#2f5bea" stroke-width="3"/>
+            <g class="wave"><rect x="80" y="26" width="5" height="16" rx="2.5" fill="#2f5bea"/><rect x="90" y="18" width="5" height="32" rx="2.5" fill="#2f5bea"/><rect x="100" y="24" width="5" height="20" rx="2.5" fill="#2f5bea"/><rect x="110" y="14" width="5" height="40" rx="2.5" fill="#2f5bea"/><rect x="120" y="22" width="5" height="24" rx="2.5" fill="#2f5bea"/></g>
+          </g>
+          <g class="bub b1"><rect x="160" y="14" width="190" height="40" rx="14" fill="#eef2ff"/><text x="174" y="38" font-size="11.5" fill="#141a26">友達が使ってるかで決める</text></g>
+          <g class="bub b2"><rect x="176" y="64" width="174" height="40" rx="14" fill="#fff8e6"/><text x="190" y="88" font-size="11.5" fill="#141a26">週1なら使いたいかも</text></g>
+          <g class="bub b3"><rect x="160" y="114" width="190" height="40" rx="14" fill="#e9f8f0"/><text x="174" y="138" font-size="11.5" fill="#141a26">学割ならすぐ試したい</text></g>
+        </svg>
+      </div>
+      <div class="dv anim">
+        <div class="dv-no"><span class="tagm">数字で分かる</span>納品物 2</div><h4>アンケート集計表</h4><p>インタビューの最後に、同じ学生がアンケートに回答。傾向を数字で見られます。</p>
+        <svg class="dv-art" viewBox="0 0 360 170">
+          <rect x="10" y="10" width="200" height="150" rx="10" fill="#fff" stroke="#d3dbf5"/>
+          <rect x="10" y="10" width="200" height="28" rx="10" fill="#eef2ff"/><rect x="10" y="28" width="200" height="10" fill="#eef2ff"/>
+          <text x="24" y="29" font-size="11" font-weight="700" fill="#141a26">No</text><text x="58" y="29" font-size="11" font-weight="700" fill="#141a26">使いたい？</text><text x="138" y="29" font-size="11" font-weight="700" fill="#141a26">いくら？</text>
+          <g class="row r1"><text x="26" y="60" font-size="11" fill="#596275">1</text><rect x="58" y="51" width="56" height="12" rx="6" fill="#2f5bea"/><text x="138" y="60" font-size="11" fill="#141a26">500円</text></g>
+          <g class="row r2"><text x="26" y="86" font-size="11" fill="#596275">2</text><rect x="58" y="77" width="56" height="12" rx="6" fill="#9fb3f5"/><text x="138" y="86" font-size="11" fill="#141a26">300円</text></g>
+          <g class="row r3"><text x="26" y="112" font-size="11" fill="#596275">3</text><rect x="58" y="103" width="56" height="12" rx="6" fill="#2f5bea"/><text x="138" y="112" font-size="11" fill="#141a26">800円</text></g>
+          <g class="row r4"><text x="26" y="138" font-size="11" fill="#596275">4</text><rect x="58" y="129" width="56" height="12" rx="6" fill="#c4cde6"/><text x="138" y="138" font-size="11" fill="#141a26">0円</text></g>
+          <g transform="translate(232 24)">
+            <rect width="118" height="136" rx="10" fill="#fff" stroke="#d3dbf5"/>
+            <text x="12" y="22" font-size="11" font-weight="700" fill="#141a26">使いたい？</text>
+            <rect class="hb h1" x="12" y="36" width="66" height="14" rx="4" fill="#2f5bea"/><text class="lbl l1" x="82" y="47" font-size="10" fill="#596275">60%</text>
+            <rect class="hb h2" x="12" y="60" width="34" height="14" rx="4" fill="#9fb3f5"/><text class="lbl l2" x="50" y="71" font-size="10" fill="#596275">30%</text>
+            <rect class="hb h3" x="12" y="84" width="16" height="14" rx="4" fill="#c4cde6"/><text class="lbl l3" x="32" y="95" font-size="10" fill="#596275">10%</text>
+            <text x="12" y="122" font-size="9.5" fill="#596275">n=10</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+        </div>
+      </div>
+
+      <div class="tl-step last">
+        <div class="tl-dot ok">04</div>
+        <div class="tl-body">
+          <div class="tl-label">6つの約束</div>
+          <h3>一件一件、ちゃんとやります。</h3>
+          <div class="promise">
+      <div class="pr2"><div class="pr2-art"><svg viewBox="0 0 200 120"><circle cx="62" cy="52" r="16" fill="#ffd9a8"/><rect x="44" y="72" width="36" height="40" rx="14" fill="#2f5bea"/>
+<circle cx="140" cy="56" r="14" fill="#f3c9a0"/><rect x="124" y="74" width="32" height="38" rx="13" fill="#9fb3f5"/>
+<g class="a-pop d1"><rect x="78" y="14" width="44" height="22" rx="11" fill="#eef2ff"/><circle cx="91" cy="25" r="2.5" fill="#2f5bea"/><circle cx="100" cy="25" r="2.5" fill="#2f5bea"/><circle cx="109" cy="25" r="2.5" fill="#2f5bea"/></g>
+<g class="a-pop d2"><rect x="150" y="18" width="40" height="20" rx="10" fill="#fff8e6"/><path d="M162 28l4 4 8-8" stroke="#ffb020" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg></div><div class="pr2-no">01</div><h4>本人が1対1で聞く</h4><p>外注・丸投げはしません</p></div>
+      <div class="pr2"><div class="pr2-art"><svg viewBox="0 0 200 120"><rect x="70" y="20" width="60" height="80" rx="8" fill="#fff" stroke="#d3dbf5" stroke-width="2"/><rect x="80" y="34" width="40" height="6" rx="3" fill="#d3dbf5"/><rect x="80" y="48" width="30" height="6" rx="3" fill="#d3dbf5"/><circle cx="100" cy="76" r="12" fill="#1a9b5c"/><path d="M94 76l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g class="a-slide d1"><rect x="138" y="28" width="44" height="60" rx="7" fill="#fff" stroke="#f2c3ca" stroke-width="2" stroke-dasharray="4 3"/><path class="a-draw d2" d="M146 44l28 28M174 44l-28 28" stroke="#e0475b" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+<g class="a-slide2 d1"><rect x="18" y="28" width="44" height="60" rx="7" fill="#fff" stroke="#f2c3ca" stroke-width="2" stroke-dasharray="4 3"/><path class="a-draw d3" d="M26 44l28 28M54 44l-28 28" stroke="#e0475b" stroke-width="4" stroke-linecap="round" fill="none"/></g></svg></div><div class="pr2-no">02</div><h4>秘密を守る</h4><p>未公開の資料は秘密保持のうえで</p></div>
+      <div class="pr2"><div class="pr2-art"><svg viewBox="0 0 200 120"><path d="M50 96c20 0 30-10 50-10h30c6 0 6 10 0 10h-24" stroke="#f3c9a0" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="26" y="84" width="24" height="26" rx="4" fill="#2f5bea"/>
+<g class="a-drop d1"><circle cx="112" cy="58" r="15" fill="#ffb020"/><circle cx="112" cy="58" r="10" fill="none" stroke="#fff" stroke-width="2"/><text x="112" y="63" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">¥</text></g>
+<g class="a-spark d2"><path d="M140 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffb020"/><path d="M80 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#9fb3f5"/></g></svg></div><div class="pr2-no">03</div><h4>回答者に、謝礼を必ず</h4><p>きちんと報いて、本音を集める</p></div>
+      <div class="pr2"><div class="pr2-art"><svg viewBox="0 0 200 120"><path d="M30 104h140" stroke="#d3dbf5" stroke-width="2"/>
+<rect class="a-bar d1" x="44" y="40" width="22" height="64" rx="4" fill="#2f5bea"/><rect class="a-bar d2" x="78" y="70" width="22" height="34" rx="4" fill="#9fb3f5"/><rect class="a-bar d3" x="112" y="86" width="22" height="18" rx="4" fill="#c4cde6"/>
+<g class="a-pop d4"><circle cx="160" cy="36" r="18" fill="#fff" stroke="#2f5bea" stroke-width="3"/><path d="M172 50l12 12" stroke="#2f5bea" stroke-width="5" stroke-linecap="round"/><path d="M153 36l5 5 9-9" stroke="#2f5bea" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><div class="pr2-no">04</div><h4>結果を、ねじ曲げない</h4><p>「需要なし」もそのまま伝える</p></div>
+      <div class="pr2"><div class="pr2-art"><svg viewBox="0 0 200 120"><rect x="46" y="26" width="108" height="72" rx="10" fill="#fff" stroke="#d3dbf5" stroke-width="2"/><circle cx="76" cy="54" r="12" fill="#d3dbf5"/><rect x="62" y="70" width="28" height="14" rx="7" fill="#d3dbf5"/><rect x="100" y="46" width="40" height="7" rx="3.5" fill="#d3dbf5"/><rect x="100" y="60" width="30" height="7" rx="3.5" fill="#d3dbf5"/>
+<rect class="a-blur d1" x="98" y="42" width="46" height="30" rx="5" fill="#eef2ff"/>
+<g class="a-lock d2"><path d="M140 66v-10a12 12 0 0 1 24 0v10" stroke="#2f5bea" stroke-width="5" fill="none"/><rect x="134" y="64" width="36" height="30" rx="6" fill="#2f5bea"/><circle cx="152" cy="78" r="4" fill="#fff"/></g></svg></div><div class="pr2-no">05</div><h4>個人情報を守る</h4><p>録音は同意のうえ、匿名で納品</p></div>
+      <div class="pr2"><div class="pr2-art"><svg viewBox="0 0 200 120"><rect x="20" y="40" width="50" height="40" rx="8" fill="#eef2ff"/><text x="45" y="66" font-size="16" font-weight="800" fill="#2f5bea" text-anchor="middle">¥</text>
+<rect x="76" y="34" width="48" height="52" rx="8" fill="#fff" stroke="#d3dbf5" stroke-width="2"/><path d="M84 46h32" stroke="#d3dbf5" stroke-width="3"/><g class="a-pop d2"><circle cx="100" cy="66" r="11" fill="#1a9b5c"/><path d="M95 66l4 4 7-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g class="a-move d3"><circle cx="45" cy="60" r="9" fill="#ffb020"/></g>
+<rect x="132" y="40" width="50" height="40" rx="8" fill="#fff8e6"/><path d="M146 60h22M162 54l6 6-6 6" stroke="#ffb020" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><div class="pr2-no">06</div><h4>支払い条件は事前に明示</h4><p>方法・時期は打ち合わせで決定</p></div>
+    </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+<div class="nextnav"><div class="wrap"><a href="#/price"><div><small>NEXT｜いくらで、いつ届くのか</small><b>料金・納期へ進む</b></div><span class="arr">→</span></a></div></div>
+</main>
+<main class="page" data-page="price">
+<div class="phead"><div class="wrap"><div class="kicker">PRICE &amp; DELIVERY</div><h1>料金・納期</h1><p>1人3,000円。人数を選ぶだけで、金額と納期が分かります。</p></div></div>
+<!-- PRICE -->
+<section id="price">
+  <div class="wrap">
+    <div class="plans3">
+      <div class="p3 rv">
+        <span class="p3-tag">はじめての方に</span>
+        <h3>お試しプラン</h3>
+        <div class="p3-price">35,000<small>円</small></div>
+        <div class="p3-sub">大学生10人 × 15分インタビュー</div>
+        <ul><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><b>アンケート作成つき</b></li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>人数分の声ドキュメント</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>アンケート集計</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>次の一手のご提案</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>最短1週間で納品</li></ul>
+        <a class="btn" href="#/contact" data-plan="お試し">このプランで相談する</a>
+      </div>
+      <div class="p3 main rv">
+        <span class="p3-tag blue">おすすめ</span>
+        <h3>標準プラン</h3>
+        <div class="p3-price">60,000<small>円</small></div>
+        <div class="p3-sub">大学生20人 × 15分インタビュー</div>
+        <ul><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>人数分の声ドキュメント</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>アンケート集計</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>次の一手のご提案</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>最短2週間で納品</li><li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>アンケート作成は＋5,000円</li></ul>
+        <a class="btn blue" href="#/contact" data-plan="標準">このプランで相談する</a>
+      </div>
+    </div>
+    <p class="note" style="text-align:center">21人以上は「人数 × 3,000円」でお受けします。アンケート作成は＋5,000円のオプションです。</p>
+
+    <h3 class="custom-h">人数を自由に決める</h3>
+    <div class="formula">
+      <div class="fx"><span class="fx-l">お見積り</span><b>人数</b><i>×</i><b>3,000円</b></div>
+      <p>15分インタビュー、アンケート回答・集計、声ドキュメント、次の一手のご提案まで込み。アンケート作成は＋5,000円のオプションです。</p>
+    </div>
+    <div class="calc">
+      <label for="n">何人に聞きたいですか？</label>
+      <div class="calc-row">
+        <input type="range" id="n" min="10" max="60" step="1" value="10">
+        <output id="nOut">10人</output>
+      </div>
+      
+      <label style="display:block;margin-top:16px">アンケート作成（オプション）</label>
+      <div class="tsel two" id="osel">
+        <button type="button" data-o="0" class="on">ご自身で用意<small>＋0円</small></button>
+        <button type="button" data-o="5000">こちらで作成<small>＋5,000円</small></button>
+      </div>
+      <div class="calc-voice">納期の目安：<b id="dueT">最短1週間</b></div>
+      <div class="calc-total"><span id="calcExp">10人 × 3,000円 =</span><b id="calcSum">30,000円</b></div>
+    </div>
+
+    <h3 class="custom-h">納期</h3>
+    <div class="due">
+      <div class="due-c rv"><div class="due-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><small>〜10人</small><b>最短1週間</b></div>
+      <div class="due-c rv"><div class="due-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3"/></svg></div><small>11〜20人</small><b>最短2週間</b></div>
+      <div class="due-c rv"><div class="due-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><small>21人以上</small><b>ご相談</b></div>
+    </div>
+    <p class="note">学生の予定に合わせて1人ずつ聞くため、品質を守れる日数で受けています。</p>
+
+    <div class="ptables">
+      <div class="pt">
+        <h4>料金のめやす</h4>
+        <table>
+          <tr><td>10人（お試し・アンケート作成つき）</td><td>35,000円</td></tr>
+          <tr><td>20人（標準）</td><td>60,000円</td></tr>
+          <tr><td>30人</td><td>90,000円</td></tr>
+        </table>
+        <h4 style="margin-top:18px">オプション</h4>
+        <table><tr><td>アンケート作成</td><td>＋5,000円</td></tr></table>
+
+      </div>
+      <div class="pt">
+        <h4>料金に含まれる、運営者の仕事</h4>
+        <ul class="work">
+          <li>打ち合わせと、確かめたいことの整理</li>
+          <li>アンケート（質問票）の作成 ※オプション・お試しプランは込み</li>
+          <li>条件に合う学生集め</li>
+          <li>1対1・15分のインタビュー</li>
+          <li>秘密保持の同意</li>
+          <li>録音の書き起こし</li>
+          <li>回答者への謝礼</li>
+          <li>アンケートの回収と集計</li>
+          <li>人数分の声ドキュメント＋アンケート集計＋次の一手のご提案</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">※京都・大阪近郊以外での実施は、交通費をご相談させてください。</p>
+    <p style="text-align:center;margin-top:24px"><a class="btn" href="#/contact">この金額で相談する</a></p>
+  </div>
+</section>
+
+<div class="nextnav"><div class="wrap"><a href="#/contact"><div><small>NEXT｜まずは30分、話してみる</small><b>無料相談へ進む</b></div><span class="arr">→</span></a></div></div>
+</main>
+<main class="page" data-page="contact">
+<div class="phead"><div class="wrap"><div class="kicker">CONTACT</div><h1>無料相談</h1><p>30分の無料Zoomで、確かめたいことを一緒に整理しましょう。</p></div></div>
+<section id="contact">
+  <div class="wrap">
+    <h2>相談フォーム</h2>
+    <p style="color:var(--sub);margin:0">2営業日以内に、Zoom打ち合わせの候補日をメールでお送りします。</p>
+
+    <form id="f" novalidate>
+      <div class="field">
+        <label for="name">お名前<span class="req">必須</span></label>
+        <input type="text" id="name" name="お名前" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="email">メールアドレス<span class="req">必須</span></label>
+        <input type="email" id="email" name="email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="tel">電話番号<span class="req">必須</span></label>
+        <input type="tel" id="tel" name="電話番号" required autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678">
+      </div>
+      <div class="field">
+        <label for="biz">事業の内容（ひとことで）</label>
+        <input type="text" id="biz" name="事業内容" placeholder="例：大学生向けの食事サブスクを準備中">
+      </div>
+      <div class="field">
+        <label for="msg">ご相談内容<span class="req">必須</span></label>
+        <textarea id="msg" name="相談内容" required placeholder="確かめたいこと、聞きたい相手、時期など。まとまっていなくて大丈夫です。"></textarea>
+        <div class="voice-row">
+          <button type="button" class="mic" id="mic">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+            <span id="micLabel">音声で入力する</span>
+          </button>
+          <span class="vstat" id="vstat">話した内容が、そのまま上の欄に入ります。</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="plan">プラン</label>
+        <select id="plan" name="プラン">
+          <option>まだ決めていない</option>
+          <option>お試しプラン（10人・35,000円・アンケート作成つき）</option>
+          <option>標準プラン（20人・60,000円）</option>
+          <option>21人以上（人数×3,000円）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mk">アンケート作成（オプション）</label>
+        <select id="mk" name="アンケート作成">
+          <option>こちらで作成してほしい（＋5,000円・お試しプランは込み）</option>
+          <option>自分で用意する</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="url">見てほしいLP・Figma・資料（URL・任意）</label>
+        <input type="url" id="url" name="資料URL" placeholder="https://">
+      </div>
+      
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+      <button class="btn" type="submit" id="send" style="width:100%;padding:16px">確認する</button>
+      <div class="confirm" id="confirm" hidden>
+        <h4>この連絡先で送信します。お間違いないですか？</h4>
+        <dl><dt>メールアドレス</dt><dd id="cfEmail"></dd><dt>電話番号</dt><dd id="cfTel"></dd></dl>
+        <p>打ち合わせの候補日は、このメールアドレスにお送りします。</p>
+        <div class="cf-btns"><button type="button" class="btn ghost2" id="cfBack">修正する</button><button type="button" class="btn" id="cfSend">この内容で送信する</button></div>
+      </div>
+      <div class="done" id="done" hidden>送信しました。ありがとうございます。2営業日以内にご連絡します。</div>
+      <div class="err" id="err" hidden></div>
+    </form>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section>
+  <div class="wrap">
+    <div class="kicker">FLOW</div>
+    <h2>ご依頼の流れ</h2>
+    <ol class="flow">
+      <li class="rv now"><div><b>フォーム送信</b><span>文字でも音声でもOK</span></div></li>
+      <li class="rv"><div><b>無料Zoom（30分）</b><span>人数・質問を決めて見積もり</span></div></li>
+      <li class="rv"><div><small class="ifreq">ご依頼いただく場合</small><b>ご契約</b><span>お支払い方法をご案内</span></div></li>
+      <li class="rv"><div><b>インタビュー</b><span>15分＋アンケート回答</span></div></li>
+      <li class="rv"><div><b>納品</b><span>生の声レポートをお届け</span></div></li>
+    </ol>
+  </div>
+</section>
+
+
+</main>
+<div id="legal" hidden>
+<div id="lg-tokusho" class="legal">
+  <table class="lg-t">
+    <tr><th>販売事業者</th><td>李 徳潤（個人事業）</td></tr>
+    <tr><th>サービス名</th><td>学生の声リサーチ</td></tr>
+    <tr><th>所在地</th><td>京都府京田辺市（詳細はご請求があれば遅滞なく開示します）</td></tr>
+    <tr><th>電話番号</th><td>ご請求があれば遅滞なく開示します</td></tr>
+    <tr><th>メールアドレス</th><td>liderun26@gmail.com</td></tr>
+    <tr><th>販売価格</th><td>お試しプラン 35,000円（10人・アンケート作成つき）／標準プラン 60,000円（20人）／21人以上は 人数×3,000円／アンケート作成オプション 5,000円（いずれも支払総額）</td></tr>
+    <tr><th>料金以外の費用</th><td>振込手数料。京都・大阪近郊以外で実施する場合の交通費（事前にお見積り）</td></tr>
+    <tr><th>お支払い方法</th><td>銀行振込（詳細は打ち合わせでご案内します）</td></tr>
+    <tr><th>お支払い時期</th><td>ご契約時にお見積書・ご請求書でお知らせします</td></tr>
+    <tr><th>提供時期</th><td>10人まで最短1週間、11〜20人は最短2週間、21人以上はご相談</td></tr>
+    <tr><th>キャンセル・返金</th><td>利用規約の「キャンセル」の定めによります</td></tr>
+  </table>
+</div>
+<div id="lg-privacy" class="legal">
+  <p>学生の声リサーチ（以下「当サービス」）は、個人情報を次のとおり取り扱います。</p>
+  <h4>1. 取得する情報</h4>
+  <p>ご依頼者：お名前、メールアドレス、電話番号、事業内容、ご相談内容。<br>インタビュー回答者：お名前・連絡先（謝礼のお渡しと日程調整のため）、大学・学年などの属性、インタビューの回答と録音。</p>
+  <h4>2. 利用目的</h4>
+  <p>ご相談への回答、お見積り・ご契約・ご連絡、インタビューの実施、レポートの作成、謝礼のお渡しのためにのみ利用します。</p>
+  <h4>3. 第三者への提供</h4>
+  <p>法令に基づく場合を除き、ご本人の同意なく第三者に提供しません。ご依頼者にお渡しするレポートは、回答者が特定されないよう匿名化します。回答者の連絡先をご依頼者に渡すことはありません。</p>
+  <h4>4. 録音の扱い</h4>
+  <p>録音は回答者の同意を得たうえで行い、書き起こしとレポート作成にのみ使います。録音データは納品後6か月を目安に削除します。</p>
+  <h4>5. 外部サービスの利用</h4>
+  <p>相談フォームの送信にはFormSubmit（formsubmit.co）を利用しています。音声入力はお使いのブラウザの音声認識機能（Google・Appleなど）を利用します。</p>
+  <h4>6. 安全管理</h4>
+  <p>取得した情報は、漏えい・紛失がないよう適切に管理します。</p>
+  <h4>7. 開示・訂正・削除のご依頼</h4>
+  <p>ご本人からのご依頼には、本人確認のうえ速やかに対応します。窓口：liderun26@gmail.com</p>
+  <p class="lg-date">制定日：2026年12月15日</p>
+</div>
+<div id="lg-terms" class="legal">
+  <p>この利用規約は、学生の声リサーチ（運営：李 徳潤。以下「当方」）が提供するインタビュー代行サービス（以下「本サービス」）の条件を定めるものです。ご依頼者は、本規約に同意のうえご依頼ください。</p>
+  <h4>第1条　サービス内容</h4>
+  <p>当方は、ご依頼者と合意した条件の大学生に1対1でインタビューを行い、アンケートの作成・回収と、生の声レポート・アンケート集計表を納品します。人数・質問・納期は、打ち合わせのうえお見積書で確定します。</p>
+  <h4>第2条　料金とお支払い</h4>
+  <p>料金はお見積書のとおりとし、支払方法と期日はご請求書に記載します。</p>
+  <h4>第3条　キャンセル</h4>
+  <p>回答者への声かけを始める前のキャンセルは無料です。声かけを始めた後は、実施済みのインタビュー件数分の料金（1人3,000円）をご負担いただきます。</p>
+  <h4>第4条　納期</h4>
+  <p>回答者の都合により納期が遅れる見込みのときは、速やかにご連絡し、新しい納期をご相談します。</p>
+  <h4>第5条　秘密保持</h4>
+  <p>当方は、ご依頼者から開示された未公開の情報を、本サービスの目的以外に使わず、第三者に漏らしません。未公開の資料を回答者に見せる場合は、事前に回答者と秘密保持の同意を交わします。</p>
+  <h4>第6条　調査内容のお断り</h4>
+  <p>回答者の個人情報（金融情報・暗証番号など）を聞き出す質問、公序良俗に反する内容、回答者に不利益を与える内容のご依頼はお断りします。</p>
+  <h4>第7条　成果物</h4>
+  <p>納品したレポートは、ご依頼者が自社の事業検討のために自由にお使いいただけます。回答者個人を特定できる形での公開はお控えください。</p>
+  <h4>第8条　責任の範囲</h4>
+  <p>レポートは回答者の意見をまとめたものであり、事業の成果を保証するものではありません。調査結果に基づく判断は、ご依頼者の責任で行ってください。当方の責任は、受け取った料金の額を上限とします。</p>
+  <h4>第9条　準拠法と管轄</h4>
+  <p>本規約は日本法に準拠し、紛争が生じた場合は京都地方裁判所を第一審の専属的合意管轄裁判所とします。</p>
+  <p class="lg-date">制定日：2026年12月15日</p>
+</div>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="flinks"><a href="#" data-modal="privacy">プライバシーポリシー</a><a href="#" data-modal="terms">利用規約</a><a href="#" data-modal="tokusho">特定商取引法に基づく表記</a><a href="/">学生の方の登録はこちら</a></div>
+    運営：李 徳潤（個人事業）｜京都府京田辺市　·　© 学生の声リサーチ
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button type="button" class="modal-x" data-close aria-label="閉じる">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot"><a class="btn" href="#/contact" data-close-go>無料で相談する</a></div>
+  </div>
+</div>
+<div class="float" id="float"><a class="btn" href="#/contact">無料で相談する</a></div>
+<script>
+/* ===== 設定 ===== */
+// 相談メールを受け取るアドレス。自分のメールに書き換えてください。
+// 初回の送信時に FormSubmit から確認メールが届くので、リンクを押して有効化します。
+const RECEIVE_EMAIL = "liderun26@gmail.com";
+/* ================= */
+
+if(document.getElementById('shareMail'))document.getElementById('shareMail').textContent =
+  RECEIVE_EMAIL.includes('example.com') ? '（運営者のメール）' : RECEIVE_EMAIL;
+
+// フォーム作成の選択
+document.querySelectorAll('input[name="作成"]').forEach(r =>
+  r.addEventListener('change', () => {
+    document.getElementById('sharebox').hidden =
+      document.querySelector('input[name="作成"]:checked').value === 'おまかせ';
+  }));
+
+// 音声入力
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = document.getElementById('mic'), micLabel = document.getElementById('micLabel'),
+      vstat = document.getElementById('vstat'), msg = document.getElementById('msg');
+let rec = null, listening = false, base = '';
+if (!SR) {
+  mic.disabled = true; mic.style.opacity = .5;
+  vstat.textContent = 'このブラウザは音声入力に対応していません（Chrome・Safari推奨）。';
+} else {
+  rec = new SR(); rec.lang = 'ja-JP'; rec.interimResults = true; rec.continuous = true;
+  rec.onresult = e => {
+    let fin = '', tmp = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      e.results[i].isFinal ? fin += t : tmp += t;
+    }
+    if (fin) { base += fin; }
+    msg.value = base + tmp;
+  };
+  rec.onend = () => { if (listening) { try { rec.start(); } catch(_){} } };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      stop(); vstat.textContent = 'マイクの使用が許可されていません。ブラウザの設定で許可してください。';
+    }
+  };
+  mic.addEventListener('click', () => listening ? stop() : start());
+}
+function start(){
+  base = msg.value ? msg.value.replace(/\s*$/, '') + (msg.value.trim() ? '\n' : '') : '';
+  try { rec.start(); } catch(_){}
+  listening = true; mic.classList.add('on'); micLabel.textContent = '話し終わったら押す';
+  vstat.textContent = '聞き取り中…';
+}
+function stop(){
+  listening = false; try { rec && rec.stop(); } catch(_){}
+  mic.classList.remove('on'); micLabel.textContent = '音声で入力する';
+  vstat.textContent = '必要なら文字を直してから送信してください。';
+}
+
+// 送信（FormSubmit 経由でメールに届く）
+const f = document.getElementById('f'), sendBtn = document.getElementById('send'),
+      done = document.getElementById('done'), err = document.getElementById('err');
+const cf=document.getElementById('confirm');
+function showErr(t){err.textContent=t;err.hidden=false;}
+f.addEventListener('submit', e => {
+  e.preventDefault(); err.hidden = true;
+  if (listening) stop();
+  const req = ['name','email','tel','msg'].map(id => document.getElementById(id));
+  const empty = req.find(el => !el.value.trim());
+  if (empty) { showErr('必須の項目を入力してください。'); empty.focus(); return; }
+  const em=document.getElementById('email').value.trim(), tel=document.getElementById('tel').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(em)) { showErr('メールアドレスの形を確認してください。'); document.getElementById('email').focus(); return; }
+  const digits=tel.replace(/[^0-9]/g,'');
+  if (!/^[0-9０-９+\-\s()]+$/.test(tel) || digits.length<10 || digits.length>11) { showErr('電話番号は10〜11桁の数字で入力してください。'); document.getElementById('tel').focus(); return; }
+  document.getElementById('cfEmail').textContent=em;
+  document.getElementById('cfTel').textContent=tel;
+  sendBtn.hidden=true; cf.hidden=false; cf.scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.getElementById('cfBack').addEventListener('click',()=>{cf.hidden=true;sendBtn.hidden=false;document.getElementById('email').focus();});
+document.getElementById('cfSend').addEventListener('click', async ()=>{
+  err.hidden=true;
+  if (RECEIVE_EMAIL.includes('example.com')) { showErr('（運営者へ）まだ受け取り先メールが設定されていません。ページ内の RECEIVE_EMAIL を書き換えてください。'); return; }
+  const data = Object.fromEntries(new FormData(f));
+  data._subject = '【学生の声リサーチ】新しい相談：' + data['お名前'];
+  data._template = 'table';
+  const b=document.getElementById('cfSend'); b.disabled=true; b.textContent='送信中…';
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(RECEIVE_EMAIL), {
+      method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(data)
+    });
+    if (!r.ok) throw new Error(r.status);
+    f.querySelectorAll('.field').forEach(x => x.hidden = true);
+    cf.hidden = true; done.hidden = false;
+  } catch (_) {
+    err.innerHTML = '送信できませんでした。お手数ですが <a href="mailto:' + RECEIVE_EMAIL + '">' + RECEIVE_EMAIL + '</a> まで直接ご連絡ください。';
+    err.hidden = false; b.disabled=false; b.textContent='この内容で送信する';
+  }
+});
+// 見積もり計算
+const nIn=document.getElementById('n'),nOut=document.getElementById('nOut'),cs=document.getElementById('calcSum'),ce=document.getElementById('calcExp');
+let opt=0;const yen=v=>v.toLocaleString('ja-JP')+'円';
+function calc(){const n=+nIn.value;nOut.textContent=n+'人';
+document.getElementById('dueT').textContent=n<=10?'最短1週間':(n<=20?'最短2週間':'ご相談');
+ce.textContent=n+'人 × 3,000円'+(opt?' ＋ アンケート作成':'')+' =';cs.textContent=yen(n*3000+opt);}
+document.querySelectorAll('#osel button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#osel button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');opt=+btn.dataset.o;calc();}));
+nIn.addEventListener('input',calc);calc();
+// プランボタンから相談フォームの選択肢を選ぶ
+document.querySelectorAll('[data-plan]').forEach(a=>a.addEventListener('click',()=>{const sel=document.getElementById('plan');[...sel.options].forEach(o=>{if(o.text.startsWith(a.dataset.plan))sel.value=o.value;});}));
+// 汎用：見えたら表示・数字カウント・グラフ
+document.querySelectorAll('.rv').forEach(el=>{const sib=[...el.parentElement.children].filter(x=>x.classList.contains('rv'));el.style.setProperty('--d',(sib.indexOf(el)*0.12)+'s');});
+document.querySelectorAll('.bars .bar').forEach((el,i)=>el.querySelector('.fill').style.setProperty('--d',(i*0.08)+'s'));
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');io2.unobserve(t);
+  if(t.classList.contains('kpis')||t.classList.contains('cs-vs'))t.querySelectorAll('.cnt').forEach(c=>{const to=+c.dataset.to;let st=null;const step=ts=>{if(!st)st=ts;const k=Math.min((ts-st)/900,1);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+}),{threshold:.25});
+document.querySelectorAll('.rv,.bars,.kpis,.probsvg,.flow,.cs-vs,.costfig,.prooffig,.delfig,.trustfig').forEach(el=>io2.observe(el));
+document.querySelectorAll('.cs-more').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)d.querySelector('.bars').classList.add('in');}));
+// 約束カードのアニメーション（見えたら開始）
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.35});
+document.querySelectorAll('.pr2,.dv.anim').forEach(el=>io.observe(el));
+// ヒーローが見えている間は右下ボタンを隠す
+let heroVisible=true;
+new IntersectionObserver(es=>es.forEach(e=>{heroVisible=e.isIntersecting;const p=(location.hash.replace(/^#\/?/,'')||'home');document.getElementById('float').classList.toggle('hide',p==='contact'||(p==='home'&&heroVisible));}),{threshold:.15}).observe(document.querySelector('.hero'));
+// スクロールの進み具合
+const prog=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(h>0?scrollY/h:0)+')';},{passive:true});
+// ===== 詳細を、その場でポップアップ表示 =====
+const MODALS={
+  case:{title:'調査データ（訪日観光客21組）',sel:['#case .cs-kpis','#case .case-bars']},
+  deliv:{title:'納品物の見本',sel:['.deliv2']},
+  promise:{title:'6つの約束',sel:['.promise']},
+  calc:{title:'お見積り・納期',sel:['#price .formula','#price .calc']},
+  privacy:{title:'プライバシーポリシー',sel:['#lg-privacy']},
+  terms:{title:'利用規約',sel:['#lg-terms']},
+  tokusho:{title:'特定商取引法に基づく表記',sel:['#lg-tokusho']}
+};
+const modal=document.getElementById('modal'),mBody=document.getElementById('modalBody'),mTitle=document.getElementById('modalTitle');
+let moved=[];
+function openModal(key){
+  const m=MODALS[key];if(!m)return;
+  mTitle.textContent=m.title;
+  m.sel.forEach(q=>{const el=document.querySelector(q);if(!el)return;const ph=document.createComment('ph');el.parentNode.insertBefore(ph,el);moved.push([el,ph]);mBody.appendChild(el);});
+  modal.hidden=false;document.body.classList.add('lock');mBody.scrollTop=0;
+  // 隠れていたアニメーションを再スタート
+  setTimeout(()=>{mBody.querySelectorAll('.pr2,.dv.anim,.bars,.kpis').forEach(el=>{el.classList.remove('in');void el.offsetWidth;el.classList.add('in');});
+    mBody.querySelectorAll('.kpis .cnt').forEach(c=>{const to=+c.dataset.to;let st=null;const step=ts=>{if(!st)st=ts;const k=Math.min((ts-st)/900,1);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});},60);
+}
+function closeModal(){
+  moved.forEach(([el,ph])=>{ph.parentNode.insertBefore(el,ph);ph.remove();});moved=[];
+  modal.hidden=true;document.body.classList.remove('lock');
+}
+document.querySelectorAll('[data-modal]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openModal(a.dataset.modal);}));
+modal.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',closeModal));
+modal.querySelector('[data-close-go]').addEventListener('click',()=>closeModal());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
+// ヒーローのアニメーションは最初の1回だけ
+const heroEl=document.querySelector('.hero');
+setTimeout(()=>heroEl.classList.add('played'),3600);
+// ページ切り替え
+const fl=document.getElementById("float");
+function route(){
+  let p=(location.hash.replace(/^#\/?/,'')||'home');
+  if(!document.querySelector('.page[data-page="'+p+'"]')) p='home';
+  if(p!=='home')heroEl.classList.add('played');
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('show',x.dataset.page===p));
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+  fl.classList.toggle('hide',p==='contact'||(p==='home'&&heroVisible));
+  document.title=({home:'',case:'実績｜',students:'登録学生｜',quality:'品質保証｜',price:'料金｜',contact:'無料相談｜'}[p]||'')+'学生の声リサーチ｜作る前に、大学生の本音で確かめる需要調査';
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+document.querySelectorAll('.scroll-cue').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('ch1').scrollIntoView({behavior:'smooth'});}));
+// ===== 登録学生：データベースの匿名集計を読み込んで表示 =====
+// 集計は学生登録アプリ（information-collecting）が作る。人数が少ない項目は数が消された状態で届く
+const PANEL_API = "/api/report"; // 同じアプリの中の集計API
+(function(){
+  const $$ = (k) => document.querySelectorAll('[data-sp="'+k+'"]');
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  let loaded = false;
+  function bars(list, multi){
+    const box = el('div','sp-bars');
+    const max = Math.max(1, ...list.map(b => b.count || 0));
+    list.forEach(b => {
+      const row = el('div','sp-bar'+(b.few?' few':''));
+      row.appendChild(el('span','', b.label));
+      const tr = el('div','tr'), fi = el('div','fi');
+      fi.style.setProperty('--w', b.few ? '6%' : Math.max(4, (b.count/max)*100)+'%');
+      tr.appendChild(fi); row.appendChild(tr);
+      const v = el('span','v');
+      if (b.few) v.textContent = '少数';
+      else { v.appendChild(el('b','',String(b.count))); v.appendChild(document.createTextNode('名')); v.appendChild(el('small','',b.pct+'%')); }
+      row.appendChild(v); box.appendChild(row);
+    });
+    const wrap = el('div'); wrap.appendChild(box);
+    if (multi) wrap.appendChild(el('div','sp-foot','※複数回答。%は回答者に占める割合'));
+    spIO.observe(box);
+    return wrap;
+  }
+  function seg(s){
+    const d = el('div','sp-seg'), n = el('div','n');
+    if (s.few) n.appendChild(el('span','','募集中'));
+    else { const b = el('b','', '0'); b.dataset.to = s.count; n.appendChild(b); n.appendChild(document.createTextNode('名')); }
+    const t = el('div','t'); t.appendChild(el('b','',s.label)); t.appendChild(el('small','',s.hint));
+    d.appendChild(n); d.appendChild(t); return d;
+  }
+  function countUp(root){
+    root.querySelectorAll('[data-to]').forEach(c => { const to = +c.dataset.to; let st = null;
+      const step = ts => { if(!st) st = ts; const k = Math.min((ts-st)/900,1); c.textContent = Math.round(to*(1-Math.pow(1-k,3))); if (k<1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); });
+  }
+  const spIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); countUp(e.target); spIO.unobserve(e.target); }), {threshold:.2});
+  function fill(r){
+    const asof = new Date(r.updatedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    $$('asof').forEach(x => x.textContent = asof + ' 時点 ・ 登録 ' + r.n + '名（登録が増えると自動で更新）');
+    $$('kpis').forEach(box => { box.replaceChildren(...r.kpis.map(k => { const d = el('div','sp-kpi'); d.appendChild(el('small','',k.label)); d.appendChild(el('b','',k.value)); d.appendChild(el('em','',k.sub)); return d; })); });
+    $$('segs-top').forEach(box => { box.replaceChildren(...r.segments.filter(s => !s.few).slice(0,6).map(seg)); spIO.observe(box); });
+    $$('segs').forEach(box => { box.replaceChildren(...r.segments.map(seg)); spIO.observe(box); });
+    $$('sections').forEach(box => { box.replaceChildren(...r.sections.map(sec => {
+      const w = el('div'); w.appendChild(el('h2','sp-h',sec.title)); w.appendChild(el('p','sp-sub',sec.lead));
+      const g = el('div','sp-grid');
+      sec.charts.forEach(c => { const card = el('div','sp-card'); card.appendChild(el('h3','',c.title));
+        card.appendChild(c.pending ? el('p','sp-wait','新しく追加した質問です。回答が集まりしだい表示します。') : bars(c.bars, c.multi)); g.appendChild(card); });
+      w.appendChild(g); return w; })); });
+    $$('tags').forEach(box => box.replaceChildren(...r.tags.map(t => { const s = el('span','sp-tag',t.label); s.appendChild(el('b','',String(t.count))); return s; })));
+    $$('slots').forEach(box => box.replaceChildren(bars(r.slots, true)));
+    $$('online').forEach(x => { x.textContent = r.online; x.appendChild(el('small','','%')); });
+    $$('min').forEach(x => x.textContent = r.minShow);
+  }
+  function fail(){
+    $$('kpis').forEach(box => box.replaceChildren(el('div','sp-err','ただいま登録データを読み込めません。少し時間をおいて開き直してください。')));
+    $$('kpis').forEach(box => box.style.gridTemplateColumns = '1fr');
+  }
+  async function load(){
+    if (loaded) return; loaded = true;
+    try { const res = await fetch(PANEL_API, {cache:'no-store'}); if (!res.ok) throw 0; const r = await res.json(); if (!r || r.error || !r.kpis) throw 0; fill(r); }
+    catch(_) { loaded = false; fail(); }
+  }
+  load();
+  // 別タブから戻ってきたら最新にする（5分以上たっていれば）
+  let last = Date.now();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 300000) { last = Date.now(); loaded = false; load(); } });
+})();
+</script>
+</body>
+</html>

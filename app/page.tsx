@@ -22,6 +22,8 @@ const INIT: F = {
 // 選ぶと他の選択が外れる「なし」系の選択肢
 const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
 
+// 招待リンクは常に本番URLで作る（デプロイごとに変わるURLで開いた人のリンクが古くならないように）
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://information-collecting.vercel.app";
 const SAVED_KEY = "panel_registered"; // この端末で登録した会員番号・受取コード
 // 端末ごとのランダムなID（同じ端末からの二重登録を防ぐ）
 function deviceId(): string {
@@ -364,7 +366,7 @@ export default function Register() {
             <p className="note" style={{ marginTop: 10 }}>{t.contactNote}</p>
           </div>
           {myCode && (() => {
-            const link = `${location.origin}/?ref=${myCode}${lang === "en" ? "&lang=en" : ""}`;
+            const link = `${SITE_URL}/?ref=${myCode}${lang === "en" ? "&lang=en" : ""}`;
             const msg = t.refMsg(link);
             return (
               <div className="card referral">

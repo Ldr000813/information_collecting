@@ -4,7 +4,6 @@ import {
   GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
   HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
-  PLANS_TO_BUY, SPENDING, SPENDING_MAX, PAINS, BUY_INFO_SOURCES,
   missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, HIGHLIGHTS_MIN, HIGHLIGHTS_MAX, splitKeywords,
 } from "@/lib/fields";
 import { Lang, MISS_EN, optLabel } from "@/lib/i18n";
@@ -17,12 +16,12 @@ const INIT: F = {
   nationality: "", languages: [], is_international: null,
   grad_year: "", career_plan: "", target_industries: [], intern_count: "", job_info_sources: [], recent_actions: [],
   housing: "", monthly_budget: "", part_time_freq: "", payment_methods: [], subscriptions: [],
-  phone_os: "", main_sns: "", participation: [], time_slots: [], plans_to_buy: [], spending_top: [], pain_points: [], buy_info_sources: [], tags: [], highlights: [],
+  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [], highlights: [],
   referral: "", website: "",
 };
 
 // 選ぶと他の選択が外れる「なし」系の選択肢
-const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない", "特になし", "特に調べない"];
+const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
 
 // 招待リンクは常に本番URLで作る（デプロイごとに変わるURLで開いた人のリンクが古くならないように）
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://information-collecting.vercel.app";
@@ -78,10 +77,7 @@ const T = {
     s7: "7. 暮らしとスマホ", s7Note: "あなたに合う調査をお声がけするために使います。金額は範囲だけで、細かくは聞きません。答えたくない場合は「答えたくない」を選べます。",
     life: "暮らしとお金", housing: "住まい", budget: "月に自由に使えるお金", pt: "アルバイトの頻度", pay: "よく使う支払い方法", subs: "毎月お金を払っているサブスク",
     phoneSns: "スマホとSNS", phone: "スマホ", sns: "一番長く使うSNS",
-    s8m: "8. お金と買い物・困りごと", s8mNote: "企業が「どんな学生に話を聞くか」を決めるときに一番使う情報です。直感で選んでOKです。",
-    plans: "3か月以内に買う・始める予定のもの", spend: "お金の使い道トップ3", upToN: (n: number) => `${n}つまで`,
-    pains: "最近「不便・不満」を感じたこと", buyInfo: "何かを買う前に、情報を集める場所",
-    s8: "9. 特に注目してほしいあなたの特徴",
+    s8: "8. 特に注目してほしいあなたの特徴",
     s8Note: (min: number, max: number) => <>今後の調査で優先してお声がけできるよう、あなたならではの特徴をキーワードで<b>{min}つ以上</b>書いてください（「、」で区切る・{max}個まで）。</>,
     keywords: "キーワード", hlPh: "例：オーストラリア留学1年、ラグビー全国優勝、車いすユーザー、学生起業、YouTube登録者1万人",
     hlCount: (n: number) => `${n}個`,
@@ -156,10 +152,7 @@ const T = {
     s7: "7. Lifestyle & phone", s7Note: "We use these to invite you to projects that fit you. We only ask for ranges, never exact amounts. You can choose \"Prefer not to say\" for money.",
     life: "Living & money", housing: "Housing", budget: "Spending money per month", pt: "Part-time job", pay: "Payment methods you use", subs: "Paid subscriptions",
     phoneSns: "Phone & social media", phone: "Phone", sns: "Social media you use most",
-    s8m: "8. Money, shopping & frustrations", s8mNote: "Companies use this most when deciding who to talk to. Go with your gut.",
-    plans: "What you plan to buy or start in the next 3 months", spend: "Where your money goes (top 3)", upToN: (n: number) => `up to ${n}`,
-    pains: "Things that have frustrated you lately", buyInfo: "Where you research before buying something",
-    s8: "9. What makes you stand out",
+    s8: "8. What makes you stand out",
     s8Note: (min: number, max: number) => <>So we can invite you first to the right projects, write <b>at least {min}</b> keywords about what makes you unique (separate with commas, up to {max}).</>,
     keywords: "Keywords", hlPh: "e.g. 1 year in Australia, national rugby champion, wheelchair user, student founder, 10k YouTube subscribers",
     hlCount: (n: number) => `${n}`,
@@ -243,6 +236,21 @@ function Chips({ list, value, multi, max, onChange, lang }: { list: string[]; va
   );
 }
 
+// 右側に浮かぶ、回答の進み具合の丸
+function ProgressRing({ value }: { value: number }) {
+  const r = 22, c = 2 * Math.PI * r;
+  const done = value >= 100;
+  return (
+    <div className={"progress-ring" + (done ? " done" : "")} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label="回答の進み具合">
+      <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+        <circle cx="28" cy="28" r={r} className="pr-track" />
+        <circle cx="28" cy="28" r={r} className="pr-bar" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
+      </svg>
+      <span>{done ? "✓" : <>{value}<small>%</small></>}</span>
+    </div>
+  );
+}
+
 export default function Register() {
   const [lang, setLangState] = useState<Lang>("ja");
   const t = T[lang];
@@ -250,6 +258,16 @@ export default function Register() {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
+  // 回答の進み具合（必須の質問のうち、答えた数の割合）
+  const progressChecks: boolean[] = [
+    !!f.nickname.trim(), !!f.gender, !!f.prefecture, !!f.university.trim(), !!f.grade, !!f.field_type, !!f.faculty.trim(),
+    typeof f.is_international === "boolean", !!f.nationality.trim(),
+    !!f.grad_year, !!f.career_plan, f.target_industries.length > 0, !!f.intern_count, f.job_info_sources.length > 0,
+    f.recent_actions.length > 0, f.tags.length >= TAGS_MIN, f.participation.length > 0, f.time_slots.length > 0,
+    !!f.housing, !!f.monthly_budget, !!f.part_time_freq, f.payment_methods.length > 0, f.subscriptions.length > 0,
+    !!f.phone_os, !!f.main_sns, consent,
+  ];
+  const progress = Math.round((progressChecks.filter(Boolean).length / progressChecks.length) * 100);
   const restored = useRef(false); // 下書きの復元が終わるまで保存しない
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
@@ -516,15 +534,6 @@ export default function Register() {
           <div className="fld"><span>{t.sns}<Req /></span><C list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
         </div>
 
-        <div className="card">
-          <h2>{t.s8m}</h2>
-          <p className="note" style={{ marginBottom: 12 }}>{t.s8mNote}</p>
-          <div className="fld"><span>{t.plans}<Req /><i>{t.multi}</i></span><C list={PLANS_TO_BUY} multi value={f.plans_to_buy} onChange={(v) => set("plans_to_buy", v)} /></div>
-          <div className="fld"><span>{t.spend}<Req /><i>{t.upToN(SPENDING_MAX)}</i></span><C list={SPENDING} multi max={SPENDING_MAX} value={f.spending_top} onChange={(v) => set("spending_top", v)} /></div>
-          <div className="fld"><span>{t.pains}<Req /><i>{t.multi}</i></span><C list={PAINS} multi value={f.pain_points} onChange={(v) => set("pain_points", v)} /></div>
-          <div className="fld"><span>{t.buyInfo}<Req /><i>{t.multi}</i></span><C list={BUY_INFO_SOURCES} multi value={f.buy_info_sources} onChange={(v) => set("buy_info_sources", v)} /></div>
-        </div>
-
         <div className="card opt">
           <h2>{t.s8}<span className="optbadge">{t.opt}</span></h2>
           <p className="note" style={{ marginBottom: 10 }}>{t.s8Note(HIGHLIGHTS_MIN, HIGHLIGHTS_MAX)}</p>
@@ -567,6 +576,7 @@ export default function Register() {
           <button className="btn full" style={{ marginTop: 14 }} disabled={busy}>{busy ? t.sending : t.submit}</button>
         </div>
       </form>
+      {!intro && <ProgressRing value={progress} />}
       <nav className="legal-links" style={{ paddingBottom: 30 }}>
         <a href={`/about?lang=${lang}`} target="_blank" rel="noopener">{t.about}</a><a href={`/terms?lang=${lang}`} target="_blank" rel="noopener">{t.terms}</a><a href={`/privacy?lang=${lang}`} target="_blank" rel="noopener">{t.privacyPolicy}</a>
       </nav>

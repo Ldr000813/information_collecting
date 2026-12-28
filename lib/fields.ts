@@ -95,12 +95,6 @@ export const REWARD_METHODS = ["PayPay", "現金（手渡し）"];
 export const SNS_LIST = ["Instagram", "TikTok", "X", "YouTube", "LINE", "BeReal", "その他"];
 
 // ── E. 参加のしかた（任意） ──
-// お金と買い物・困りごと（2026-12-28 追加）
-export const PLANS_TO_BUY = ["パソコン", "スマホ", "イヤホン・タブレットなどのガジェット", "旅行", "引っ越し", "資格・語学の講座", "ジム・フィットネス", "新しいサブスク", "就活サービス", "服・ファッション", "コスメ・美容", "運転免許", "特になし"];
-export const SPENDING = ["食事・カフェ", "お酒・飲み会", "ファッション", "コスメ・美容", "推し活", "旅行", "自己投資（勉強・資格）", "ゲーム・アプリ課金", "趣味（スポーツ・音楽など）", "交際費・デート", "ガジェット", "貯金"];
-export const SPENDING_MAX = 3;
-export const PAINS = ["就活", "授業・課題", "研究", "バイト", "お金の管理", "住まい", "移動・通学", "人間関係", "健康・睡眠", "時間の使い方", "語学", "情報が多すぎて選べない", "特になし"];
-export const BUY_INFO_SOURCES = ["TikTok", "Instagram", "YouTube", "X", "LINE", "友達・家族", "Google検索", "比較サイト・口コミサイト", "Amazon・楽天のレビュー", "AI（ChatGPTなど）", "店頭で見る", "特に調べない"];
 export const PARTICIPATION = ["対面", "オンライン"];
 export const TIME_SLOTS = ["平日の昼", "平日の夜", "土日"];
 
@@ -134,10 +128,6 @@ export type Member = {
   main_sns: string | null;
   participation: string[];
   time_slots: string[];
-  plans_to_buy: string[] | null;      // 今後3か月で買う・始める予定のもの
-  spending_top: string[] | null;      // お金の使い道トップ3
-  pain_points: string[] | null;       // 最近「不便・不満」を感じたジャンル
-  buy_info_sources: string[] | null;  // 買う前に情報を集める場所
   tags: string[] | null;
   highlights: string[] | null;
   reward_method: string | null;
@@ -170,7 +160,7 @@ export const MEMBER_FIELDS = [
   "nationality", "languages", "is_international",
   "grad_year", "career_plan", "target_industries", "intern_count", "job_info_sources", "recent_actions",
   "housing", "monthly_budget", "part_time_freq", "payment_methods", "subscriptions",
-  "phone_os", "main_sns", "participation", "time_slots", "plans_to_buy", "spending_top", "pain_points", "buy_info_sources", "open_answer", "tags", "highlights", "reward_method",
+  "phone_os", "main_sns", "participation", "time_slots", "open_answer", "tags", "highlights", "reward_method",
   "interests", "part_time", "job_hunting", "apps",
   "contact_line", "contact_instagram", "contact_email", "referral", "note", "answer_seconds",
 ] as const;
@@ -178,7 +168,7 @@ export type MemberField = (typeof MEMBER_FIELDS)[number];
 
 const ARRAY_FIELDS = new Set<string>([
   "languages", "target_industries", "job_info_sources", "recent_actions", "payment_methods",
-  "subscriptions", "participation", "time_slots", "plans_to_buy", "spending_top", "pain_points", "buy_info_sources", "tags", "highlights", "interests",
+  "subscriptions", "participation", "time_slots", "tags", "highlights", "interests",
 ]);
 
 export const LABELS: Record<MemberField, string> = {
@@ -190,7 +180,6 @@ export const LABELS: Record<MemberField, string> = {
   housing: "住まい", monthly_budget: "自由に使えるお金（月）", part_time_freq: "バイトの頻度",
   payment_methods: "よく使う支払い", subscriptions: "払っているサブスク",
   phone_os: "スマホ", main_sns: "一番使うSNS", participation: "参加方法", time_slots: "参加しやすい時間",
-  plans_to_buy: "3か月以内に買う・始める予定", spending_top: "お金の使い道トップ3", pain_points: "最近の不便・不満", buy_info_sources: "買う前の情報源",
   open_answer: "最近払ってよかったもの", tags: "あなたを表すタグ", highlights: "注目してほしい特徴", reward_method: "謝礼の受け取り方法",
   interests: "興味（旧）", part_time: "アルバイト（旧）", job_hunting: "就活状況（旧）", apps: "よく使うアプリ（旧）",
   contact_line: "LINEの表示名", contact_instagram: "InstagramのID", contact_email: "メール", referral: "招待者", note: "メモ", answer_seconds: "回答時間（秒）",
@@ -203,7 +192,6 @@ const CHOICES: Record<string, string[]> = {
   job_info_sources: JOB_SOURCES, recent_actions: RECENT_ACTIONS, housing: HOUSING, monthly_budget: BUDGETS,
   part_time_freq: PT_FREQS, payment_methods: PAYMENTS, subscriptions: SUBSCRIPTIONS, phone_os: PHONES,
   main_sns: SNS_LIST, participation: PARTICIPATION, time_slots: TIME_SLOTS,
-  plans_to_buy: PLANS_TO_BUY, spending_top: SPENDING, pain_points: PAINS, buy_info_sources: BUY_INFO_SOURCES,
 };
 
 // CSV を Excel で開いたときに数式として動かないようにする
@@ -234,7 +222,6 @@ export function cleanMember(input: any): Partial<Member> {
     else if (!list.includes(out[k])) out[k] = null;
   }
   if (out.target_industries) out.target_industries = out.target_industries.slice(0, 3);
-  if (out.spending_top) out.spending_top = out.spending_top.slice(0, SPENDING_MAX);
   if (out.reward_method && !REWARD_METHODS.includes(out.reward_method)) out.reward_method = null;
   if (out.contact_instagram) out.contact_instagram = out.contact_instagram.replace(/^@+/, "").replace(/\s/g, "").slice(0, 40) || null;
   if (out.contact_line) out.contact_line = out.contact_line.slice(0, 40);
@@ -282,10 +269,6 @@ export function missingRequired(m: any): string | null {
   if (!m.subscriptions?.length) return "毎月お金を払っているサブスク";
   if (!m.phone_os) return "スマホ";
   if (!m.main_sns) return "一番長く使うSNS";
-  if (!m.plans_to_buy?.length) return "3か月以内に買う・始める予定のもの";
-  if (!m.spending_top?.length) return "お金の使い道";
-  if (!m.pain_points?.length) return "最近「不便・不満」を感じたこと";
-  if (!m.buy_info_sources?.length) return "買う前に情報を集める場所";
   return null;
 }
 

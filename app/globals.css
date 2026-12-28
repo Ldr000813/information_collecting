@@ -294,3 +294,12 @@ h3.sub{color:var(--accent)}
 .back-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;display:inline-flex;align-items:center;gap:4px;background:var(--navy);color:#fff;font-size:13px;font-weight:800;text-decoration:none;padding:11px 16px 11px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(11,31,58,.28)}
 .back-fab:active{transform:scale(.97)}
 .legal{padding-bottom:84px!important}
+/* 右側に浮かぶ進み具合の丸 */
+.progress-ring{position:fixed;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:35;width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(11,31,58,.22);display:flex;align-items:center;justify-content:center}
+.progress-ring svg{position:absolute;inset:2px;transform:rotate(-90deg)}
+.pr-track{fill:none;stroke:var(--line);stroke-width:5}
+.pr-bar{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .35s ease}
+.progress-ring span{position:relative;font-size:15px;font-weight:800;color:var(--navy)}
+.progress-ring span small{font-size:10px;margin-left:1px}
+.progress-ring.done .pr-bar{stroke:var(--emerald)}
+.progress-ring.done span{color:var(--emerald);font-size:20px}

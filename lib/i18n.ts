@@ -41,18 +41,6 @@ export const OPT_EN: Record<string, string> = {
   していない: "No part-time job", "週1〜2日": "1–2 days a week", "週3〜4日": "3–4 days a week", "週5日以上": "5+ days a week",
   現金: "Cash", クレジットカード: "Credit card", 交通系IC: "Transit IC card", 楽天ペイ: "Rakuten Pay", d払い: "d Barai",
   Amazonプライム: "Amazon Prime", ChatGPTなどAI: "AI tools (ChatGPT etc.)", 学習系アプリ: "Learning apps", なし: "None",
-  // お金と買い物・困りごと
-  パソコン: "Laptop / PC", スマホ: "Smartphone", "イヤホン・タブレットなどのガジェット": "Gadgets (earphones, tablet…)", 旅行: "Travel", 引っ越し: "Moving",
-  "資格・語学の講座": "License / language course", "ジム・フィットネス": "Gym / fitness", 新しいサブスク: "A new subscription", 就活サービス: "Job-hunting service",
-  "服・ファッション": "Clothes / fashion", "コスメ・美容": "Cosmetics / beauty", 運転免許: "Driver's license", 特になし: "Nothing in particular",
-  "食事・カフェ": "Eating out / cafés", "お酒・飲み会": "Drinks / parties", ファッション: "Fashion", 推し活: "Supporting an idol (oshi)",
-  "自己投資（勉強・資格）": "Self-investment (study, licenses)", "ゲーム・アプリ課金": "Games / in-app purchases", "趣味（スポーツ・音楽など）": "Hobbies (sports, music…)",
-  "交際費・デート": "Socializing / dating", ガジェット: "Gadgets", 貯金: "Saving",
-  就活: "Job hunting", "授業・課題": "Classes / assignments", 研究: "Research", バイト: "Part-time job", お金の管理: "Managing money", 住まい: "Housing",
-  "移動・通学": "Getting around / commuting", 人間関係: "Relationships", "健康・睡眠": "Health / sleep", 時間の使い方: "Time management", 語学: "Languages",
-  情報が多すぎて選べない: "Too much information to choose", "友達・家族": "Friends / family", Google検索: "Google search",
-  "比較サイト・口コミサイト": "Comparison / review sites", "Amazon・楽天のレビュー": "Amazon / Rakuten reviews", "AI（ChatGPTなど）": "AI (ChatGPT etc.)",
-  店頭で見る: "In stores", 特に調べない: "I don't really research",
   // 参加・謝礼
   対面: "In person", オンライン: "Online", 平日の昼: "Weekday daytime", 平日の夜: "Weekday evening", 土日: "Weekends",
   "現金（手渡し）": "Cash (in person)",
@@ -87,8 +75,6 @@ export const MISS_EN: Record<string, string> = {
   性別: "Gender", "学部・専攻": "Faculty / major", "国籍・出身": "Nationality / home country", 住まい: "Housing",
   月に自由に使えるお金: "Spending money per month", アルバイトの頻度: "Part-time job", よく使う支払い方法: "Payment methods you use",
   毎月お金を払っているサブスク: "Paid subscriptions", スマホ: "Phone", 一番長く使うSNS: "Social media you use most",
-  "3か月以内に買う・始める予定のもの": "What you plan to buy or start in the next 3 months", お金の使い道: "Where your money goes",
-  "最近「不便・不満」を感じたこと": "Recent frustrations", 買う前に情報を集める場所: "Where you research before buying",
   あなたを表すタグ: "Tags that describe you (choose at least 5)",
   インタビューに参加しやすい時間帯: "When you can join interviews", 謝礼の受け取り方法: "How to receive your reward",
 };

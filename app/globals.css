@@ -288,3 +288,5 @@ h3.sub{color:var(--accent)}
 .legal-box small{font-weight:400;color:var(--mute);margin-left:4px}
 .legal-btns{display:flex;flex-wrap:wrap;gap:8px}
 .legal-btns a{flex:1 1 auto;text-align:center;font-size:13px;font-weight:800;color:var(--accent);background:#fff;border:1px solid #C9D6EA;border-radius:8px;padding:8px 10px;text-decoration:none}
+.back-form{display:inline-block;margin:0 0 12px;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none}
+.en-sum .linkish{margin-top:8px;font-size:13px;font-weight:700}

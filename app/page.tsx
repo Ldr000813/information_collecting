@@ -8,6 +8,7 @@ import {
 } from "@/lib/fields";
 import { Lang, MISS_EN, optLabel } from "@/lib/i18n";
 import Intro from "./Intro";
+import LangSwitch from "./LangSwitch";
 
 type F = Record<string, any>;
 const INIT: F = {
@@ -24,7 +25,8 @@ const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めて�
 
 // 招待リンクは常に本番URLで作る（デプロイごとに変わるURLで開いた人のリンクが古くならないように）
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://information-collecting.vercel.app";
-const SAVED_KEY = "panel_registered"; // この端末で登録した会員番号・受取コード
+const SAVED_KEY = "panel_registered";
+const DRAFT_KEY = "panel_draft"; // 入力途中の下書き // この端末で登録した会員番号・受取コード
 // 端末ごとのランダムなID（同じ端末からの二重登録を防ぐ）
 function deviceId(): string {
   try {
@@ -89,7 +91,7 @@ const T = {
     uses: ["条件に合う調査があるときに、あなたに合うかを判断するため", "「この属性の学生が何人いるか」といった人数の集計（個人が分からない形）", "「特に注目してほしい特徴」に書いた内容（健康・障害などを含む場合も）を、調査のご案内に使うこと"],
     privacyMore: `このフォームでは名前や連絡先を聞きません。ニックネームなど、あなたが誰か分かる情報を企業に渡すことはありません。調査への参加は毎回自由で、断っても問題ありません。登録内容の変更・削除は、いつでも運営（LINE・Instagram または ${MAIL}）にご連絡ください。`,
     agree: <>利用規約とプライバシーポリシーを確認し、同意して登録します</>,
-    legalLead: "登録する前に、必ずお読みください。", terms: "利用規約", privacyPolicy: "プライバシーポリシー", about: "運営者情報", newTab: "（別のタブで開きます）",
+    legalLead: "登録する前に、必ずお読みください。", terms: "利用規約", privacyPolicy: "プライバシーポリシー", about: "運営者情報", newTab: "（入力した内容は消えません）",
     sending: "送信中…", submit: "登録してモンスター引換券を受け取る",
     errMissing: (k: string) => `「${k}」を入力してください`, errConsent: "内容を確認して、同意にチェックしてください",
     errFail: "登録に失敗しました。時間をおいてもう一度お試しください。",
@@ -164,7 +166,7 @@ const T = {
     uses: ["decide whether a project fits you", "count how many students have certain attributes (never identifying you)", "invite you to projects based on what you wrote in \"What makes you stand out\" (including health or disability if you wrote it)"],
     privacyMore: `This form doesn't ask for your name or contact details. We never give companies anything that identifies you, such as your nickname. Joining a project is always optional. To change or delete your data at any time, contact us via LINE, Instagram or ${MAIL}.`,
     agree: <>I have read and agree to the Terms of Service and Privacy Policy</>,
-    legalLead: "Please read these before signing up (in Japanese, with an English summary).", terms: "Terms of Service", privacyPolicy: "Privacy Policy", about: "About us", newTab: "(opens in a new tab)",
+    legalLead: "Please read these before signing up.", terms: "Terms of Service", privacyPolicy: "Privacy Policy", about: "About us", newTab: "(your answers will be kept)",
     sending: "Sending…", submit: "Sign up and get your Monster voucher",
     errMissing: (k: string) => `Please answer "${MISS_EN[k.replace(/（.*）$/, "")] || k}"`, errConsent: "Please read the terms and tick the box to agree",
     errFail: "Sign-up failed. Please try again later.",
@@ -234,16 +236,6 @@ function Chips({ list, value, multi, max, onChange, lang }: { list: string[]; va
   );
 }
 
-function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
-  return (
-    <div className="lang-switch" role="group" aria-label="Language">
-      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8ZM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4ZM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4H4.3Zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16ZM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8Zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4Zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4Zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6Zm1.7-5.6a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4h-3.4Z"/></svg>
-      <button type="button" className={lang === "ja" ? "on" : ""} onClick={() => setLang("ja")}>日本語</button>
-      <button type="button" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>English</button>
-    </div>
-  );
-}
-
 export default function Register() {
   const [lang, setLangState] = useState<Lang>("ja");
   const t = T[lang];
@@ -251,6 +243,7 @@ export default function Register() {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
+  const restored = useRef(false); // 下書きの復元が終わるまで保存しない
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
   const [closed, setClosed] = useState(false); // 募集終了ならサーバーの確認後に true
@@ -285,13 +278,29 @@ export default function Register() {
     try { if (invited || !sessionStorage.getItem("panel_intro_seen")) setIntro(true); } catch { setIntro(true); }
     fetch("/api/status", { cache: "no-store" }).then((r) => r.json()).then((d) => setClosed(d?.open === false)).catch(() => setClosed(false));
     const ref = new URLSearchParams(location.search).get("ref");
+    // 入力の途中で規約などのページに移動しても、戻ってきたら続きから入力できるようにする（24時間以内の下書き）
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      if (d?.f && Date.now() - (d.savedAt || 0) < 24 * 60 * 60 * 1000) {
+        setF({ ...INIT, ...d.f, website: "" });
+        setConsent(!!d.consent); setHlText(d.hlText || ""); if (d.startedAt) setStartedAt(d.startedAt);
+        if (d.f.nickname || d.f.university) setIntro(false); // 入力の途中なら紹介アニメーションは飛ばす
+      }
+    } catch {}
     if (ref) setF((p) => ({ ...p, referral: ref.slice(0, 60) }));
+    restored.current = true;
     // この端末で登録済みなら、会員番号と受取コードをもう一度表示する（番号をなくして再登録するのを防ぐ）
     try {
       const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "null");
       if (saved?.code) { setMyCode(saved.code); setMyPin(saved.pin || ""); setWasRegistered(true); setDone(true); setIntro(false); }
     } catch {}
   }, []); // eslint-disable-line
+
+  // 入力のたびに下書きを保存（見えないボット対策の項目は保存しない）
+  useEffect(() => {
+    if (!restored.current || done) return;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ f: { ...f, website: "" }, consent, hlText, startedAt, savedAt: Date.now() })); } catch {}
+  }, [f, consent, hlText, startedAt, done]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -309,7 +318,7 @@ export default function Register() {
       if (r.status === 409) { setClosed(true); scrollTo(0, 0); return; }
       if (r.ok && d.code) {
         setMyCode(d.code); setMyPin(d.pin || "");
-        try { localStorage.setItem(SAVED_KEY, JSON.stringify({ code: d.code, pin: d.pin || "" })); } catch {}
+        try { localStorage.setItem(SAVED_KEY, JSON.stringify({ code: d.code, pin: d.pin || "" })); localStorage.removeItem(DRAFT_KEY); } catch {}
         setDone(true); scrollTo(0, 0); return;
       }
       setErr(lang === "en" ? t.errFail : d.error || t.errFail);
@@ -532,9 +541,9 @@ export default function Register() {
           <div className="legal-box">
             <p>{t.legalLead}<small>{t.newTab}</small></p>
             <div className="legal-btns">
-              <a href="/terms" target="_blank" rel="noopener">{t.terms}</a>
-              <a href="/privacy" target="_blank" rel="noopener">{t.privacyPolicy}</a>
-              <a href="/about" target="_blank" rel="noopener">{t.about}</a>
+              <a href={`/terms?lang=${lang}`} target="_blank" rel="noopener">{t.terms}</a>
+              <a href={`/privacy?lang=${lang}`} target="_blank" rel="noopener">{t.privacyPolicy}</a>
+              <a href={`/about?lang=${lang}`} target="_blank" rel="noopener">{t.about}</a>
             </div>
           </div>
           <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{t.agree}</label>
@@ -543,7 +552,7 @@ export default function Register() {
         </div>
       </form>
       <nav className="legal-links" style={{ paddingBottom: 30 }}>
-        <a href="/about">{t.about}</a><a href="/terms">{t.terms}</a><a href="/privacy">{t.privacyPolicy}</a>
+        <a href={`/about?lang=${lang}`} target="_blank" rel="noopener">{t.about}</a><a href={`/terms?lang=${lang}`} target="_blank" rel="noopener">{t.terms}</a><a href={`/privacy?lang=${lang}`} target="_blank" rel="noopener">{t.privacyPolicy}</a>
       </nav>
     </>
   );

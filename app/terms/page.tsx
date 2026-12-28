@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { OPERATOR } from "@/lib/operator";
 import { LegalShell, Contact } from "../LegalShell";
 
 export const metadata: Metadata = { title: `利用規約 ｜ ${OPERATOR.name}` };
 
-export default function Terms() {
-  return (
-    <LegalShell title="利用規約"
-      enSummary="By signing up you agree to these terms. One sign-up per person. Joining any project is optional. The thank-you gift is one Monster voucher per verified member, plus one for each invited friend who signs up and is verified; duplicate or fake sign-ups are not eligible. You can delete your data at any time. If we change these terms in an important way, we will tell you in advance. If the service ends, we will delete all member data.">
-      <p>この利用規約（以下「本規約」）は、{OPERATOR.name}（以下「運営者」）が提供する協力メンバー登録と、それに関連するリサーチのご案内（以下「本サービス」）の利用条件を定めるものです。登録する方（以下「メンバー」）は、本規約と <Link href="/privacy">プライバシーポリシー</Link> に同意したうえでご利用ください。</p>
+// 日本語版（こちらが正式）
+const Ja = (
+  <>
+      <p>この利用規約（以下「本規約」）は、{OPERATOR.name}（以下「運営者」）が提供する協力メンバー登録と、それに関連するリサーチのご案内（以下「本サービス」）の利用条件を定めるものです。登録する方（以下「メンバー」）は、本規約と <a href="/privacy?lang=ja">プライバシーポリシー</a> に同意したうえでご利用ください。</p>
 
       <h2>第1条（本サービスの内容）</h2>
       <ol>
@@ -76,9 +74,89 @@ export default function Terms() {
       <p>本規約は日本の法律に従って解釈します。本サービスに関して紛争が起きたときは、京都地方裁判所を第一審の専属的合意管轄裁判所とします。</p>
 
       <h2>お問い合わせ</h2>
-      <Contact />
+      <Contact lang="ja" />
 
-      <p className="note legal-date">制定：{OPERATOR.enacted}　／　最終改定：{OPERATOR.updated}</p>
-    </LegalShell>
+      
+  </>
+);
+
+// 英語版
+const En = (
+  <>
+      <p>These Terms of Service ("Terms") set out the conditions for using the member sign-up and related research invitations ("the Service") provided by Student Voice Research ("we" or "the operator"). Please agree to these Terms and our <a href="/privacy?lang=en">Privacy Policy</a> before signing up.</p>
+
+      <h2>Article 1 (The Service)</h2>
+      <ol>
+        <li>Based on your answers, we invite you to research projects from companies that want to hear from students (interviews, surveys, product trials, etc.; "Projects").</li>
+        <li>Joining any Project is always optional. Declining has no disadvantage.</li>
+        <li>We tell you the details, date and reward of each Project when we invite you.</li>
+      </ol>
+
+      <h2>Article 2 (Sign-up)</h2>
+      <ol>
+        <li>One sign-up per person.</li>
+        <li>Please answer truthfully about yourself.</li>
+        <li>Do not use your real name as your nickname.</li>
+        <li>Keep your member number and claim code safe. Do not share your claim code with anyone.</li>
+      </ol>
+
+      <h2>Article 3 (Thank-you gift and inviting friends)</h2>
+      <ol>
+        <li>As thanks for signing up, each member receives one Monster energy drink voucher (an e-gift such as LINE Gift). Send your member number and claim code to our LINE or Instagram; we send the voucher after confirming them.</li>
+        <li>For each new member who signs up through your invite link (member number) and completes the confirmation above, you receive one additional voucher.</li>
+        <li>Gifts are not given, and we may ask you to return gifts already sent, in these cases: duplicate sign-ups, inviting yourself, false answers, using someone else's member number or claim code, or any other conduct we judge to be fraudulent.</li>
+        <li>If the voucher item is discontinued or otherwise unavailable, we may replace it with something of similar value.</li>
+      </ol>
+
+      <h2>Article 4 (Prohibited conduct)</h2>
+      <p>Members must not:</p>
+      <ul>
+        <li>sign up more than once, impersonate others or give false answers</li>
+        <li>use someone else's member number or claim code</li>
+        <li>share non-public company information learned through a Project (such as unreleased products) with others or on social media without permission</li>
+        <li>harass or defame us, companies or other members</li>
+        <li>use the Service for sales, solicitation, religious or political activities</li>
+        <li>do anything else that breaks the law or public order</li>
+      </ul>
+      <p>We may cancel the registration of anyone who breaks these rules.</p>
+
+      <h2>Article 5 (Leaving and deleting your data)</h2>
+      <ol>
+        <li>You can leave at any time. Just tell us "I want to leave" using the contacts below.</li>
+        <li>We delete your registration within {OPERATOR.responseDays} days of your request. We may keep minimal records needed for accounting (such as the date and number of gifts sent), separated from your answers.</li>
+      </ol>
+
+      <h2>Article 6 (Changes to or ending of the Service)</h2>
+      <ol>
+        <li>We may change or end the Service.</li>
+        <li>If we end the Service, we will announce it at least 30 days in advance, in principle, via our LINE, Instagram and this page.</li>
+        <li>When the Service ends, we delete all member data. If the business is handed over to someone else, we will tell you in advance and transfer only the data of members who agree.</li>
+      </ol>
+
+      <h2>Article 7 (Responsibility)</h2>
+      <ol>
+        <li>We handle Projects and communication with companies in good faith. If any trouble occurs, contact us below and we will step in.</li>
+        <li>Except in cases of our intentional misconduct or gross negligence, we are not liable for damages arising from your use of the Service.</li>
+      </ol>
+
+      <h2>Article 8 (Changes to these Terms)</h2>
+      <ol>
+        <li>We may change these Terms when necessary.</li>
+        <li>Before any change that is important or disadvantageous to members, we will announce what changes and when on this page and via our LINE and Instagram.</li>
+        <li>If you do not agree with the changes, you can leave under Article 5.</li>
+      </ol>
+
+      <h2>Article 9 (Governing law and jurisdiction)</h2>
+      <p>These Terms are governed by the laws of Japan. The Kyoto District Court has exclusive jurisdiction as the court of first instance for any dispute about the Service.</p>
+
+      <h2>Contact</h2>
+      <Contact lang="en" />
+  </>
+);
+
+export default function Terms() {
+  return (
+    <LegalShell title={{ ja: "利用規約", en: "Terms of Service" }} ja={Ja} en={En} dated
+      enSummary="By signing up you agree to these terms. One sign-up per person. Joining any project is optional. The thank-you gift is one Monster voucher per verified member, plus one for each invited friend who signs up and is verified; duplicate or fake sign-ups are not eligible. You can delete your data at any time. If we change these terms in an important way, we will tell you in advance. If the service ends, we will delete all member data." />
   );
 }

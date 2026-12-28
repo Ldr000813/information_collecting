@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { OPERATOR } from "@/lib/operator";
 import { LegalShell, Contact } from "../LegalShell";
 
 export const metadata: Metadata = { title: `プライバシーポリシー ｜ ${OPERATOR.name}` };
 
-export default function Privacy() {
-  return (
-    <LegalShell title="プライバシーポリシー"
-      enSummary="We collect your survey answers (no real name, no address beyond prefecture, no phone number). Only the operators can see them. Companies only receive anonymous totals, never anything that identifies you. We keep data for up to 2 years after your last update and delete it immediately if you ask or if the service ends. We use Supabase, Vercel and similar services to store and run the service. Contact us any time to see, correct or delete your data.">
+// 日本語版（こちらが正式）
+const Ja = (
+  <>
       <p>{OPERATOR.name}（以下「運営者」）は、協力メンバー登録で預かる個人情報を、次のとおり取り扱います。</p>
 
       <h2>1. 取得する情報</h2>
@@ -52,7 +50,7 @@ export default function Privacy() {
         <li>登録情報を見られるのは運営メンバーだけです。管理画面はパスワードで保護しています。</li>
         <li>データベースは、ウェブサイトのサーバーからしか読み書きできない設定にしています。</li>
         <li>通信は暗号化（HTTPS）しています。</li>
-        <li>運営者から連絡するのは、<Link href="/about">運営者情報</Link>に載せたLINE・Instagram・メールからだけです。運営者が、お金・パスワード・口座番号・住所・本名を求めることはありません。</li>
+        <li>運営者から連絡するのは、<a href="/about?lang=ja">運営者情報</a>に載せたLINE・Instagram・メールからだけです。運営者が、お金・パスワード・口座番号・住所・本名を求めることはありません。</li>
       </ul>
 
       <h2>6. 保存期間と削除</h2>
@@ -67,16 +65,94 @@ export default function Privacy() {
       <p>ご自身の登録情報の確認・訂正・削除・利用停止は、いつでも下のお問い合わせ先にご依頼ください。なりすましを防ぐため、会員番号と受取コードで本人確認をしたうえで、{OPERATOR.responseDays}日以内に対応します。</p>
 
       <h2>8. 端末に保存する情報</h2>
-      <p>このフォームは、あなたのスマホやパソコンのブラウザに、会員番号・受取コード・表示言語・端末ごとのランダムなIDを保存します。会員番号の再表示や二重登録の防止に使います。広告やアクセス解析のためのCookieは使っていません。</p>
+      <p>このフォームは、あなたのスマホやパソコンのブラウザに、会員番号・受取コード・表示言語・端末ごとのランダムなID・入力途中の回答を保存します。会員番号の再表示、規約などを読んでいる間の入力内容の保持、二重登録の防止に使います。広告やアクセス解析のためのCookieは使っていません。</p>
 
       <h2>9. このポリシーの変更</h2>
       <p>このポリシーを変更するときは、このページで新しい内容をお知らせします。利用目的を広げるなど重要な変更をするときは、事前に運営者のLINE・Instagramでもお知らせし、必要な場合は改めて同意をいただきます。</p>
 
       <h2>10. お問い合わせ窓口</h2>
       <p>{OPERATOR.name}　{OPERATOR.representative ? `代表 ${OPERATOR.representative}` : ""}</p>
-      <Contact />
+      <Contact lang="ja" />
 
-      <p className="note legal-date">制定：{OPERATOR.enacted}　／　最終改定：{OPERATOR.updated}</p>
-    </LegalShell>
+      
+  </>
+);
+
+// 英語版
+const En = (
+  <>
+      <p>Student Voice Research ("we") handles the personal information you provide when signing up as follows.</p>
+
+      <h2>1. Information we collect</h2>
+      <ul>
+        <li><b>Your survey answers</b>: nickname, gender, prefecture (nothing more detailed), university, year, field of study, faculty/major, whether you are an international student, nationality, career plans, recent activities, lifestyle and money (ranges only), phone and social media, tags, how and when you can join interviews, and who invited you</li>
+        <li><b>Optional text</b>: "What makes you stand out". If you write about health, disability or similar sensitive matters, we collect it with your consent and use it only for the purposes below.</li>
+        <li><b>Contact information</b>: your LINE display name or Instagram username when you send us your member number and claim code by DM</li>
+        <li><b>Fraud prevention</b>: a random ID for your device, an irreversible conversion of your connection (IP address), and how long you took to answer</li>
+        <li><b>Interview records</b>: key points of the conversation if you join a Project (we tell you before recording)</li>
+      </ul>
+      <p>This form does not collect your real name, address (beyond prefecture), phone number, email address or bank account number.</p>
+
+      <h2>2. How we use it</h2>
+      <ol>
+        <li>To choose and invite you to suitable Projects</li>
+        <li>To make anonymous totals, such as "how many students have certain attributes"</li>
+        <li>To send your thank-you gift and rewards</li>
+        <li>To prevent fraud such as duplicate sign-ups</li>
+        <li>To improve the Service</li>
+      </ol>
+      <p>We will ask for your consent before using it for any other purpose.</p>
+
+      <h2>3. Sharing with companies and other third parties</h2>
+      <ol>
+        <li>Companies only receive anonymous totals. We never give them your nickname, contact details, member number or anything else that identifies you.</li>
+        <li>If part of your answers needs to be shared with a company for a Project, we will tell you what and with whom each time, and share it only with your consent.</li>
+        <li>We never share your information with third parties without your consent, except when required by law. We never sell personal information.</li>
+      </ol>
+
+      <h2>4. Services we use</h2>
+      <p>We use the following services to store and process data. Their servers may be located outside Japan.</p>
+      <ul>
+        <li>Supabase (database and file storage)</li>
+        <li>Vercel (website hosting)</li>
+        <li>Resend (emails notifying us of new sign-ups; nickname only)</li>
+        <li>Google Gemini (organizing interview notes, used only by the operator)</li>
+      </ul>
+
+      <h2>5. Security</h2>
+      <ul>
+        <li>Only our team members can see your data. The admin screen is password-protected.</li>
+        <li>The database can only be read or written through our website's server.</li>
+        <li>All communication is encrypted (HTTPS).</li>
+        <li>We only contact you from the LINE, Instagram and email accounts listed on <a href="/about?lang=en">About us</a>. We never ask for money, passwords, bank account numbers, your address or your real name.</li>
+      </ul>
+
+      <h2>6. How long we keep it, and deletion</h2>
+      <ol>
+        <li>We keep your data for 2 years after your last sign-up or update, then delete it.</li>
+        <li>If you ask us to delete your data or leave, we delete it within {OPERATOR.responseDays} days.</li>
+        <li>If the Service ends, we delete all member data. If the business is handed over, we will tell you in advance and transfer only the data of members who agree.</li>
+        <li>We may keep minimal records needed for accounting (such as the date and number of gifts sent), separated from your answers.</li>
+      </ol>
+
+      <h2>7. Seeing, correcting, deleting or stopping use of your data</h2>
+      <p>You can ask us at any time to show, correct, delete or stop using your data. To prevent impersonation, we confirm your identity with your member number and claim code, then respond within {OPERATOR.responseDays} days.</p>
+
+      <h2>8. Information stored on your device</h2>
+      <p>This form stores your member number, claim code, language setting, a random device ID and your unfinished answers in your browser. We use them to show your member number again, keep your answers while you read other pages, and prevent duplicate sign-ups. We do not use cookies for advertising or analytics.</p>
+
+      <h2>9. Changes to this policy</h2>
+      <p>If we change this policy, we will post the new version on this page. For important changes, such as using your data for new purposes, we will also tell you in advance via our LINE and Instagram, and ask for your consent again where needed.</p>
+
+      <h2>10. Contact</h2>
+      <p>Student Voice Research{OPERATOR.representative ? ` — Representative: ${OPERATOR.representative}` : ""}</p>
+      <Contact lang="en" />
+  </>
+);
+
+export default function Privacy() {
+  return (
+    <LegalShell title={{ ja: "プライバシーポリシー", en: "Privacy Policy" }} ja={Ja} en={En} dated
+      enSummary="We collect your survey answers (no real name, no address beyond prefecture, no phone number). Only the operators can see them. Companies only receive anonymous totals, never anything that identifies you. We keep data for up to 2 years after your last update and delete it immediately if you ask or if the service ends. We use Supabase, Vercel and similar services to store and run the service. Contact us any time to see, correct or delete your data." />
   );
 }

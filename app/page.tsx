@@ -77,6 +77,8 @@ const T = {
     s7: "7. 暮らしとスマホ", s7Note: "あなたに合う調査をお声がけするために使います。金額は範囲だけで、細かくは聞きません。答えたくない場合は「答えたくない」を選べます。",
     life: "暮らしとお金", housing: "住まい", budget: "月に自由に使えるお金", pt: "アルバイトの頻度", pay: "よく使う支払い方法", subs: "毎月お金を払っているサブスク",
     phoneSns: "スマホとSNS", phone: "スマホ", sns: "一番長く使うSNS",
+    pCareer: "就活について", pInterview: "インタビューへの参加", pLife: "暮らしについて", pLast: "最後に",
+    missLeft: (n: number) => `未回答の質問が${n}つあります`,
     spend: "お金の使い道トップ3は？", pains: "最近「不便・不満」を感じたことは？",
     start: "はじめる", next: "次へ", back: "戻る", skip: "スキップ", qOf: (n: number, total: number) => `${n} / ${total}`,
     chooseUpTo: (n: number) => `${n}つまで選べます`, chooseAny: "当てはまるものをすべて選んでください", chooseOne: "1つ選んでください",
@@ -157,6 +159,8 @@ const T = {
     s7: "7. Lifestyle & phone", s7Note: "We use these to invite you to projects that fit you. We only ask for ranges, never exact amounts. You can choose \"Prefer not to say\" for money.",
     life: "Living & money", housing: "Housing", budget: "Spending money per month", pt: "Part-time job", pay: "Payment methods you use", subs: "Paid subscriptions",
     phoneSns: "Phone & social media", phone: "Phone", sns: "Social media you use most",
+    pCareer: "Job hunting", pInterview: "Joining interviews", pLife: "Your lifestyle", pLast: "Last step",
+    missLeft: (n: number) => `${n} question(s) still need an answer`,
     spend: "Where does your money go? (top 3)", pains: "What has frustrated you lately?",
     start: "Start", next: "Next", back: "Back", skip: "Skip", qOf: (n: number, total: number) => `${n} / ${total}`,
     chooseUpTo: (n: number) => `Choose up to ${n}`, chooseAny: "Choose everything that applies", chooseOne: "Choose one",
@@ -299,6 +303,7 @@ export default function Register() {
   // 1問ずつの画面：いま何問目か（0＝はじめの画面）と、進む向き（アニメーション用）
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  const [showMiss, setShowMiss] = useState(false); // 未回答の質問を赤く示す
   const restored = useRef(false); // 下書きの復元が終わるまで保存しない
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
@@ -459,48 +464,47 @@ export default function Register() {
     );
   }
 
-  // ───── 1問ずつの画面 ─────
-  type Step = { key: string; title: string; note?: React.ReactNode; pi?: boolean; optional?: boolean; valid: boolean; auto?: boolean; body: React.ReactNode };
+  // ───── ページ分けした画面（個人情報は1ページ・合計10ページ） ─────
+  type Q = { key: string; title: string; note?: React.ReactNode; optional?: boolean; valid: boolean; body: React.ReactNode };
   const single = (k: string, list: string[], cols: 1 | 2 | 3 = 2) => (
-    <Cards list={list} value={f[k]} cols={cols} lang={lang} onChange={(v) => { set(k, v); if (v) setTimeout(() => go(1, k), 260); }} />
+    <Cards list={list} value={f[k]} cols={cols} lang={lang} onChange={(v) => set(k, v)} />
   );
   const multi = (k: string, list: string[], max?: number, cols: 1 | 2 | 3 = 2) => (
     <Cards list={list} value={f[k]} multi max={max} cols={cols} lang={lang} onChange={(v) => set(k, v)} />
   );
   const text = (k: string, ph: string, max = 60, extra?: React.ReactNode) => (
     <>
-      <input className="in big" value={f[k]} onChange={(e) => set(k, e.target.value)} placeholder={ph} maxLength={max} autoFocus
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (steps[step]?.valid) go(1); } }} />
+      <input className="in big" value={f[k]} onChange={(e) => set(k, e.target.value)} placeholder={ph} maxLength={max}
+        onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
       {extra}
     </>
   );
   const quickPrefs = ["京都府", "大阪府", "兵庫県", "滋賀県", "奈良県", "東京都"];
-  const steps: Step[] = [
-    { key: "welcome", title: "", valid: true, body: null },
-    { key: "nickname", title: t.nickname, note: t.nickHint, pi: true, valid: !!f.nickname.trim() && !looksLikeRealName(f.nickname),
+  const qs: Q[] = [
+    { key: "nickname", title: t.nickname, note: t.nickHint, valid: !!f.nickname.trim() && !looksLikeRealName(f.nickname),
       body: text("nickname", t.nickPh, 20, looksLikeRealName(f.nickname) ? <p className="q-warn">{t.realName}</p> : <p className="note">{t.nickNote}</p>) },
-    { key: "gender", title: t.gender, pi: true, valid: !!f.gender, auto: true, body: single("gender", GENDERS) },
-    { key: "prefecture", title: t.pref, note: t.prefHint, pi: true, valid: !!f.prefecture,
+    { key: "gender", title: t.gender, valid: !!f.gender, body: single("gender", GENDERS) },
+    { key: "prefecture", title: t.pref, note: t.prefHint, valid: !!f.prefecture,
       body: <>
-        <Cards list={quickPrefs} value={quickPrefs.includes(f.prefecture) ? f.prefecture : ""} lang={lang} cols={3} onChange={(v) => { set("prefecture", v); if (v) setTimeout(() => go(1, "prefecture"), 260); }} />
+        <Cards list={quickPrefs} value={quickPrefs.includes(f.prefecture) ? f.prefecture : ""} lang={lang} cols={3} onChange={(v) => set("prefecture", v)} />
         <select className="in big" style={{ marginTop: 10 }} value={quickPrefs.includes(f.prefecture) ? "" : f.prefecture} onChange={(e) => set("prefecture", e.target.value)}>
           <option value="">{t.otherPref}</option>
           {PREFECTURES.filter((p) => !quickPrefs.includes(p)).map((p) => <option key={p} value={p}>{optLabel(lang, p)}</option>)}
         </select>
       </> },
-    { key: "university", title: t.univ, pi: true, valid: !!f.university.trim(), body: text("university", t.univPh) },
-    { key: "grade", title: t.grade, pi: true, valid: !!f.grade, auto: true, body: single("grade", GRADES) },
-    { key: "field_type", title: t.field, pi: true, valid: !!f.field_type, auto: true, body: single("field_type", FIELD_TYPES, 3) },
-    { key: "faculty", title: t.faculty, pi: true, valid: !!f.faculty.trim(), body: text("faculty", t.facultyPh) },
-    { key: "is_international", title: t.intl, pi: true, valid: typeof f.is_international === "boolean", auto: true,
+    { key: "university", title: t.univ, valid: !!f.university.trim(), body: text("university", t.univPh) },
+    { key: "grade", title: t.grade, valid: !!f.grade, body: single("grade", GRADES, 3) },
+    { key: "field_type", title: t.field, valid: !!f.field_type, body: single("field_type", FIELD_TYPES, 3) },
+    { key: "faculty", title: t.faculty, valid: !!f.faculty.trim(), body: text("faculty", t.facultyPh) },
+    { key: "is_international", title: t.intl, valid: typeof f.is_international === "boolean",
       body: <Cards list={["yes", "no"]} value={f.is_international === true ? "yes" : f.is_international === false ? "no" : ""} lang={lang}
         label={(v) => (v === "yes" ? t.yes : t.no)}
-        onChange={(v) => { set("is_international", v === "yes" ? true : v === "no" ? false : null); if (v) setTimeout(() => go(1, "is_international"), 260); }} /> },
-    { key: "nationality", title: t.nat, pi: true, valid: !!f.nationality.trim(), body: text("nationality", t.natPh, 40) },
-    { key: "grad_year", title: t.gradYear, valid: !!f.grad_year, auto: true, body: single("grad_year", GRAD_YEARS) },
-    { key: "career_plan", title: t.plan, valid: !!f.career_plan, auto: true, body: single("career_plan", CAREER_PLANS) },
+        onChange={(v) => set("is_international", v === "yes" ? true : v === "no" ? false : null)} /> },
+    { key: "nationality", title: t.nat, valid: !!f.nationality.trim(), body: text("nationality", t.natPh, 40) },
+    { key: "grad_year", title: t.gradYear, valid: !!f.grad_year, body: single("grad_year", GRAD_YEARS, 3) },
+    { key: "career_plan", title: t.plan, valid: !!f.career_plan, body: single("career_plan", CAREER_PLANS) },
+    { key: "intern_count", title: t.intern, valid: !!f.intern_count, body: single("intern_count", INTERN_COUNTS, 3) },
     { key: "target_industries", title: t.industries, note: t.chooseUpTo(3), valid: f.target_industries.length > 0, body: multi("target_industries", INDUSTRIES, 3) },
-    { key: "intern_count", title: t.intern, valid: !!f.intern_count, auto: true, body: single("intern_count", INTERN_COUNTS) },
     { key: "job_info_sources", title: t.sources, note: t.chooseAny, valid: f.job_info_sources.length > 0, body: multi("job_info_sources", JOB_SOURCES) },
     { key: "recent_actions", title: t.s4.replace(/^\d+\.\s*/, ""), note: t.chooseAny, valid: f.recent_actions.length > 0, body: multi("recent_actions", RECENT_ACTIONS, undefined, 1) },
     { key: "tags", title: t.s5.replace(/^\d+\.\s*/, ""), note: t.tagNote(TAGS_MIN, TAGS_MAX), valid: f.tags.length >= TAGS_MIN,
@@ -515,12 +519,12 @@ export default function Register() {
         ))}
         <p className={"tagcount sticky-count" + (f.tags.length >= TAGS_MIN ? " ok" : "")}>{t.tagCount(f.tags.length, Math.max(0, TAGS_MIN - f.tags.length), f.tags.length >= TAGS_MAX)}</p>
       </> },
-    { key: "participation", title: t.how, note: t.interviewNote, valid: f.participation.length > 0, body: multi("participation", PARTICIPATION) },
+    { key: "participation", title: t.how, note: t.chooseAny, valid: f.participation.length > 0, body: multi("participation", PARTICIPATION) },
     { key: "time_slots", title: t.when, note: t.chooseAny, valid: f.time_slots.length > 0, body: multi("time_slots", TIME_SLOTS, undefined, 3) },
-    { key: "housing", title: t.housing, valid: !!f.housing, auto: true, body: single("housing", HOUSING) },
-    { key: "monthly_budget", title: t.budget, note: t.moneyNote, valid: !!f.monthly_budget, auto: true, body: single("monthly_budget", BUDGETS, 1) },
+    { key: "housing", title: t.housing, valid: !!f.housing, body: single("housing", HOUSING) },
+    { key: "monthly_budget", title: t.budget, note: t.moneyNote, valid: !!f.monthly_budget, body: single("monthly_budget", BUDGETS) },
+    { key: "main_sns", title: t.sns, valid: !!f.main_sns, body: single("main_sns", SNS_LIST, 3) },
     { key: "subscriptions", title: t.subs, note: t.chooseAny, valid: f.subscriptions.length > 0, body: multi("subscriptions", SUBSCRIPTIONS) },
-    { key: "main_sns", title: t.sns, valid: !!f.main_sns, auto: true, body: single("main_sns", SNS_LIST) },
     { key: "spending_top", title: t.spend, note: t.chooseUpTo(SPENDING_MAX), valid: f.spending_top.length > 0, body: multi("spending_top", SPENDING, SPENDING_MAX) },
     { key: "pain_points", title: t.pains, note: t.chooseAny, valid: f.pain_points.length > 0, body: multi("pain_points", PAINS) },
     { key: "highlights", title: t.s8.replace(/^\d+\.\s*/, ""), note: t.s8Note(HIGHLIGHTS_MIN, HIGHLIGHTS_MAX), optional: true, valid: true,
@@ -532,7 +536,7 @@ export default function Register() {
       </> },
     { key: "referral", title: t.invH, note: t.invNote, optional: true, valid: true,
       body: <>{text("referral", t.invPh, 40)}<p className="note" style={{ marginTop: 8 }}>{t.invShare}</p></> },
-    { key: "confirm", title: t.confirmH, valid: consent,
+    { key: "consent", title: t.confirmH, valid: consent,
       body: <>
         <div className="consent">
           {t.useOnly}
@@ -549,26 +553,52 @@ export default function Register() {
           </div>
         </div>
         <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{t.agree}</label>
-        {err && <p className="err">{err}</p>}
       </> },
   ];
-  const total = steps.length - 1;                 // はじめの画面を除いた問題数
+  const Qmap = Object.fromEntries(qs.map((q) => [q.key, q]));
+  // ページの組み立て（0＝はじめの画面）。複数選択はなるべく1ページに1問
+  const pages: { title: string; keys: string[]; pi?: boolean }[] = [
+    { title: "", keys: [] },
+    { title: t.piTitle, pi: true, keys: ["nickname", "gender", "prefecture", "university", "grade", "field_type", "faculty", "is_international", "nationality"] },
+    { title: t.pCareer, keys: ["grad_year", "career_plan", "intern_count", "target_industries"] },
+    { title: "", keys: ["job_info_sources"] },
+    { title: "", keys: ["recent_actions"] },
+    { title: "", keys: ["tags"] },
+    { title: t.pInterview, keys: ["participation", "time_slots"] },
+    { title: t.pLife, keys: ["housing", "monthly_budget", "main_sns", "subscriptions"] },
+    { title: "", keys: ["spending_top"] },
+    { title: "", keys: ["pain_points"] },
+    { title: t.pLast, keys: ["highlights", "referral", "consent"] },
+  ];
+  const total = pages.length - 1;
   const cur = Math.min(step, total);
-  const S = steps[cur];
-  const progress = Math.round((Math.max(0, cur - 1) / (total - 1)) * 100) + (cur === total && consent ? 0 : 0);
-  // 進む・戻る。fromKey を渡したときは、まだその問題にいる場合だけ進む（1つ選んで自動で進むとき用）
-  function go(d: 1 | -1, fromKey?: string) {
-    if (fromKey && steps[cur]?.key !== fromKey) return;
-    setErr(""); setDir(d > 0 ? "fwd" : "back");
+  const P = pages[cur];
+  const pageQs = P.keys.map((k) => Qmap[k]);
+  const pageValid = (i: number) => pages[i].keys.every((k) => Qmap[k].valid);
+  const req = qs.filter((q) => !q.optional);
+  const progress = Math.round((req.filter((q) => q.valid).length / req.length) * 100);
+  function scrollToMiss(keys: string[]) {
+    const k = keys.find((x) => !Qmap[x].valid);
+    if (!k) return;
+    setTimeout(() => document.querySelector(`[data-q="${k}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  }
+  function go(d: 1 | -1) {
+    if (d > 0 && !pageValid(cur)) { setShowMiss(true); scrollToMiss(P.keys); return; }
+    setErr(""); setShowMiss(false); setDir(d > 0 ? "fwd" : "back");
     setStep((x) => Math.max(0, Math.min(total, x + d)));
     if (typeof window !== "undefined") window.scrollTo({ top: 0 });
   }
   function finish(e: React.FormEvent) {
-    // 途中の必須の問題が抜けていたら、その問題に戻る
-    const bad = steps.findIndex((x, i) => i > 0 && i < total && !x.valid);
-    if (bad > 0) { e.preventDefault(); setDir("back"); setStep(bad); setErr(""); return; }
+    // 途中のページに未回答があれば、そのページに戻る
+    const bad = pages.findIndex((_, i) => i > 0 && !pageValid(i));
+    if (bad > 0) {
+      e.preventDefault(); setShowMiss(true);
+      if (bad !== cur) { setDir("back"); setStep(bad); window.scrollTo({ top: 0 }); }
+      scrollToMiss(pages[bad].keys); return;
+    }
     submit(e);
   }
+  const missCount = P.keys.filter((k) => !Qmap[k].valid).length;
 
   return (
     <>
@@ -600,20 +630,39 @@ export default function Register() {
             <div className="q-bar"><i style={{ width: `${progress}%` }} /></div>
             <div className="q-meta">
               <span className="q-count">{t.qOf(cur, total)}</span>
-              {S.pi && <span className="q-pi"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>{t.piTitle}</span>}
-              {S.optional && <span className="q-opt">{t.opt}</span>}
+              {P.pi && <span className="q-pi"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>{t.piTitle}</span>}
             </div>
           </div>
           <div className={"q-body " + dir} key={cur}>
-            <h2 className="q-title">{S.title}</h2>
-            {S.note && <p className="q-note">{S.note}</p>}
-            <div className="q-content">{S.body}</div>
+            {pageQs.length === 1 ? (
+              <div data-q={pageQs[0].key} className={showMiss && !pageQs[0].valid ? "q-miss" : ""}>
+                <h2 className="q-title">{pageQs[0].title}</h2>
+                {pageQs[0].note && <p className="q-note">{pageQs[0].note}</p>}
+                <div className="q-content">{pageQs[0].body}</div>
+              </div>
+            ) : (
+              <>
+                <h2 className="q-title">{P.title}</h2>
+                {P.pi && <p className="q-note">{t.piNote}</p>}
+                <div className={P.pi ? "q-group pi" : "q-group"}>
+                  {pageQs.map((q, i) => (
+                    <section key={q.key} data-q={q.key} className={"q-sec" + (showMiss && !q.valid ? " q-miss" : "") + (q.valid && !q.optional ? " ok" : "")} style={{ animationDelay: `${i * 40}ms` }}>
+                      <h3 className="q-sub">{q.key !== "consent" && <span className="q-dot" aria-hidden="true">{q.valid && !q.optional ? "✓" : ""}</span>}{q.title}{q.optional && <i className="q-opt-tag">{t.opt}</i>}</h3>
+                      {q.note && <p className="q-note sm">{q.note}</p>}
+                      {q.body}
+                    </section>
+                  ))}
+                </div>
+              </>
+            )}
+            {showMiss && missCount > 0 && <p className="err q-err">{t.missLeft(missCount)}</p>}
+            {err && <p className="err">{err}</p>}
           </div>
           <div className="q-nav"><div className="q-nav-in">
             <button type="button" className="btn ghost q-back" onClick={() => go(-1)}>{t.back}</button>
             {cur < total
-              ? <button type="button" className="btn q-next" disabled={!S.valid} onClick={() => go(1)}>{S.optional && !(S.key === "highlights" ? f.highlights.length : f.referral) ? t.skip : t.next}</button>
-              : <button type="submit" className="btn q-next" disabled={busy || !consent}>{busy ? t.sending : t.submit}</button>}
+              ? <button type="button" className={"btn q-next" + (pageValid(cur) ? "" : " soft")} onClick={() => go(1)}>{t.next}</button>
+              : <button type="submit" className={"btn q-next" + (consent ? "" : " soft")} disabled={busy}>{busy ? t.sending : t.submit}</button>}
           </div></div>
         </form>
       )}

@@ -354,3 +354,18 @@ h3.sub{color:var(--accent)}
 /* 進捗の丸：下のボタンにかぶらないよう上へ */
 .progress-ring { bottom: calc(86px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .q-body.fwd, .q-body.back, .opt-card, .opt-card.on .oc-check { animation: none; } }
+
+/* ページ内に複数の質問（2026-12-28 改） */
+.q-group { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.q-group.pi { border: 2px solid #c9d7f5; background: #f7f9ff; border-radius: 16px; padding: 14px; }
+.q-sec { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; animation: cardIn .35s ease both; transition: border-color .2s, box-shadow .2s; scroll-margin: 90px; }
+.q-sub { display: flex; align-items: center; gap: 8px; font-size: 15.5px; margin: 0 0 10px; color: var(--ink); }
+.q-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #cbd2dc; display: grid; place-items: center; font-size: 11px; color: #fff; transition: all .2s; }
+.q-sec.ok .q-dot { background: var(--emerald); border-color: var(--emerald); animation: pop .25s ease; }
+.q-opt-tag { font-style: normal; font-size: 11px; font-weight: 700; color: var(--slate); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+.q-note.sm { font-size: 12.5px; margin: -4px 0 10px; }
+.q-miss { border-color: #f2a7a0 !important; box-shadow: 0 0 0 3px rgba(220,38,38,.10); }
+div.q-miss { border: 1.5px solid; border-radius: 14px; padding: 10px; }
+.q-err { margin-top: 12px; text-align: center; }
+.btn.soft { opacity: .55; }
+.q-sec .opt-card { min-height: 46px; padding: 10px 12px; font-size: 14px; }

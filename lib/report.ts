@@ -74,7 +74,7 @@ export function buildReport(all: ReportRow[], exclude: number[] = []) {
   const kpis = [
     { label: "登録している学生", value: `${n}名`, sub: doshisha === n ? "全員が同志社大学" : `同志社大学 ${doshisha}名` },
     { label: "理系 ／ 文系", value: `${rikei} ／ ${bunkei}`, sub: "理系・文系のどちらにも聞けます" },
-    { label: "留学生・海外出身", value: intl < MIN_SHOW && intl > 0 ? "少数" : `${intl}名`, sub: `全体の${pct(intl)}%` },
+    { label: "留学生・海外出身", value: intl < MIN_SHOW && intl > 0 ? "少数" : `${intl}名`, sub: intl < MIN_SHOW ? "" : `全体の${pct(intl)}%` },
     { label: "オンライン参加OK", value: `${pct(online)}%`, sub: "Zoom等で15〜30分のインタビュー" },
   ];
 
@@ -148,3 +148,25 @@ export function buildReport(all: ReportRow[], exclude: number[] = []) {
   return { n, kpis, sections, tags, segments, slots, online: pct(online), job27, newQAnswered };
 }
 export type Report = ReturnType<typeof buildReport>;
+
+// 外に出す形：人数の少ない項目は数そのものを消す（ブラウザに届く JSON にも残さない）
+export function publicReport(r: Report) {
+  const bar = (b: Bar) => (b.few ? { label: b.label, count: null, pct: null, few: true } : b);
+  return {
+    n: r.n,
+    kpis: r.kpis,
+    sections: r.sections.map((s) => ({
+      ...s,
+      charts: s.charts.map((c: any) => {
+        const pending = c.newQ && (c.title.startsWith("お金") ? r.newQAnswered.spending : r.newQAnswered.pains) < MIN_SHOW * 2;
+        return { title: c.title, multi: !!c.multi, pending, bars: pending ? [] : c.bars.map(bar) };
+      }),
+    })),
+    tags: r.tags.map((t) => ({ label: t.label, count: t.count })),
+    segments: r.segments.map((s) => (s.few ? { label: s.label, hint: s.hint, count: null, few: true } : s)),
+    slots: r.slots.map(bar),
+    online: r.online,
+    minShow: MIN_SHOW,
+  };
+}
+export type PublicReport = ReturnType<typeof publicReport>;

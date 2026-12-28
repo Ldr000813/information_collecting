@@ -6,13 +6,13 @@ import { OPERATOR } from "@/lib/operator";
 import LangSwitch from "./LangSwitch";
 
 const LINKS = {
-  ja: { form: "登録フォームに戻る", about: "運営者情報", terms: "利用規約", privacy: "プライバシーポリシー", enacted: "制定", updated: "最終改定", note: "" },
-  en: { form: "Back to the sign-up form", about: "About us", terms: "Terms of Service", privacy: "Privacy Policy", enacted: "Established", updated: "Last updated",
+  ja: { fab: "フォームに戻る", form: "登録フォームに戻る", about: "運営者情報", terms: "利用規約", privacy: "プライバシーポリシー", enacted: "制定", updated: "最終改定", note: "" },
+  en: { fab: "Back to form", form: "Back to the sign-up form", about: "About us", terms: "Terms of Service", privacy: "Privacy Policy", enacted: "Established", updated: "Last updated",
     note: "This English version is provided for convenience. If it differs from the Japanese version, the Japanese version applies." },
 };
 
-export function LegalShell({ title, ja, en, enSummary, dated }: {
-  title: { ja: string; en: string }; ja: React.ReactNode; en: React.ReactNode; enSummary?: string; dated?: boolean;
+export function LegalShell({ title, ja, en, dated }: {
+  title: { ja: string; en: string }; ja: React.ReactNode; en: React.ReactNode; dated?: boolean;
 }) {
   const [lang, setLangState] = useState<Lang>("ja");
   useEffect(() => {
@@ -38,8 +38,6 @@ export function LegalShell({ title, ja, en, enSummary, dated }: {
         <p>{lang === "en" ? "Student Voice Research" : OPERATOR.name}</p>
       </div></div>
       <main className="wrap legal" style={{ paddingBottom: 48 }}>
-        <a className="back-form" href={`/${q}`}>← {L.form}</a>
-        {lang === "ja" && enSummary && <div className="card en-sum"><b>English summary</b><p>{enSummary}</p><button type="button" className="linkish" onClick={() => setLang("en")}>Read the full English version →</button></div>}
         {lang === "en" && L.note && <p className="note" style={{ margin: "0 0 10px" }}>{L.note}</p>}
         <div className="card">
           {lang === "en" ? en : ja}
@@ -52,6 +50,10 @@ export function LegalShell({ title, ja, en, enSummary, dated }: {
           <a href={`/privacy${q}`}>{L.privacy}</a>
         </nav>
       </main>
+      <a className="back-fab" href={`/${q}`} aria-label={L.form}>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M14.7 5.3a1 1 0 0 1 0 1.4L10.4 11l4.3 4.3a1 1 0 0 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0Z"/></svg>
+        {L.fab}
+      </a>
     </>
   );
 }

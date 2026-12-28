@@ -156,7 +156,6 @@ const En = (
 
 export default function Terms() {
   return (
-    <LegalShell title={{ ja: "利用規約", en: "Terms of Service" }} ja={Ja} en={En} dated
-      enSummary="By signing up you agree to these terms. One sign-up per person. Joining any project is optional. The thank-you gift is one Monster voucher per verified member, plus one for each invited friend who signs up and is verified; duplicate or fake sign-ups are not eligible. You can delete your data at any time. If we change these terms in an important way, we will tell you in advance. If the service ends, we will delete all member data." />
+    <LegalShell title={{ ja: "利用規約", en: "Terms of Service" }} ja={Ja} en={En} dated />
   );
 }

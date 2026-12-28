@@ -152,7 +152,6 @@ const En = (
 
 export default function Privacy() {
   return (
-    <LegalShell title={{ ja: "プライバシーポリシー", en: "Privacy Policy" }} ja={Ja} en={En} dated
-      enSummary="We collect your survey answers (no real name, no address beyond prefecture, no phone number). Only the operators can see them. Companies only receive anonymous totals, never anything that identifies you. We keep data for up to 2 years after your last update and delete it immediately if you ask or if the service ends. We use Supabase, Vercel and similar services to store and run the service. Contact us any time to see, correct or delete your data." />
+    <LegalShell title={{ ja: "プライバシーポリシー", en: "Privacy Policy" }} ja={Ja} en={En} dated />
   );
 }

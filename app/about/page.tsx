@@ -63,7 +63,6 @@ const En = (
 
 export default function About() {
   return (
-    <LegalShell title={{ ja: "運営者情報", en: "About us" }} ja={Ja} en={En}
-      enSummary="Student Voice Research is a sole proprietorship (registered with the tax office) run by Doshisha University students in Kyoto. Only our team can see your data, we contact you only from the accounts listed below, and we never ask for money, passwords or bank details." />
+    <LegalShell title={{ ja: "運営者情報", en: "About us" }} ja={Ja} en={En} />
   );
 }

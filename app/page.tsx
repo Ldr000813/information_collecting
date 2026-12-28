@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   GENDERS, PREFECTURES, GRADES, FIELD_TYPES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
-  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS,
+  HOUSING, BUDGETS, SUBSCRIPTIONS, SNS_LIST, PARTICIPATION, TIME_SLOTS, SPENDING, SPENDING_MAX, PAINS,
   missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, HIGHLIGHTS_MIN, HIGHLIGHTS_MAX, splitKeywords,
 } from "@/lib/fields";
 import { Lang, MISS_EN, optLabel } from "@/lib/i18n";
@@ -16,12 +16,12 @@ const INIT: F = {
   nationality: "", languages: [], is_international: null,
   grad_year: "", career_plan: "", target_industries: [], intern_count: "", job_info_sources: [], recent_actions: [],
   housing: "", monthly_budget: "", part_time_freq: "", payment_methods: [], subscriptions: [],
-  phone_os: "", main_sns: "", participation: [], time_slots: [], tags: [], highlights: [],
+  phone_os: "", main_sns: "", participation: [], time_slots: [], spending_top: [], pain_points: [], tags: [], highlights: [],
   referral: "", website: "",
 };
 
 // 選ぶと他の選択が外れる「なし」系の選択肢
-const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない"];
+const EXCLUSIVE = ["当てはまるものはない", "なし", "まだ集めていない", "まだ決めていない", "特になし"];
 
 // 招待リンクは常に本番URLで作る（デプロイごとに変わるURLで開いた人のリンクが古くならないように）
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://information-collecting.vercel.app";
@@ -77,6 +77,11 @@ const T = {
     s7: "7. 暮らしとスマホ", s7Note: "あなたに合う調査をお声がけするために使います。金額は範囲だけで、細かくは聞きません。答えたくない場合は「答えたくない」を選べます。",
     life: "暮らしとお金", housing: "住まい", budget: "月に自由に使えるお金", pt: "アルバイトの頻度", pay: "よく使う支払い方法", subs: "毎月お金を払っているサブスク",
     phoneSns: "スマホとSNS", phone: "スマホ", sns: "一番長く使うSNS",
+    spend: "お金の使い道トップ3は？", pains: "最近「不便・不満」を感じたことは？",
+    start: "はじめる", next: "次へ", back: "戻る", skip: "スキップ", qOf: (n: number, total: number) => `${n} / ${total}`,
+    chooseUpTo: (n: number) => `${n}つまで選べます`, chooseAny: "当てはまるものをすべて選んでください", chooseOne: "1つ選んでください",
+    otherPref: "その他の都道府県", confirmH: "最後に確認して登録", interviewNote: "企業との30分インタビュー（謝礼2,000円以上）をご案内するときに使います。ここで選んでも参加が決まるわけではありません。",
+    moneyNote: "金額は範囲だけで、細かくは聞きません。",
     s8: "8. 特に注目してほしいあなたの特徴",
     s8Note: (min: number, max: number) => <>今後の調査で優先してお声がけできるよう、あなたならではの特徴をキーワードで<b>{min}つ以上</b>書いてください（「、」で区切る・{max}個まで）。</>,
     keywords: "キーワード", hlPh: "例：オーストラリア留学1年、ラグビー全国優勝、車いすユーザー、学生起業、YouTube登録者1万人",
@@ -152,6 +157,11 @@ const T = {
     s7: "7. Lifestyle & phone", s7Note: "We use these to invite you to projects that fit you. We only ask for ranges, never exact amounts. You can choose \"Prefer not to say\" for money.",
     life: "Living & money", housing: "Housing", budget: "Spending money per month", pt: "Part-time job", pay: "Payment methods you use", subs: "Paid subscriptions",
     phoneSns: "Phone & social media", phone: "Phone", sns: "Social media you use most",
+    spend: "Where does your money go? (top 3)", pains: "What has frustrated you lately?",
+    start: "Start", next: "Next", back: "Back", skip: "Skip", qOf: (n: number, total: number) => `${n} / ${total}`,
+    chooseUpTo: (n: number) => `Choose up to ${n}`, chooseAny: "Choose everything that applies", chooseOne: "Choose one",
+    otherPref: "Other prefecture", confirmH: "Check and sign up", interviewNote: "We use this when inviting you to 30-minute interviews (¥2,000 or more). Choosing here does not sign you up for anything.",
+    moneyNote: "We only ask for ranges, never exact amounts.",
     s8: "8. What makes you stand out",
     s8Note: (min: number, max: number) => <>So we can invite you first to the right projects, write <b>at least {min}</b> keywords about what makes you unique (separate with commas, up to {max}).</>,
     keywords: "Keywords", hlPh: "e.g. 1 year in Australia, national rugby champion, wheelchair user, student founder, 10k YouTube subscribers",
@@ -213,6 +223,34 @@ function About({ lang, compact }: { lang: Lang; compact?: boolean }) {
   );
 }
 
+// カード形式の選択肢（1つ選ぶ／複数選ぶ）
+function Cards({ list, value, multi, max, onChange, lang, cols = 2, label }: {
+  list: string[]; value: any; multi?: boolean; max?: number; onChange: (v: any) => void; lang: Lang; cols?: 1 | 2 | 3; label?: (v: string) => string;
+}) {
+  return (
+    <div className={`opt-cards c${cols}`}>
+      {list.map((x, i) => {
+        const on = multi ? (value as string[]).includes(x) : value === x;
+        const full = multi && !on && max != null && (value as string[]).filter((v) => !EXCLUSIVE.includes(v)).length >= max && !EXCLUSIVE.includes(x);
+        return (
+          <button type="button" key={x} className={"opt-card" + (on ? " on" : "") + (full ? " dim" : "")} style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }}
+            onClick={() => {
+              if (!multi) return onChange(on ? "" : x);
+              if (on) return onChange(value.filter((v: string) => v !== x));
+              if (EXCLUSIVE.includes(x)) return onChange([x]);
+              const next = [...value.filter((v: string) => !EXCLUSIVE.includes(v)), x];
+              if (max != null && next.length > max) return;
+              onChange(next);
+            }}>
+            <span className="oc-label">{label ? label(x) : optLabel(lang, x)}</span>
+            <span className="oc-check" aria-hidden="true">{on ? "✓" : ""}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Chips({ list, value, multi, max, onChange, lang }: { list: string[]; value: any; multi?: boolean; max?: number; onChange: (v: any) => void; lang: Lang }) {
   return (
     <div className="chips">
@@ -258,16 +296,9 @@ export default function Register() {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
-  // 回答の進み具合（必須の質問のうち、答えた数の割合）
-  const progressChecks: boolean[] = [
-    !!f.nickname.trim(), !!f.gender, !!f.prefecture, !!f.university.trim(), !!f.grade, !!f.field_type, !!f.faculty.trim(),
-    typeof f.is_international === "boolean", !!f.nationality.trim(),
-    !!f.grad_year, !!f.career_plan, f.target_industries.length > 0, !!f.intern_count, f.job_info_sources.length > 0,
-    f.recent_actions.length > 0, f.tags.length >= TAGS_MIN, f.participation.length > 0, f.time_slots.length > 0,
-    !!f.housing, !!f.monthly_budget, !!f.part_time_freq, f.payment_methods.length > 0, f.subscriptions.length > 0,
-    !!f.phone_os, !!f.main_sns, consent,
-  ];
-  const progress = Math.round((progressChecks.filter(Boolean).length / progressChecks.length) * 100);
+  // 1問ずつの画面：いま何問目か（0＝はじめの画面）と、進む向き（アニメーション用）
+  const [step, setStep] = useState(0);
+  const [dir, setDir] = useState<"fwd" | "back">("fwd");
   const restored = useRef(false); // 下書きの復元が終わるまで保存しない
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
@@ -309,6 +340,7 @@ export default function Register() {
       if (d?.f && Date.now() - (d.savedAt || 0) < 24 * 60 * 60 * 1000) {
         setF({ ...INIT, ...d.f, website: "" });
         setConsent(!!d.consent); setHlText(d.hlText || ""); if (d.startedAt) setStartedAt(d.startedAt);
+        if (typeof d.step === "number" && d.step > 0) setStep(d.step);
         if (d.f.nickname || d.f.university) setIntro(false); // 入力の途中なら紹介アニメーションは飛ばす
       }
     } catch {}
@@ -324,8 +356,8 @@ export default function Register() {
   // 入力のたびに下書きを保存（見えないボット対策の項目は保存しない）
   useEffect(() => {
     if (!restored.current || done) return;
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ f: { ...f, website: "" }, consent, hlText, startedAt, savedAt: Date.now() })); } catch {}
-  }, [f, consent, hlText, startedAt, done]);
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ f: { ...f, website: "" }, consent, hlText, startedAt, step, savedAt: Date.now() })); } catch {}
+  }, [f, consent, hlText, startedAt, step, done]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -427,159 +459,165 @@ export default function Register() {
     );
   }
 
+  // ───── 1問ずつの画面 ─────
+  type Step = { key: string; title: string; note?: React.ReactNode; pi?: boolean; optional?: boolean; valid: boolean; auto?: boolean; body: React.ReactNode };
+  const single = (k: string, list: string[], cols: 1 | 2 | 3 = 2) => (
+    <Cards list={list} value={f[k]} cols={cols} lang={lang} onChange={(v) => { set(k, v); if (v) setTimeout(() => go(1, k), 260); }} />
+  );
+  const multi = (k: string, list: string[], max?: number, cols: 1 | 2 | 3 = 2) => (
+    <Cards list={list} value={f[k]} multi max={max} cols={cols} lang={lang} onChange={(v) => set(k, v)} />
+  );
+  const text = (k: string, ph: string, max = 60, extra?: React.ReactNode) => (
+    <>
+      <input className="in big" value={f[k]} onChange={(e) => set(k, e.target.value)} placeholder={ph} maxLength={max} autoFocus
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (steps[step]?.valid) go(1); } }} />
+      {extra}
+    </>
+  );
+  const quickPrefs = ["京都府", "大阪府", "兵庫県", "滋賀県", "奈良県", "東京都"];
+  const steps: Step[] = [
+    { key: "welcome", title: "", valid: true, body: null },
+    { key: "nickname", title: t.nickname, note: t.nickHint, pi: true, valid: !!f.nickname.trim() && !looksLikeRealName(f.nickname),
+      body: text("nickname", t.nickPh, 20, looksLikeRealName(f.nickname) ? <p className="q-warn">{t.realName}</p> : <p className="note">{t.nickNote}</p>) },
+    { key: "gender", title: t.gender, pi: true, valid: !!f.gender, auto: true, body: single("gender", GENDERS) },
+    { key: "prefecture", title: t.pref, note: t.prefHint, pi: true, valid: !!f.prefecture,
+      body: <>
+        <Cards list={quickPrefs} value={quickPrefs.includes(f.prefecture) ? f.prefecture : ""} lang={lang} cols={3} onChange={(v) => { set("prefecture", v); if (v) setTimeout(() => go(1, "prefecture"), 260); }} />
+        <select className="in big" style={{ marginTop: 10 }} value={quickPrefs.includes(f.prefecture) ? "" : f.prefecture} onChange={(e) => set("prefecture", e.target.value)}>
+          <option value="">{t.otherPref}</option>
+          {PREFECTURES.filter((p) => !quickPrefs.includes(p)).map((p) => <option key={p} value={p}>{optLabel(lang, p)}</option>)}
+        </select>
+      </> },
+    { key: "university", title: t.univ, pi: true, valid: !!f.university.trim(), body: text("university", t.univPh) },
+    { key: "grade", title: t.grade, pi: true, valid: !!f.grade, auto: true, body: single("grade", GRADES) },
+    { key: "field_type", title: t.field, pi: true, valid: !!f.field_type, auto: true, body: single("field_type", FIELD_TYPES, 3) },
+    { key: "faculty", title: t.faculty, pi: true, valid: !!f.faculty.trim(), body: text("faculty", t.facultyPh) },
+    { key: "is_international", title: t.intl, pi: true, valid: typeof f.is_international === "boolean", auto: true,
+      body: <Cards list={["yes", "no"]} value={f.is_international === true ? "yes" : f.is_international === false ? "no" : ""} lang={lang}
+        label={(v) => (v === "yes" ? t.yes : t.no)}
+        onChange={(v) => { set("is_international", v === "yes" ? true : v === "no" ? false : null); if (v) setTimeout(() => go(1, "is_international"), 260); }} /> },
+    { key: "nationality", title: t.nat, pi: true, valid: !!f.nationality.trim(), body: text("nationality", t.natPh, 40) },
+    { key: "grad_year", title: t.gradYear, valid: !!f.grad_year, auto: true, body: single("grad_year", GRAD_YEARS) },
+    { key: "career_plan", title: t.plan, valid: !!f.career_plan, auto: true, body: single("career_plan", CAREER_PLANS) },
+    { key: "target_industries", title: t.industries, note: t.chooseUpTo(3), valid: f.target_industries.length > 0, body: multi("target_industries", INDUSTRIES, 3) },
+    { key: "intern_count", title: t.intern, valid: !!f.intern_count, auto: true, body: single("intern_count", INTERN_COUNTS) },
+    { key: "job_info_sources", title: t.sources, note: t.chooseAny, valid: f.job_info_sources.length > 0, body: multi("job_info_sources", JOB_SOURCES) },
+    { key: "recent_actions", title: t.s4.replace(/^\d+\.\s*/, ""), note: t.chooseAny, valid: f.recent_actions.length > 0, body: multi("recent_actions", RECENT_ACTIONS, undefined, 1) },
+    { key: "tags", title: t.s5.replace(/^\d+\.\s*/, ""), note: t.tagNote(TAGS_MIN, TAGS_MAX), valid: f.tags.length >= TAGS_MIN,
+      body: <>
+        {TAG_GROUPS.map((g) => (
+          <div key={g.name} className="tag-group">
+            <div className="tg-h">{optLabel(lang, g.name)}</div>
+            <Cards list={g.tags} multi cols={3} lang={lang} max={TAGS_MAX - f.tags.filter((x: string) => !g.tags.includes(x)).length}
+              value={f.tags.filter((x: string) => g.tags.includes(x))}
+              onChange={(v) => set("tags", [...f.tags.filter((x: string) => !g.tags.includes(x)), ...v])} />
+          </div>
+        ))}
+        <p className={"tagcount sticky-count" + (f.tags.length >= TAGS_MIN ? " ok" : "")}>{t.tagCount(f.tags.length, Math.max(0, TAGS_MIN - f.tags.length), f.tags.length >= TAGS_MAX)}</p>
+      </> },
+    { key: "participation", title: t.how, note: t.interviewNote, valid: f.participation.length > 0, body: multi("participation", PARTICIPATION) },
+    { key: "time_slots", title: t.when, note: t.chooseAny, valid: f.time_slots.length > 0, body: multi("time_slots", TIME_SLOTS, undefined, 3) },
+    { key: "housing", title: t.housing, valid: !!f.housing, auto: true, body: single("housing", HOUSING) },
+    { key: "monthly_budget", title: t.budget, note: t.moneyNote, valid: !!f.monthly_budget, auto: true, body: single("monthly_budget", BUDGETS, 1) },
+    { key: "subscriptions", title: t.subs, note: t.chooseAny, valid: f.subscriptions.length > 0, body: multi("subscriptions", SUBSCRIPTIONS) },
+    { key: "main_sns", title: t.sns, valid: !!f.main_sns, auto: true, body: single("main_sns", SNS_LIST) },
+    { key: "spending_top", title: t.spend, note: t.chooseUpTo(SPENDING_MAX), valid: f.spending_top.length > 0, body: multi("spending_top", SPENDING, SPENDING_MAX) },
+    { key: "pain_points", title: t.pains, note: t.chooseAny, valid: f.pain_points.length > 0, body: multi("pain_points", PAINS) },
+    { key: "highlights", title: t.s8.replace(/^\d+\.\s*/, ""), note: t.s8Note(HIGHLIGHTS_MIN, HIGHLIGHTS_MAX), optional: true, valid: true,
+      body: <>
+        <textarea className="in big" rows={3} value={hlText} maxLength={300} placeholder={t.hlPh}
+          onChange={(e) => { setHlText(e.target.value); set("highlights", splitKeywords(e.target.value)); }} />
+        {f.highlights.length > 0 && <div className="chips" style={{ marginTop: 8 }}>{f.highlights.map((x: string) => <span key={x} className="chip on" style={{ cursor: "default" }}>{x}</span>)}</div>}
+        <p className="note" style={{ marginTop: 8 }}>{t.hlSafe}</p>
+      </> },
+    { key: "referral", title: t.invH, note: t.invNote, optional: true, valid: true,
+      body: <>{text("referral", t.invPh, 40)}<p className="note" style={{ marginTop: 8 }}>{t.invShare}</p></> },
+    { key: "confirm", title: t.confirmH, valid: consent,
+      body: <>
+        <div className="consent">
+          {t.useOnly}
+          <ul>{t.uses.map((u) => <li key={u}>{u}</li>)}</ul>
+          <div style={{ marginTop: 8 }}>{t.privacyMore}</div>
+        </div>
+        <p className="note rule">{t.rule}</p>
+        <div className="legal-box">
+          <p>{t.legalLead}<small>{t.newTab}</small></p>
+          <div className="legal-btns">
+            <a href={`/terms?lang=${lang}`} target="_blank" rel="noopener">{t.terms}</a>
+            <a href={`/privacy?lang=${lang}`} target="_blank" rel="noopener">{t.privacyPolicy}</a>
+            <a href={`/about?lang=${lang}`} target="_blank" rel="noopener">{t.about}</a>
+          </div>
+        </div>
+        <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{t.agree}</label>
+        {err && <p className="err">{err}</p>}
+      </> },
+  ];
+  const total = steps.length - 1;                 // はじめの画面を除いた問題数
+  const cur = Math.min(step, total);
+  const S = steps[cur];
+  const progress = Math.round((Math.max(0, cur - 1) / (total - 1)) * 100) + (cur === total && consent ? 0 : 0);
+  // 進む・戻る。fromKey を渡したときは、まだその問題にいる場合だけ進む（1つ選んで自動で進むとき用）
+  function go(d: 1 | -1, fromKey?: string) {
+    if (fromKey && steps[cur]?.key !== fromKey) return;
+    setErr(""); setDir(d > 0 ? "fwd" : "back");
+    setStep((x) => Math.max(0, Math.min(total, x + d)));
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  }
+  function finish(e: React.FormEvent) {
+    // 途中の必須の問題が抜けていたら、その問題に戻る
+    const bad = steps.findIndex((x, i) => i > 0 && i < total && !x.valid);
+    if (bad > 0) { e.preventDefault(); setDir("back"); setStep(bad); setErr(""); return; }
+    submit(e);
+  }
+
   return (
     <>
       {intro && <Intro lang={lang} onDone={() => { setIntro(false); try { sessionStorage.setItem("panel_intro_seen", "1"); } catch {} }} />}
-      <Top>
-        <h1>{t.title}</h1>
-        <p>{t.lead}</p>
-        <div className="catch">
-          <div><small>{t.time}</small><b>{t.min}</b></div>
-          <i />
-          <div><small>{t.rewardWord}</small><b className="gift-b">{t.gift}</b><em>{t.giftSub}</em></div>
-        </div>
-        <div className="reward-hero">{t.hero}</div>
-      </Top>
-
-      <form className="wrap" onSubmit={submit} style={{ paddingBottom: 48 }}>
-        <input className="hp" tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => set("website", e.target.value)} aria-hidden="true" />
-        <About lang={lang} />
-
-        <section className="pi-area">
-          <div className="pi-head">
-            <div className="pi-title"><svg className="pi-lock" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>{t.piTitle}</div>
-            <p>{t.piNote}</p>
-          </div>
-        <div className="card">
-          <h2>{t.s1}</h2>
-          <label className="fld"><span>{t.nickname}<Req /><i>{t.nickHint}</i></span>
-            <input className="in" value={f.nickname} onChange={(e) => set("nickname", e.target.value)} maxLength={20} placeholder={t.nickPh} />
-            {looksLikeRealName(f.nickname)
-              ? <small className="note" style={{ color: "#D33" }}>{t.realName}</small>
-              : <small className="note">{t.nickNote}</small>}</label>
-          <div className="fld"><span>{t.gender}<Req /></span><C list={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} /></div>
-          <label className="fld"><span>{t.pref}<Req /><i>{t.prefHint}</i></span>
-            <select className="in" value={f.prefecture} onChange={(e) => set("prefecture", e.target.value)}>
-              <option value="">{t.select}</option>
-              {PREFECTURES.map((p) => <option key={p} value={p}>{optLabel(lang, p)}</option>)}
-            </select></label>
-        </div>
-
-        <div className="card">
-          <h2>{t.s2}</h2>
-          <label className="fld"><span>{t.univ}<Req /></span><input className="in" value={f.university} onChange={(e) => set("university", e.target.value)} placeholder={t.univPh} maxLength={60} /></label>
-          <div className="fld"><span>{t.grade}<Req /></span><C list={GRADES} value={f.grade} onChange={(v) => set("grade", v)} /></div>
-          <div className="fld"><span>{t.field}<Req /></span><C list={FIELD_TYPES} value={f.field_type} onChange={(v) => set("field_type", v)} /></div>
-          <label className="fld"><span>{t.faculty}<Req /></span><input className="in" value={f.faculty} onChange={(e) => set("faculty", e.target.value)} placeholder={t.facultyPh} maxLength={60} /></label>
-          <div className="fld"><span>{t.intl}<Req /></span>
-            <div className="chips">
-              {([[t.yes, true], [t.no, false]] as [string, boolean][]).map(([l, v]) => (
-                <button type="button" key={String(v)} className={"chip" + (f.is_international === v ? " on" : "")}
-                  onClick={() => set("is_international", f.is_international === v ? null : v)}>{l}</button>
-              ))}
-            </div></div>
-          <label className="fld"><span>{t.nat}<Req /></span><input className="in" value={f.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder={t.natPh} maxLength={40} /></label>
-        </div>
-        </section>
-
-        <div className="card">
-          <h2>{t.s3}</h2>
-          <div className="fld"><span>{t.gradYear}<Req /></span><C list={GRAD_YEARS} value={f.grad_year} onChange={(v) => set("grad_year", v)} /></div>
-          <div className="fld"><span>{t.plan}<Req /></span><C list={CAREER_PLANS} value={f.career_plan} onChange={(v) => set("career_plan", v)} /></div>
-          <div className="fld"><span>{t.industries}<Req /><i>{t.upTo3}</i></span><C list={INDUSTRIES} multi max={3} value={f.target_industries} onChange={(v) => set("target_industries", v)} /></div>
-          <div className="fld"><span>{t.intern}<Req /></span><C list={INTERN_COUNTS} value={f.intern_count} onChange={(v) => set("intern_count", v)} /></div>
-          <div className="fld"><span>{t.sources}<Req /><i>{t.multi}</i></span><C list={JOB_SOURCES} multi value={f.job_info_sources} onChange={(v) => set("job_info_sources", v)} /></div>
-        </div>
-
-        <div className="card">
-          <h2>{t.s4}</h2>
-          <div className="fld"><span>{t.allThat}<Req /></span><C list={RECENT_ACTIONS} multi value={f.recent_actions} onChange={(v) => set("recent_actions", v)} /></div>
-        </div>
-
-        <div className="card">
-          <h2>{t.s5}<Req /></h2>
-          <p className="note" style={{ marginBottom: 12 }}>{t.tagNote(TAGS_MIN, TAGS_MAX)}</p>
-          {TAG_GROUPS.map((g) => (
-            <div className="fld" key={g.name}><span>{optLabel(lang, g.name)}</span>
-              <C list={g.tags} multi max={TAGS_MAX - f.tags.filter((x: string) => !g.tags.includes(x)).length}
-                value={f.tags.filter((x: string) => g.tags.includes(x))}
-                onChange={(v) => set("tags", [...f.tags.filter((x: string) => !g.tags.includes(x)), ...v])} />
+      {cur === 0 ? (
+        <>
+          <Top>
+            <h1>{t.title}</h1>
+            <p>{t.lead}</p>
+            <div className="catch">
+              <div><small>{t.time}</small><b>{t.min}</b></div>
+              <i />
+              <div><small>{t.rewardWord}</small><b className="gift-b">{t.gift}</b><em>{t.giftSub}</em></div>
             </div>
-          ))}
-          <p className={"tagcount" + (f.tags.length >= TAGS_MIN ? " ok" : "")}>
-            {t.tagCount(f.tags.length, Math.max(0, TAGS_MIN - f.tags.length), f.tags.length >= TAGS_MAX)}
-          </p>
-        </div>
-
-        <div className="card">
-          <h2>{t.s6}</h2>
-          <p className="note" style={{ marginBottom: 12 }}>{t.s6Note}</p>
-          <div className="fld"><span>{t.how}<Req /><i>{t.multi}</i></span><C list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
-          <div className="fld"><span>{t.when}<Req /><i>{t.multi}</i></span><C list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
-        </div>
-
-        <div className="card">
-          <h2>{t.s7}</h2>
-          <p className="note" style={{ marginBottom: 12 }}>{t.s7Note}</p>
-
-          <h3 className="sub">{t.life}</h3>
-          <div className="fld"><span>{t.housing}<Req /></span><C list={HOUSING} value={f.housing} onChange={(v) => set("housing", v)} /></div>
-          <div className="fld"><span>{t.budget}<Req /></span><C list={BUDGETS} value={f.monthly_budget} onChange={(v) => set("monthly_budget", v)} /></div>
-          <div className="fld"><span>{t.pt}<Req /></span><C list={PT_FREQS} value={f.part_time_freq} onChange={(v) => set("part_time_freq", v)} /></div>
-          <div className="fld"><span>{t.pay}<Req /><i>{t.multi}</i></span><C list={PAYMENTS} multi value={f.payment_methods} onChange={(v) => set("payment_methods", v)} /></div>
-          <div className="fld"><span>{t.subs}<Req /><i>{t.multi}</i></span><C list={SUBSCRIPTIONS} multi value={f.subscriptions} onChange={(v) => set("subscriptions", v)} /></div>
-
-          <h3 className="sub">{t.phoneSns}</h3>
-          <div className="fld"><span>{t.phone}<Req /></span><C list={PHONES} value={f.phone_os} onChange={(v) => set("phone_os", v)} /></div>
-          <div className="fld"><span>{t.sns}<Req /></span><C list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
-        </div>
-
-        <div className="card opt">
-          <h2>{t.s8}<span className="optbadge">{t.opt}</span></h2>
-          <p className="note" style={{ marginBottom: 10 }}>{t.s8Note(HIGHLIGHTS_MIN, HIGHLIGHTS_MAX)}</p>
-          <label className="fld"><span>{t.keywords}</span>
-            <textarea className="in" rows={2} value={hlText} maxLength={300}
-              onChange={(e) => { setHlText(e.target.value); set("highlights", splitKeywords(e.target.value)); }}
-              placeholder={t.hlPh} /></label>
-          {f.highlights.length > 0 && <div className="chips" style={{ marginTop: 6 }}>{f.highlights.map((x: string) => <span key={x} className="chip on" style={{ cursor: "default" }}>{x}</span>)}</div>}
-          <p className={"tagcount" + (f.highlights.length >= HIGHLIGHTS_MIN ? " ok" : "")}>
-            {t.hlCount(f.highlights.length)}
-          </p>
-          <p className="note">{t.hlSafe}</p>
-        </div>
-
-        <div className="card opt">
-          <h2>{t.invH}</h2>
-          <p className="note" style={{ marginBottom: 8 }}>{t.invNote}</p>
-          <input className="in" value={f.referral} onChange={(e) => set("referral", e.target.value)} placeholder={t.invPh} maxLength={40} />
-          <p className="note" style={{ marginTop: 8 }}>{t.invShare}</p>
-        </div>
-
-        <div className="card">
-          <h2>{t.privacy}</h2>
-          <div className="consent">
-            {t.useOnly}
-            <ul>{t.uses.map((u) => <li key={u}>{u}</li>)}</ul>
-            <div style={{ marginTop: 8 }}>{t.privacyMore}</div>
+            <div className="reward-hero">{t.hero}</div>
+          </Top>
+          <div className="wrap" style={{ paddingBottom: 110 }}>
+            <About lang={lang} />
+            <nav className="legal-links">
+              <a href={`/about?lang=${lang}`} target="_blank" rel="noopener">{t.about}</a><a href={`/terms?lang=${lang}`} target="_blank" rel="noopener">{t.terms}</a><a href={`/privacy?lang=${lang}`} target="_blank" rel="noopener">{t.privacyPolicy}</a>
+            </nav>
           </div>
-          <p className="note rule">{t.rule}</p>
-          <div className="legal-box">
-            <p>{t.legalLead}<small>{t.newTab}</small></p>
-            <div className="legal-btns">
-              <a href={`/terms?lang=${lang}`} target="_blank" rel="noopener">{t.terms}</a>
-              <a href={`/privacy?lang=${lang}`} target="_blank" rel="noopener">{t.privacyPolicy}</a>
-              <a href={`/about?lang=${lang}`} target="_blank" rel="noopener">{t.about}</a>
+          <div className="q-nav"><div className="q-nav-in"><button type="button" className="btn full" onClick={() => go(1)}>{t.start}</button></div></div>
+        </>
+      ) : (
+        <form className="q-wrap" onSubmit={finish} onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "TEXTAREA" && cur < total) e.preventDefault(); }}>
+          <input className="hp" tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => set("website", e.target.value)} aria-hidden="true" />
+          <div className="q-top">
+            <div className="q-bar"><i style={{ width: `${progress}%` }} /></div>
+            <div className="q-meta">
+              <span className="q-count">{t.qOf(cur, total)}</span>
+              {S.pi && <span className="q-pi"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>{t.piTitle}</span>}
+              {S.optional && <span className="q-opt">{t.opt}</span>}
             </div>
           </div>
-          <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{t.agree}</label>
-          {err && <p className="err">{err}</p>}
-          <button className="btn full" style={{ marginTop: 14 }} disabled={busy}>{busy ? t.sending : t.submit}</button>
-        </div>
-      </form>
-      {!intro && <ProgressRing value={progress} />}
-      <nav className="legal-links" style={{ paddingBottom: 30 }}>
-        <a href={`/about?lang=${lang}`} target="_blank" rel="noopener">{t.about}</a><a href={`/terms?lang=${lang}`} target="_blank" rel="noopener">{t.terms}</a><a href={`/privacy?lang=${lang}`} target="_blank" rel="noopener">{t.privacyPolicy}</a>
-      </nav>
+          <div className={"q-body " + dir} key={cur}>
+            <h2 className="q-title">{S.title}</h2>
+            {S.note && <p className="q-note">{S.note}</p>}
+            <div className="q-content">{S.body}</div>
+          </div>
+          <div className="q-nav"><div className="q-nav-in">
+            <button type="button" className="btn ghost q-back" onClick={() => go(-1)}>{t.back}</button>
+            {cur < total
+              ? <button type="button" className="btn q-next" disabled={!S.valid} onClick={() => go(1)}>{S.optional && !(S.key === "highlights" ? f.highlights.length : f.referral) ? t.skip : t.next}</button>
+              : <button type="submit" className="btn q-next" disabled={busy || !consent}>{busy ? t.sending : t.submit}</button>}
+          </div></div>
+        </form>
+      )}
+      {!intro && cur > 0 && <ProgressRing value={progress} />}
     </>
   );
 }

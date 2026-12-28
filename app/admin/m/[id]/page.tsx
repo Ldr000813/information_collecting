@@ -6,7 +6,7 @@ import { AttrList, ReportView } from "../../Report";
 import {
   Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
-  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, fmtDuration, memberCode, giftsOwed, jstDate,
+  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, SPENDING, PAINS, fmtDuration, memberCode, giftsOwed, jstDate,
 } from "@/lib/fields";
 
 // 削除の前に、ランダムな文字列を打ってもらう（押し間違い防止）
@@ -78,6 +78,8 @@ function Editor({ m, onCancel, onSave }: { m: Member; onCancel: () => void; onSa
       <div className="fld"><span>一番使うSNS</span><Chips list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
       <div className="fld"><span>参加方法</span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
       <div className="fld"><span>参加しやすい時間</span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
+      <div className="fld"><span>お金の使い道トップ3</span><Chips list={SPENDING} multi value={f.spending_top || []} onChange={(v) => set("spending_top", v.slice(0, 3))} /></div>
+      <div className="fld"><span>最近の不便・不満</span><Chips list={PAINS} multi value={f.pain_points || []} onChange={(v) => set("pain_points", v)} /></div>
       <label className="fld"><span>注目してほしい特徴（「、」区切り）</span><input className="in" defaultValue={(f.highlights || []).join("、")} onChange={(e) => set("highlights", e.target.value.split(/[、,，]+/).map((x) => x.trim()).filter(Boolean))} /></label>
       <div className="fld"><span>あなたを表すタグ</span><Chips list={TAGS} multi value={f.tags || []} onChange={(v) => set("tags", v)} /></div>
       <label className="fld"><span>最近払ってよかったもの</span><textarea className="in" rows={3} value={f.open_answer || ""} onChange={(e) => set("open_answer", e.target.value)} /></label>

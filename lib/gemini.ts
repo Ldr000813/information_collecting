@@ -1,6 +1,6 @@
 import {
   AGE_GROUPS, GENDERS, GRADES, FIELD_TYPES, LANGUAGES, GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES,
-  RECENT_ACTIONS, HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS,
+  RECENT_ACTIONS, HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, SPENDING, PAINS,
 } from "./fields";
 
 // 有料プラン想定。上から順に使い、失敗したら下のモデルに切り替える
@@ -62,6 +62,8 @@ export async function extractFromTranscript(transcript: string): Promise<Extract
   participation（複数可）: ${PARTICIPATION.join(" / ")}
   time_slots（複数可）: ${TIME_SLOTS.join(" / ")}
   tags（複数可・会話ではっきり出たものだけ・10個まで）: ${TAGS.join(" / ")}
+  spending_top（3つまで・お金の使い道）: ${SPENDING.join(" / ")}
+  pain_points（複数可・最近の不便・不満）: ${PAINS.join(" / ")}
 - prefecture は「京都府」のように都道府県名で。海外なら「海外」。
 - レポートは日本語。quotes は相手の発言をそのまま短く（1つ40字以内、最大5つ）。
 
@@ -74,7 +76,7 @@ export async function extractFromTranscript(transcript: string): Promise<Extract
     "grad_year": string|null, "career_plan": string|null, "target_industries": string[], "intern_count": string|null,
     "job_info_sources": string[], "recent_actions": string[], "housing": string|null, "monthly_budget": string|null,
     "part_time_freq": string|null, "payment_methods": string[], "subscriptions": string[], "phone_os": string|null,
-    "main_sns": string|null, "participation": string[], "time_slots": string[], "tags": string[],
+    "main_sns": string|null, "participation": string[], "time_slots": string[], "tags": string[], "spending_top": string[], "pain_points": string[],
     "open_answer": "最近お金を払ってよかったものとその理由（会話に出た場合のみ・1〜2文）" | null
   },
   "report": {

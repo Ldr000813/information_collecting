@@ -117,3 +117,8 @@ create index if not exists members_device_idx on members (device_id);
 create index if not exists members_ip_idx on members (ip_hash, created_at desc);
 -- すでにお礼を送った人は「DM確認済み」にしておく（招待の数え方が変わるため）
 update members set verified_at = coalesce(verified_at, now()) where gifts_sent > 0;
+
+-- お金の使い道・最近の不便や不満（2026-12-28）
+alter table members
+  add column if not exists spending_top text[] not null default '{}',
+  add column if not exists pain_points text[] not null default '{}';

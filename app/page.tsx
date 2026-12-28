@@ -7,6 +7,7 @@ import {
   missingRequired, looksLikeRealName, REAL_NAME_MSG, TAG_GROUPS, TAGS_MIN, TAGS_MAX, HIGHLIGHTS_MIN, HIGHLIGHTS_MAX, splitKeywords,
 } from "@/lib/fields";
 import { Lang, MISS_EN, optLabel } from "@/lib/i18n";
+import Intro from "./Intro";
 
 type F = Record<string, any>;
 const INIT: F = {
@@ -45,7 +46,7 @@ const T = {
     flowNote: "案件への参加は毎回自由です。興味のあるものだけ参加してください。",
     req: "必須", opt: "任意", multi: "複数OK",
     piTitle: "個人情報エリア",
-    piNote: "ここはあなた個人に関わる情報です。企業に渡すことはなく、「〇〇大学の3年生が何人」といった集計にだけ使います。任意の項目は答えられる範囲でOKです。",
+    piNote: "ここはあなた個人に関わる情報です。企業に渡すことはなく、「〇〇大学の3年生が何人」といった集計にだけ使います。性別は「回答しない」も選べます。",
     s1: "1. 基本", nickname: "ニックネーム", nickHint: "本名は入力しないでください", nickPh: "例：たろう、Taro、ラーメン好き",
     nickNote: "本名・フルネームはNGです。", realName: REAL_NAME_MSG,
     gender: "性別", pref: "住んでいる都道府県", prefHint: "市区町村より細かい住所は聞きません", select: "選択してください",
@@ -59,7 +60,7 @@ const T = {
     s6: "6. インタビューへの参加のしかた",
     s6Note: <>企業との<b>30分インタビュー（謝礼2,000円以上）</b>をご案内するときに、あなたが参加しやすい方法と時間帯の案件を選ぶために使います。ここで選んでも、参加が決まるわけではありません。</>,
     how: "インタビューに参加できる方法", when: "インタビューに参加しやすい時間帯",
-    s7: "7. 答えられる人だけ", s7Note: "答えてもらえると、あなたに合う調査をお声がけしやすくなります。金額は範囲だけで、細かくは聞きません。",
+    s7: "7. 暮らしとスマホ", s7Note: "あなたに合う調査をお声がけするために使います。金額は範囲だけで、細かくは聞きません。答えたくない場合は「答えたくない」を選べます。",
     life: "暮らしとお金", housing: "住まい", budget: "月に自由に使えるお金", pt: "アルバイトの頻度", pay: "よく使う支払い方法", subs: "毎月お金を払っているサブスク",
     phoneSns: "スマホとSNS", phone: "スマホ", sns: "一番長く使うSNS",
     s8: "8. 特に注目してほしいあなたの特徴",
@@ -115,7 +116,7 @@ const T = {
     flowNote: "Joining a project is always your choice. Only join the ones you like.",
     req: "Required", opt: "Optional", multi: "Choose any",
     piTitle: "Personal information",
-    piNote: "This is information about you. We never give it to companies; we only use it for counts like \"how many 3rd-year students at X university\". Optional items are up to you.",
+    piNote: "This is information about you. We never give it to companies; we only use it for counts like \"how many 3rd-year students at X university\". For gender you can choose \"Prefer not to say\".",
     s1: "1. Basics", nickname: "Nickname", nickHint: "Please do not use your real name", nickPh: "e.g. Taro, Mimi, RamenLover",
     nickNote: "Real names / full names are not allowed.",
     realName: "You can't use your real name as a nickname (e.g. Taro, Mimi, RamenLover)",
@@ -130,7 +131,7 @@ const T = {
     s6: "6. How you can join interviews",
     s6Note: <>We use this to pick <b>30-minute interviews (¥2,000 or more)</b> that fit your preferred format and time. Choosing here does not sign you up for anything.</>,
     how: "How you can join", when: "When you can join",
-    s7: "7. If you'd like to answer", s7Note: "These help us invite you to better-matched projects. We only ask for ranges, never exact amounts.",
+    s7: "7. Lifestyle & phone", s7Note: "We use these to invite you to projects that fit you. We only ask for ranges, never exact amounts. You can choose \"Prefer not to say\" for money.",
     life: "Living & money", housing: "Housing", budget: "Spending money per month", pt: "Part-time job", pay: "Payment methods you use", subs: "Paid subscriptions",
     phoneSns: "Phone & social media", phone: "Phone", sns: "Social media you use most",
     s8: "8. What makes you stand out",
@@ -234,6 +235,7 @@ export default function Register() {
   const [closed, setClosed] = useState(false); // 募集終了ならサーバーの確認後に true
   const set = (k: string, v: any) => { setStartedAt((s) => s ?? Date.now()); setF((p) => ({ ...p, [k]: v })); };
   const [myCode, setMyCode] = useState(""); // 会員番号（招待コード）
+  const [intro, setIntro] = useState(false); // 開いた直後の紹介アニメーション
   const [via, setVia] = useState<"" | "line" | "ig">(""); // 連絡用アカウントの種類
   const [copied, setCopied] = useState(false);
   const [hlText, setHlText] = useState("");
@@ -255,6 +257,8 @@ export default function Register() {
     try { saved = localStorage.getItem("panel_lang"); } catch {}
     const l = q === "en" || q === "ja" ? q : saved === "en" || saved === "ja" ? saved : (navigator.language || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
     if (l !== "ja") setLang(l as Lang);
+    // 紹介アニメーション：このタブで初めて開いたときだけ表示
+    try { if (!sessionStorage.getItem("panel_intro_seen")) setIntro(true); } catch { setIntro(true); }
     fetch("/api/status", { cache: "no-store" }).then((r) => r.json()).then((d) => setClosed(d?.open === false)).catch(() => setClosed(false));
     const ref = new URLSearchParams(location.search).get("ref");
     if (ref) setF((p) => ({ ...p, referral: ref.slice(0, 60) }));
@@ -345,6 +349,7 @@ export default function Register() {
 
   return (
     <>
+      {intro && <Intro lang={lang} onDone={() => { setIntro(false); try { sessionStorage.setItem("panel_intro_seen", "1"); } catch {} }} />}
       <Top>
         <h1>{t.title}</h1>
         <p>{t.lead}</p>
@@ -372,7 +377,7 @@ export default function Register() {
             {looksLikeRealName(f.nickname)
               ? <small className="note" style={{ color: "#D33" }}>{t.realName}</small>
               : <small className="note">{t.nickNote}</small>}</label>
-          <div className="fld"><span>{t.gender}<Opt /></span><C list={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} /></div>
+          <div className="fld"><span>{t.gender}<Req /></span><C list={GENDERS} value={f.gender} onChange={(v) => set("gender", v)} /></div>
           <label className="fld"><span>{t.pref}<Req /><i>{t.prefHint}</i></span>
             <select className="in" value={f.prefecture} onChange={(e) => set("prefecture", e.target.value)}>
               <option value="">{t.select}</option>
@@ -385,7 +390,7 @@ export default function Register() {
           <label className="fld"><span>{t.univ}<Req /></span><input className="in" value={f.university} onChange={(e) => set("university", e.target.value)} placeholder={t.univPh} maxLength={60} /></label>
           <div className="fld"><span>{t.grade}<Req /></span><C list={GRADES} value={f.grade} onChange={(v) => set("grade", v)} /></div>
           <div className="fld"><span>{t.field}<Req /></span><C list={FIELD_TYPES} value={f.field_type} onChange={(v) => set("field_type", v)} /></div>
-          <label className="fld"><span>{t.faculty}<Opt /></span><input className="in" value={f.faculty} onChange={(e) => set("faculty", e.target.value)} placeholder={t.facultyPh} maxLength={60} /></label>
+          <label className="fld"><span>{t.faculty}<Req /></span><input className="in" value={f.faculty} onChange={(e) => set("faculty", e.target.value)} placeholder={t.facultyPh} maxLength={60} /></label>
           <div className="fld"><span>{t.intl}<Req /></span>
             <div className="chips">
               {([[t.yes, true], [t.no, false]] as [string, boolean][]).map(([l, v]) => (
@@ -393,7 +398,7 @@ export default function Register() {
                   onClick={() => set("is_international", f.is_international === v ? null : v)}>{l}</button>
               ))}
             </div></div>
-          <label className="fld"><span>{t.nat}<Opt /></span><input className="in" value={f.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder={t.natPh} maxLength={40} /></label>
+          <label className="fld"><span>{t.nat}<Req /></span><input className="in" value={f.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder={t.natPh} maxLength={40} /></label>
         </div>
         </section>
 
@@ -433,20 +438,20 @@ export default function Register() {
           <div className="fld"><span>{t.when}<Req /><i>{t.multi}</i></span><C list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
         </div>
 
-        <div className="card opt">
-          <h2>{t.s7}<span className="optbadge">{t.opt}</span></h2>
+        <div className="card">
+          <h2>{t.s7}</h2>
           <p className="note" style={{ marginBottom: 12 }}>{t.s7Note}</p>
 
           <h3 className="sub">{t.life}</h3>
-          <div className="fld"><span>{t.housing}</span><C list={HOUSING} value={f.housing} onChange={(v) => set("housing", v)} /></div>
-          <div className="fld"><span>{t.budget}</span><C list={BUDGETS} value={f.monthly_budget} onChange={(v) => set("monthly_budget", v)} /></div>
-          <div className="fld"><span>{t.pt}</span><C list={PT_FREQS} value={f.part_time_freq} onChange={(v) => set("part_time_freq", v)} /></div>
-          <div className="fld"><span>{t.pay}<i>{t.multi}</i></span><C list={PAYMENTS} multi value={f.payment_methods} onChange={(v) => set("payment_methods", v)} /></div>
-          <div className="fld"><span>{t.subs}<i>{t.multi}</i></span><C list={SUBSCRIPTIONS} multi value={f.subscriptions} onChange={(v) => set("subscriptions", v)} /></div>
+          <div className="fld"><span>{t.housing}<Req /></span><C list={HOUSING} value={f.housing} onChange={(v) => set("housing", v)} /></div>
+          <div className="fld"><span>{t.budget}<Req /></span><C list={BUDGETS} value={f.monthly_budget} onChange={(v) => set("monthly_budget", v)} /></div>
+          <div className="fld"><span>{t.pt}<Req /></span><C list={PT_FREQS} value={f.part_time_freq} onChange={(v) => set("part_time_freq", v)} /></div>
+          <div className="fld"><span>{t.pay}<Req /><i>{t.multi}</i></span><C list={PAYMENTS} multi value={f.payment_methods} onChange={(v) => set("payment_methods", v)} /></div>
+          <div className="fld"><span>{t.subs}<Req /><i>{t.multi}</i></span><C list={SUBSCRIPTIONS} multi value={f.subscriptions} onChange={(v) => set("subscriptions", v)} /></div>
 
           <h3 className="sub">{t.phoneSns}</h3>
-          <div className="fld"><span>{t.phone}</span><C list={PHONES} value={f.phone_os} onChange={(v) => set("phone_os", v)} /></div>
-          <div className="fld"><span>{t.sns}</span><C list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
+          <div className="fld"><span>{t.phone}<Req /></span><C list={PHONES} value={f.phone_os} onChange={(v) => set("phone_os", v)} /></div>
+          <div className="fld"><span>{t.sns}<Req /></span><C list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
         </div>
 
         <div className="card opt">

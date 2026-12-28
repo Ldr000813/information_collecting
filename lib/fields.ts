@@ -214,11 +214,14 @@ export const REAL_NAME_MSG = "ニックネームに本名は使えません（�
 // 必須チェック（フォームとサーバーで共通）
 export function missingRequired(m: any): string | null {
   if (!m.nickname) return "ニックネーム";
+  if (!m.gender) return "性別";
   if (!m.prefecture) return "都道府県";
   if (!m.university) return "大学名";
   if (!m.grade) return "学年";
   if (!m.field_type) return "文系／理系";
+  if (!m.faculty) return "学部・専攻";
   if (typeof m.is_international !== "boolean") return "留学生かどうか";
+  if (!m.nationality) return "国籍・出身";
   if (!m.grad_year) return "卒業予定";
   if (!m.career_plan) return "卒業後の予定";
   if (!m.target_industries?.length) return "志望業界";
@@ -228,6 +231,13 @@ export function missingRequired(m: any): string | null {
   if (!Array.isArray(m.tags) || m.tags.length < TAGS_MIN) return `あなたを表すタグ（${TAGS_MIN}つ以上）`;
   if (!m.participation?.length) return "インタビューに参加できる方法";
   if (!m.time_slots?.length) return "インタビューに参加しやすい時間帯";
+  if (!m.housing) return "住まい";
+  if (!m.monthly_budget) return "月に自由に使えるお金";
+  if (!m.part_time_freq) return "アルバイトの頻度";
+  if (!m.payment_methods?.length) return "よく使う支払い方法";
+  if (!m.subscriptions?.length) return "毎月お金を払っているサブスク";
+  if (!m.phone_os) return "スマホ";
+  if (!m.main_sns) return "一番長く使うSNS";
   if (!m.contact_line && !m.contact_instagram) return "連絡用のLINEかInstagram";
   return null;
 }

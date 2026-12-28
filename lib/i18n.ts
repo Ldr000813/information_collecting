@@ -72,6 +72,9 @@ export const MISS_EN: Record<string, string> = {
   志望業界: "Industries you're interested in", インターン参加社数: "Internships", 就活の情報源: "Job-hunting info sources",
   直近3か月にしたこと: "What you did in the last 3 months", インタビューに参加できる方法: "How you can join interviews",
   連絡用のLINEかInstagram: "Your contact account (LINE or Instagram)",
+  性別: "Gender", "学部・専攻": "Faculty / major", "国籍・出身": "Nationality / home country", 住まい: "Housing",
+  月に自由に使えるお金: "Spending money per month", アルバイトの頻度: "Part-time job", よく使う支払い方法: "Payment methods you use",
+  毎月お金を払っているサブスク: "Paid subscriptions", スマホ: "Phone", 一番長く使うSNS: "Social media you use most",
   あなたを表すタグ: "Tags that describe you (choose at least 5)",
   インタビューに参加しやすい時間帯: "When you can join interviews", 謝礼の受け取り方法: "How to receive your reward",
 };

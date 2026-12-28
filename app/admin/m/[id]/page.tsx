@@ -6,7 +6,7 @@ import { AttrList, ReportView } from "../../Report";
 import {
   Member, MEMBER_FIELDS, AGE_GROUPS, GENDERS, PREFECTURES, GRADES, FIELD_TYPES, LANGUAGES,
   GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS, JOB_SOURCES, RECENT_ACTIONS,
-  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, REWARD_METHODS, REFERRAL_BONUS, refCode, fmtDuration,
+  HOUSING, BUDGETS, PT_FREQS, PAYMENTS, SUBSCRIPTIONS, PHONES, SNS_LIST, PARTICIPATION, TIME_SLOTS, TAGS, fmtDuration, memberCode, giftsOwed,
 } from "@/lib/fields";
 
 // 削除の前に、ランダムな文字列を打ってもらう（押し間違い防止）
@@ -78,14 +78,14 @@ function Editor({ m, onCancel, onSave }: { m: Member; onCancel: () => void; onSa
       <div className="fld"><span>一番使うSNS</span><Chips list={SNS_LIST} value={f.main_sns} onChange={(v) => set("main_sns", v)} /></div>
       <div className="fld"><span>参加方法</span><Chips list={PARTICIPATION} multi value={f.participation} onChange={(v) => set("participation", v)} /></div>
       <div className="fld"><span>参加しやすい時間</span><Chips list={TIME_SLOTS} multi value={f.time_slots} onChange={(v) => set("time_slots", v)} /></div>
-      <div className="fld"><span>謝礼の受け取り方法</span><Chips list={REWARD_METHODS} value={f.reward_method} onChange={(v) => set("reward_method", v)} /></div>
       <label className="fld"><span>注目してほしい特徴（「、」区切り）</span><input className="in" defaultValue={(f.highlights || []).join("、")} onChange={(e) => set("highlights", e.target.value.split(/[、,，]+/).map((x) => x.trim()).filter(Boolean))} /></label>
       <div className="fld"><span>あなたを表すタグ</span><Chips list={TAGS} multi value={f.tags || []} onChange={(v) => set("tags", v)} /></div>
       <label className="fld"><span>最近払ってよかったもの</span><textarea className="in" rows={3} value={f.open_answer || ""} onChange={(e) => set("open_answer", e.target.value)} /></label>
       <h3 className="sub">連絡・その他</h3>
-      {T("contact_line", "LINE（表示名やID）", "LINEで友だちになったら控えておく")}
+      {T("contact_line", "LINEの表示名")}
+      {T("contact_instagram", "InstagramのID（@なし）")}
       {T("contact_email", "メール")}
-      {T("referral", "招待者（ニックネームか紹介コード）")}
+      {T("referral", "招待者（会員番号かニックネーム）")}
       <div className="row" style={{ marginTop: 6 }}>
         <button className="btn" disabled={busy} onClick={async () => {
           setBusy(true);
@@ -126,11 +126,11 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
     if (!r.ok) return setErr("保存に失敗しました");
     setM(await r.json()); setEdit(false); flash("情報を更新しました");
   }
-  async function togglePaid(v: boolean) {
-    if (v && !confirm(`${m?.nickname || "この人"} さんに謝礼 ${m?.reward ?? 0}円 を支払い済みにします。よろしいですか？`)) return;
-    const r = await api(`/api/admin/members/${params.id}`, { method: "PATCH", body: JSON.stringify({ reward_paid: v }) });
+  async function setGifts(n: number) {
+    if (n < 0) return;
+    const r = await api(`/api/admin/members/${params.id}`, { method: "PATCH", body: JSON.stringify({ gifts_sent: n }) });
     if (!r.ok) return setErr("更新に失敗しました");
-    setM(await r.json()); flash(v ? "支払い済みにしました" : "未払いに戻しました");
+    setM(await r.json()); flash(`送ったギフトを ${n}枚 にしました`);
   }
   async function addNote() {
     if (!memo.trim() && !file) return setErr("メモかPDFを入れてください");
@@ -185,32 +185,35 @@ export default function MemberDetail({ params }: { params: { id: string } }) {
               <p className="note" style={{ marginTop: 10 }}>登録日：{m.created_at.slice(0, 10)}　同意：{m.consent_at ? m.consent_at.slice(0, 10) : "未確認"}</p>
             </div>
 
-            {/* 謝礼 */}
-            {m.reward != null && (
-              <div className="card">
-                <div className="row">
-                  <div style={{ flex: "1 1 auto" }}>
-                    <h2 style={{ margin: 0 }}>謝礼 {m.reward.toLocaleString()}円{m.reward_method ? `（${m.reward_method}）` : ""}</h2>
-                    <p className="note">{m.reward_paid ? `支払い済み（${(m.reward_paid_at || "").slice(0, 10)}）` : "未払い"}</p>
+            {/* 連絡先・ギフト・招待 */}
+            {(() => {
+              const owed = giftsOwed(m, referred.length);
+              const left = Math.max(0, owed - (m.gifts_sent || 0));
+              const code = memberCode(m.member_no);
+              const dm = `${m.nickname || ""}さん、学生の声リサーチへのご回答ありがとうございます！お礼のモンスター引換券（LINEギフト）をお送りします。セブン-イレブンでお受け取りください。（会員番号 ${code}）`;
+              return (
+                <div className="card">
+                  <h2>会員番号 {code || "—"}</h2>
+                  <p className="note">連絡先：{m.contact_line ? <>LINE「<b>{m.contact_line}</b>」</> : null}{m.contact_line && m.contact_instagram ? "／" : null}{m.contact_instagram ? <a href={`https://www.instagram.com/${m.contact_instagram}/`} target="_blank" rel="noopener">Instagram @{m.contact_instagram}</a> : null}{!m.contact_line && !m.contact_instagram ? "未登録" : null}</p>
+                  <div className="gift-box">
+                    <div><small>モンスター引換券</small><b className={left > 0 ? "todo" : "ok"}>{m.gifts_sent || 0} / {owed} 枚 送付済み</b>
+                      <span className="note">（回答のお礼 {m.source === "form" ? 1 : 0}枚＋招待 {referred.length}人）</span></div>
+                    <div className="row" style={{ flex: "0 0 auto" }}>
+                      <button className="btn sm ghost" onClick={() => setGifts((m.gifts_sent || 0) - 1)} disabled={!m.gifts_sent}>−1</button>
+                      <button className="btn sm gift-btn" onClick={() => setGifts((m.gifts_sent || 0) + 1)}>1枚送った</button>
+                    </div>
                   </div>
-                  {m.reward_paid
-                    ? <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => togglePaid(false)}>未払いに戻す</button>
-                    : <button className="btn sm" style={{ flex: "0 0 auto", background: "#0FB07A" }} onClick={() => togglePaid(true)}>支払い済みにする</button>}
+                  <button className="btn sm ghost" style={{ marginTop: 10 }} onClick={() => { navigator.clipboard?.writeText(dm); flash("お礼のメッセージをコピーしました"); }}>お礼のメッセージをコピー</button>
+                  <p className="note" style={{ marginTop: 10 }}>{m.referral ? `この人を招待した人：${m.referral}　／　` : ""}回答時間：<b>{fmtDuration(m.answer_seconds)}</b></p>
+                  <h3 className="sub" style={{ marginTop: 12 }}>この人が招待した人（{referred.length}人）</h3>
+                  {referred.length > 0 ? (
+                    <ul style={{ margin: "4px 0 0 18px", fontSize: 14 }}>
+                      {referred.map((r: any) => <li key={r.id}><a href={`/admin/m/${r.id}`}>{memberCode(r.member_no)} {r.nickname || "（無名）"}</a>　{r.created_at.slice(0, 10)}</li>)}
+                    </ul>
+                  ) : <p className="note">まだいません</p>}
                 </div>
-              </div>
-            )}
-
-            {/* 友達紹介 */}
-            <div className="card">
-              <h2>友達紹介 {referred.length}人（紹介謝礼 {(referred.length * REFERRAL_BONUS).toLocaleString()}円）</h2>
-              <p className="note">紹介コード：<b>{refCode(m.id)}</b>{m.referral ? `　／　この人を招待した人：${m.referral}` : ""}</p>
-              <p className="note">回答時間：<b>{fmtDuration(m.answer_seconds)}</b></p>
-              {referred.length > 0 && (
-                <ul style={{ margin: "8px 0 0 18px", fontSize: 14 }}>
-                  {referred.map((r) => <li key={r.id}><a href={`/admin/m/${r.id}`}>{r.nickname || "（無名）"}</a>　{r.created_at.slice(0, 10)}</li>)}
-                </ul>
-              )}
-            </div>
+              );
+            })()}
 
             {/* 2. メモ・資料（PDF） */}
             <div className="card">

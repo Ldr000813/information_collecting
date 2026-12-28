@@ -179,3 +179,21 @@ h3.sub{color:var(--accent)}
 .lang-switch button{background:transparent;border:none;color:var(--slate);font-size:13px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:inherit;min-height:32px}
 .lang-switch button.on{background:var(--navy);color:#fff}
 .top .wrap{padding-top:18px}
+/* モンスター引換券・会員番号 */
+.catch .gift-b{font-size:22px}
+.rd-code{font-size:34px;font-weight:800;letter-spacing:.06em;color:var(--navy);text-align:center;margin:2px 0 4px}
+.rd-gift{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;background:#F7F9FB;padding:10px 12px;text-align:center}
+.rd-gift small{display:block;font-size:12px;font-weight:700;color:var(--slate)}
+.rd-gift b{font-size:17px;color:var(--emerald)}
+.tag.line{background:#E7F8EE;color:#06A04A;border-color:#BDEBD0;margin-right:4px}
+.tag.ig{background:#FCEAF3;color:#C13584;border-color:#F3C3DB;margin-right:4px}
+.linkish{background:none;border:none;padding:0;font:inherit;color:var(--accent);cursor:copy;text-decoration:underline dotted}
+.gift{display:inline-block;font-weight:800;font-size:13px;padding:1px 8px;border-radius:4px;margin-right:6px}
+.gift.todo{background:#FFF4E5;color:#B45309}
+.gift.ok{background:#EEF6F3;color:var(--emerald)}
+.gift-btn{background:var(--emerald)!important;padding:4px 10px!important;font-size:12px!important;min-height:0}
+.gift-box{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;background:#F7F9FB;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gift-box small{display:block;font-size:12px;color:var(--slate);font-weight:700}
+.gift-box b{font-size:18px}
+.gift-box b.todo{color:#B45309}
+.gift-box b.ok{color:var(--emerald)}

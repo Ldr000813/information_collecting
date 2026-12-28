@@ -67,6 +67,18 @@ export function splitKeywords(text: string): string[] {
 export const TAGS_MIN = 5;
 export const TAGS_MAX = 10;
 
+// 会員番号の表示（例：12 → SV0012）。招待コードにもこれを使う
+export const memberCode = (no: number | null | undefined) => (no == null ? "" : `SV${String(no).padStart(4, "0")}`);
+// 招待コード・ニックネームの入力から、誰が招待したかを探す（大文字小文字・空白・@は無視）
+const norm = (s: string | null | undefined) => (s || "").toLowerCase().replace(/[\s@　]/g, "");
+export function invitedBy(m: { referral: string | null }, inviter: { id: string; member_no: number | null; nickname: string | null }): boolean {
+  const r = norm(m.referral);
+  if (!r) return false;
+  return r === norm(memberCode(inviter.member_no)) || r === norm(refCode(inviter.id)) || (!!inviter.nickname && r === norm(inviter.nickname));
+}
+// 送るべきモンスター引換券の枚数＝回答のお礼1枚（フォーム登録のみ）＋招待して回答してくれた人数
+export const giftsOwed = (m: { source: string }, invitedCount: number) => (m.source === "form" ? 1 : 0) + invitedCount;
+
 // 友達紹介：紹介者に1人につき支払う金額と、紹介コード（会員IDの先頭8文字）
 export const REFERRAL_BONUS = 100;
 export const refCode = (id: string) => (id || "").replace(/-/g, "").slice(0, 8);
@@ -117,8 +129,11 @@ export type Member = {
   part_time: string | null;  // 旧項目
   job_hunting: string | null;// 旧項目
   apps: string | null;       // 旧項目
-  contact_line: string | null;
+  contact_line: string | null;       // LINEの表示名
+  contact_instagram: string | null;  // InstagramのユーザーID（@なし）
   contact_email: string | null;
+  member_no: number | null;          // 会員番号（自動の連番）
+  gifts_sent: number;                // 送ったモンスター引換券の枚数
   referral: string | null;
   answer_seconds: number | null;
   note: string | null;
@@ -136,7 +151,7 @@ export const MEMBER_FIELDS = [
   "housing", "monthly_budget", "part_time_freq", "payment_methods", "subscriptions",
   "phone_os", "main_sns", "participation", "time_slots", "open_answer", "tags", "highlights", "reward_method",
   "interests", "part_time", "job_hunting", "apps",
-  "contact_line", "contact_email", "referral", "note", "answer_seconds",
+  "contact_line", "contact_instagram", "contact_email", "referral", "note", "answer_seconds",
 ] as const;
 export type MemberField = (typeof MEMBER_FIELDS)[number];
 
@@ -156,7 +171,7 @@ export const LABELS: Record<MemberField, string> = {
   phone_os: "スマホ", main_sns: "一番使うSNS", participation: "参加方法", time_slots: "参加しやすい時間",
   open_answer: "最近払ってよかったもの", tags: "あなたを表すタグ", highlights: "注目してほしい特徴", reward_method: "謝礼の受け取り方法",
   interests: "興味（旧）", part_time: "アルバイト（旧）", job_hunting: "就活状況（旧）", apps: "よく使うアプリ（旧）",
-  contact_line: "LINE", contact_email: "メール", referral: "招待者", note: "メモ", answer_seconds: "回答時間（秒）",
+  contact_line: "LINEの表示名", contact_instagram: "InstagramのID", contact_email: "メール", referral: "招待者", note: "メモ", answer_seconds: "回答時間（秒）",
 };
 
 // 受け取った値を、許可した項目だけ・正しい型に整える
@@ -177,6 +192,9 @@ export function cleanMember(input: any): Partial<Member> {
   if (out.prefecture && !PREFECTURES.includes(out.prefecture)) out.prefecture = null; // 都道府県より細かい住所は受け取らない
   if (out.target_industries) out.target_industries = out.target_industries.slice(0, 3);
   if (out.reward_method && !REWARD_METHODS.includes(out.reward_method)) out.reward_method = null;
+  if (out.contact_instagram) out.contact_instagram = out.contact_instagram.replace(/^@+/, "").replace(/\s/g, "").slice(0, 40) || null;
+  if (out.contact_line) out.contact_line = out.contact_line.slice(0, 40);
+  if (out.referral) out.referral = out.referral.slice(0, 40);
   if (out.highlights) out.highlights = out.highlights.map((t: string) => t.slice(0, 30)).slice(0, HIGHLIGHTS_MAX);
   if (out.tags) out.tags = out.tags.filter((t: string) => TAGS.includes(t)).slice(0, TAGS_MAX);
   return out;
@@ -210,7 +228,7 @@ export function missingRequired(m: any): string | null {
   if (!Array.isArray(m.tags) || m.tags.length < TAGS_MIN) return `あなたを表すタグ（${TAGS_MIN}つ以上）`;
   if (!m.participation?.length) return "インタビューに参加できる方法";
   if (!m.time_slots?.length) return "インタビューに参加しやすい時間帯";
-  if (!m.reward_method) return "謝礼の受け取り方法";
+  if (!m.contact_line && !m.contact_instagram) return "連絡用のLINEかInstagram";
   return null;
 }
 

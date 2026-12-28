@@ -71,6 +71,7 @@ export const MISS_EN: Record<string, string> = {
   留学生かどうか: "International student", 卒業予定: "Graduation year", 卒業後の予定: "Plan after graduation",
   志望業界: "Industries you're interested in", インターン参加社数: "Internships", 就活の情報源: "Job-hunting info sources",
   直近3か月にしたこと: "What you did in the last 3 months", インタビューに参加できる方法: "How you can join interviews",
+  連絡用のLINEかInstagram: "Your contact account (LINE or Instagram)",
   あなたを表すタグ: "Tags that describe you (choose at least 5)",
   インタビューに参加しやすい時間帯: "When you can join interviews", 謝礼の受け取り方法: "How to receive your reward",
 };

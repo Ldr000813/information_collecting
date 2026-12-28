@@ -99,3 +99,10 @@ alter table members add column if not exists reward_method text;
 
 -- アンケートの回答時間（秒。最初の入力から送信まで）
 alter table members add column if not exists answer_seconds integer;
+
+-- 会員番号（自動の連番。招待コードにも使う）、InstagramのID、送ったギフトの枚数
+alter table members
+  add column if not exists member_no bigserial,
+  add column if not exists contact_instagram text,
+  add column if not exists gifts_sent integer not null default 0;
+create unique index if not exists members_member_no_key on members (member_no);

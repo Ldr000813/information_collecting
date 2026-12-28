@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, isAdmin, BUCKET } from "@/lib/server";
-import { cleanMember, refCode } from "@/lib/fields";
+import { cleanMember, invitedBy } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +12,11 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const [{ data: sessions }, { data: notes }, { data: referred }] = await Promise.all([
     s.from("sessions").select("*").eq("member_id", params.id).order("created_at", { ascending: false }),
     s.from("notes").select("*").eq("member_id", params.id).order("created_at", { ascending: false }),
-    s.from("members").select("id, nickname, created_at, referral").in("referral", [refCode(member.id), member.nickname].filter(Boolean)).neq("id", member.id).order("created_at", { ascending: true }), // この人が招待した人（コードかニックネームで入力された人）
+    s.from("members").select("id, nickname, created_at, referral, member_no").not("referral", "is", null).neq("id", member.id).order("created_at", { ascending: true }),
   ]);
-  return NextResponse.json({ member, sessions: sessions || [], notes: notes || [], referred: referred || [] });
+  // この人が招待した人（会員番号・旧コード・ニックネームのどれかで入力された人）
+  const invited = (referred || []).filter((r: any) => invitedBy(r, member));
+  return NextResponse.json({ member, sessions: sessions || [], notes: notes || [], referred: invited });
 }
 
 // 情報の修正
@@ -22,6 +24,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (!isAdmin(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const body = await req.json();
   const m: any = cleanMember(body);
+  if (Number.isInteger(body?.gifts_sent) && body.gifts_sent >= 0 && body.gifts_sent <= 999) m.gifts_sent = body.gifts_sent; // 送ったギフトの枚数
   if (typeof body?.reward_paid === "boolean") { // 謝礼の支払い済みチェック
     m.reward_paid = body.reward_paid;
     m.reward_paid_at = body.reward_paid ? new Date().toISOString() : null;

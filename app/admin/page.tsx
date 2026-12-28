@@ -4,7 +4,7 @@ import { useAdmin } from "@/lib/admin-client";
 import { AdminNav, Login } from "./AdminShell";
 import {
   Member, MEMBER_FIELDS, LABELS, GRADES, FIELD_TYPES, GRAD_YEARS, CAREER_PLANS, INDUSTRIES, INTERN_COUNTS,
-  JOB_SOURCES, RECENT_ACTIONS, HOUSING, BUDGETS, PHONES, SNS_LIST, TAGS, fmtDuration,
+  JOB_SOURCES, RECENT_ACTIONS, HOUSING, BUDGETS, PHONES, SNS_LIST, TAGS, fmtDuration, memberCode, invitedBy, giftsOwed,
 } from "@/lib/fields";
 
 function count(list: (string | null | undefined)[]) {
@@ -52,8 +52,31 @@ export default function AdminList() {
   const [fIntl, setFIntl] = useState("");
   const [sel, setSel] = useState<Record<string, string>>({});
   const [more, setMore] = useState(false);
+  const [onlyUnsent, setOnlyUnsent] = useState(false);
+  const [busyId, setBusyId] = useState("");
 
   useEffect(() => { if (authed) api("/api/admin/members").then((r) => r.json()).then((d) => Array.isArray(d) && setRows(d)); }, [authed]); // eslint-disable-line
+
+  // 招待した人数と、送るべきギフトの枚数（回答のお礼1枚＋招待して回答してくれた人数）
+  const owed = useMemo(() => {
+    const o: Record<string, { invited: number; owed: number }> = {};
+    for (const m of rows) {
+      const invited = rows.filter((x) => x.id !== m.id && invitedBy(x, m)).length;
+      o[m.id] = { invited, owed: giftsOwed(m, invited) };
+    }
+    return o;
+  }, [rows]);
+  const unsent = (m: Member) => Math.max(0, (owed[m.id]?.owed || 0) - (m.gifts_sent || 0));
+
+  async function giftSent(m: Member, e: React.MouseEvent) {
+    e.stopPropagation();
+    setBusyId(m.id);
+    const r = await api(`/api/admin/members/${m.id}`, { method: "PATCH", body: JSON.stringify({ gifts_sent: (m.gifts_sent || 0) + 1 }) });
+    setBusyId("");
+    if (r.ok) { const d = await r.json(); setRows((p) => p.map((x) => (x.id === m.id ? { ...x, gifts_sent: d.gifts_sent } : x))); }
+    else alert("更新に失敗しました");
+  }
+  function copyText(text: string, e: React.MouseEvent) { e.stopPropagation(); navigator.clipboard?.writeText(text); }
 
   const view = useMemo(() => rows.filter((m) => {
     for (const fd of FILTERS) {
@@ -64,9 +87,10 @@ export default function AdminList() {
     }
     if (fIntl === "yes" && m.is_international !== true) return false;
     if (fIntl === "no" && m.is_international !== false) return false;
-    if (q && !JSON.stringify(m).toLowerCase().includes(q.toLowerCase())) return false;
+    if (q && !(JSON.stringify(m) + memberCode(m.member_no)).toLowerCase().includes(q.toLowerCase())) return false;
+    if (onlyUnsent && unsent(m) === 0) return false;
     return true;
-  }), [rows, q, fIntl, sel]);
+  }), [rows, q, fIntl, sel, onlyUnsent, owed]); // eslint-disable-line
 
   const unis = useMemo(() => count(rows.map((r) => r.university)).map((x) => x[0]), [rows]);
   const activeLabel = [
@@ -75,10 +99,10 @@ export default function AdminList() {
   ].filter(Boolean).join("・");
 
   function csv() {
-    const cols = ["created_at", "source", ...MEMBER_FIELDS];
+    const cols = ["member_no", "created_at", "source", ...MEMBER_FIELDS, "gifts_sent"];
     const esc = (v: any) => { const s = Array.isArray(v) ? v.join(" / ") : v == null ? "" : String(v); return `"${s.replace(/"/g, '""')}"`; };
-    const head = cols.map((c) => esc((LABELS as any)[c] || c)).join(",");
-    const body = view.map((m) => cols.map((c) => esc((m as any)[c])).join(",")).join("\n");
+    const head = cols.map((c) => esc(c === "member_no" ? "会員番号" : c === "gifts_sent" ? "送ったギフト" : (LABELS as any)[c] || c)).join(",");
+    const body = view.map((m) => cols.map((c) => esc(c === "member_no" ? memberCode(m.member_no) : (m as any)[c])).join(",")).join("\n");
     const blob = new Blob(["\uFEFF" + head + "\n" + body], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     a.download = `members_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
@@ -95,7 +119,7 @@ export default function AdminList() {
         <div className="stats">
           <div className="stat"><div className="n">{view.length}<small style={{ fontSize: 13, color: "var(--mute)" }}> / {rows.length}</small></div><div className="l">登録メンバー（絞り込み後 / 全体）</div></div>
           <div className="stat"><div className="n">{view.filter((m) => m.is_international).length}</div><div className="l">うち留学生</div></div>
-          <div className="stat"><div className="n">{view.filter((m) => !m.reward_paid).reduce((a, m) => a + (m.reward || 0), 0).toLocaleString()}<small style={{ fontSize: 13 }}>円</small></div><div className="l">未払いの謝礼（{view.filter((m) => !m.reward_paid && (m.reward || 0) > 0).length}人）</div></div>
+          <div className="stat"><div className="n">{rows.reduce((a, m) => a + unsent(m), 0)}<small style={{ fontSize: 13 }}>枚</small></div><div className="l">まだ送っていないギフト（{rows.filter((m) => unsent(m) > 0).length}人）</div></div>
           {(() => { const ts = view.map((m) => m.answer_seconds).filter((x): x is number => typeof x === "number").sort((a, b) => a - b); const med = ts.length ? ts[Math.floor(ts.length / 2)] : null;
             return <div className="stat"><div className="n" style={{ fontSize: 20 }}>{fmtDuration(med)}</div><div className="l">回答時間の中央値（{ts.length}人）</div></div>; })()}
           <Bars title="卒業予定" data={count(view.map((m) => m.grad_year))} />
@@ -118,30 +142,41 @@ export default function AdminList() {
           <div className="row" style={{ marginTop: 10 }}>
             <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => setMore((v) => !v)}>{more ? "条件をしまう" : "条件をもっと見る"}</button>
             {(activeLabel || q) && <button className="btn sm ghost" style={{ flex: "0 0 auto" }} onClick={() => { setSel({}); setFIntl(""); setQ(""); }}>条件をクリア</button>}
-            <button className="btn sm ghost" style={{ flex: "0 0 auto", marginLeft: "auto" }} onClick={csv}>CSVで書き出す</button>
+            <label className="check" style={{ margin: 0, flex: "0 0 auto" }}><input type="checkbox" checked={onlyUnsent} onChange={(e) => setOnlyUnsent(e.target.checked)} />ギフト未送付の人だけ</label>
+            <button className="btn sm ghost" style={{ flex: "0 0 auto", marginLeft: "auto" }} onClick={csv}>CSVで書き出す（管理用）</button>
           </div>
           <div className="pitch">
             営業で使える一文：<b>「{activeLabel || "条件に合う"}の学生が、今 {view.length} 人います」</b>
           </div>
           <div className="scroll">
             <table className="tbl">
-              <thead><tr><th>登録日</th><th>ニックネーム</th><th>大学・学年</th><th>卒業予定</th><th>志望業界</th><th>インターン</th><th>直近3か月</th><th>謝礼</th><th>回答時間</th><th>経路</th></tr></thead>
+              <thead><tr><th>会員番号</th><th>ニックネーム</th><th>連絡先</th><th>ギフト</th><th>大学・学年</th><th>卒業予定</th><th>志望業界</th><th>インターン</th><th>直近3か月</th><th>招待</th><th>回答時間</th><th>登録日</th><th>経路</th></tr></thead>
               <tbody>
                 {view.map((m) => (
                   <tr key={m.id} style={{ cursor: "pointer" }} onClick={() => (location.href = `/admin/m/${m.id}`)}>
-                    <td>{m.created_at.slice(0, 10)}</td>
+                    <td style={{ whiteSpace: "nowrap", fontWeight: 700 }}>{memberCode(m.member_no) || "—"}</td>
                     <td><a href={`/admin/m/${m.id}`}>{m.nickname || "（未入力）"}</a>{m.is_international ? <span className="tag" style={{ marginLeft: 4 }}>留学生</span> : null}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      {m.contact_line && <div><span className="tag line">LINE</span><button className="linkish" title="コピー" onClick={(e) => copyText(m.contact_line!, e)}>{m.contact_line}</button></div>}
+                      {m.contact_instagram && <div><span className="tag ig">IG</span><a href={`https://www.instagram.com/${m.contact_instagram}/`} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>@{m.contact_instagram}</a></div>}
+                      {!m.contact_line && !m.contact_instagram && "—"}
+                    </td>
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <span className={"gift " + (unsent(m) > 0 ? "todo" : "ok")}>{m.gifts_sent || 0}/{owed[m.id]?.owed ?? 0}</span>
+                      {unsent(m) > 0 && <button className="btn sm gift-btn" disabled={busyId === m.id} onClick={(e) => giftSent(m, e)}>1枚送った</button>}
+                    </td>
                     <td>{[m.university, m.grade].filter(Boolean).join(" ")}</td>
                     <td>{m.grad_year}</td>
                     <td>{(m.target_industries || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
                     <td>{m.intern_count}</td>
                     <td>{(m.recent_actions || []).map((i) => <span className="tag" key={i}>{i}</span>)}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{m.reward != null ? <>{m.reward}円{m.reward_method ? `（${m.reward_method === "PayPay" ? "PayPay" : "現金"}）` : ""} <span className={"tag" + (m.reward_paid ? " talk" : "")}>{m.reward_paid ? "支払済" : "未払い"}</span></> : "—"}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{owed[m.id]?.invited ? `${owed[m.id].invited}人` : "—"}</td>
                     <td style={{ whiteSpace: "nowrap" }}>{fmtDuration(m.answer_seconds)}</td>
-                    <td><span className={"tag" + (m.source === "talk" ? " talk" : "")}>{m.source === "talk" ? "会話" : "フォーム"}</span></td>
+                    <td style={{ whiteSpace: "nowrap" }}>{m.created_at.slice(0, 10)}</td>
+                    <td style={{ whiteSpace: "nowrap" }}><span className={"tag" + (m.source === "talk" ? " talk" : "")}>{m.source === "talk" ? "会話" : "フォーム"}</span></td>
                   </tr>
                 ))}
-                {view.length === 0 && <tr><td colSpan={10} style={{ color: "var(--mute)" }}>該当するメンバーがいません</td></tr>}
+                {view.length === 0 && <tr><td colSpan={13} style={{ color: "var(--mute)" }}>該当するメンバーがいません</td></tr>}
               </tbody>
             </table>
           </div>

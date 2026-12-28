@@ -11,7 +11,7 @@ const Ja = (
 
       <h2>1. 取得する情報</h2>
       <ul>
-        <li><b>フォームの回答</b>：ニックネーム、性別、都道府県（市区町村以下は取得しません）、大学名、学年、文系／理系、学部・専攻、留学生かどうか、国籍・出身、就活・進路、最近の行動、暮らし・お金（範囲のみ）、スマホ・SNS、タグ、インタビューへの参加方法・時間帯、招待者</li>
+        <li><b>フォームの回答</b>：ニックネーム、性別、都道府県（市区町村以下は取得しません）、大学名、学年、文系／理系、学部・専攻、留学生かどうか、国籍・出身、就活・進路、最近の行動、暮らし・お金（範囲のみ）、スマホ・SNS、今後買う予定のもの・お金の使い道・最近の不便や不満・買う前の情報の集め方、タグ、インタビューへの参加方法・時間帯、招待者</li>
         <li><b>任意で書かれた内容</b>：「特に注目してほしい特徴」。健康や障害などに関する内容（要配慮個人情報）が書かれた場合も、本人の同意のもとで取得し、下の目的にだけ使います。</li>
         <li><b>連絡のための情報</b>：会員番号・受取コードをDMで送っていただいたときの、LINEの表示名・InstagramのID</li>
         <li><b>不正防止のための情報</b>：端末ごとのランダムなID、回線（IPアドレス）を元に戻せない形に変換した値、回答にかかった時間</li>
@@ -85,7 +85,7 @@ const En = (
 
       <h2>1. Information we collect</h2>
       <ul>
-        <li><b>Your survey answers</b>: nickname, gender, prefecture (nothing more detailed), university, year, field of study, faculty/major, whether you are an international student, nationality, career plans, recent activities, lifestyle and money (ranges only), phone and social media, tags, how and when you can join interviews, and who invited you</li>
+        <li><b>Your survey answers</b>: nickname, gender, prefecture (nothing more detailed), university, year, field of study, faculty/major, whether you are an international student, nationality, career plans, recent activities, lifestyle and money (ranges only), phone and social media, what you plan to buy, where your money goes, recent frustrations, where you research before buying, tags, how and when you can join interviews, and who invited you</li>
         <li><b>Optional text</b>: "What makes you stand out". If you write about health, disability or similar sensitive matters, we collect it with your consent and use it only for the purposes below.</li>
         <li><b>Contact information</b>: your LINE display name or Instagram username when you send us your member number and claim code by DM</li>
         <li><b>Fraud prevention</b>: a random ID for your device, an irreversible conversion of your connection (IP address), and how long you took to answer</li>
